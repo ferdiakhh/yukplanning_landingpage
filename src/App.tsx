@@ -165,6 +165,7 @@ export default function App() {
         onClose={() => setIsModalOpen(false)}
         initialTarget={modalInitialTarget}
         initialPlan={modalInitialPlan}
+        supportWhatsapp={systemStatus.support_whatsapp}
       />
     </div>
   );
