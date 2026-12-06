@@ -25,6 +25,20 @@ import {
   DASHBOARD_URL as DEFAULT_DASHBOARD_URL,
   SUPPORT_WHATSAPP,
 } from '../config/env';
+import {
+  AuthUser,
+  CheckoutData,
+  OrderStatusData,
+  MyOrderResponse,
+  StoredSession,
+  formatRupiah,
+  extractApiError,
+  loadStoredSession,
+  saveStoredSession,
+  authFetchWithRefresh,
+  launchMidtransPaymentUrl,
+  openDashboardWithHandoff,
+} from '../utils/onboardingSession';
 
 interface OnboardingModalProps {
   isOpen: boolean;
@@ -32,67 +46,7 @@ interface OnboardingModalProps {
   initialTarget?: number;
   initialPlan?: string;
   supportWhatsapp?: string;
-}
-
-interface AuthUser {
-  id: string;
-  email: string;
-  display_name: string;
-  phone_number: string;
-  is_email_verified: boolean;
-  is_lifetime_active: boolean;
-  has_active_access: boolean;
-}
-
-interface StoredSession {
-  accessToken: string;
-  refreshToken: string;
-  user: AuthUser;
-}
-
-interface CheckoutData {
-  order_id: string;
-  invoice_number: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  amount: number;
-  original_amount?: number;
-  discount_amount?: number;
-  promo_code?: string | null;
-  status: string;
-  payment_url: string;
-  snap_token?: string;
-  midtrans_client_key?: string;
-  is_production?: boolean;
-  is_simulator_mode: boolean;
-  expires_at: string;
-}
-
-interface OrderStatusData {
-  order_id: string;
-  invoice_number: string;
-  customer_name: string;
-  customer_email: string;
-  customer_phone: string;
-  amount: number;
-  original_amount?: number;
-  discount_amount?: number;
-  promo_code?: string | null;
-  status: string;
-  payment_url: string;
-  snap_token?: string;
-  payment_type?: string;
-  is_simulator_mode: boolean;
-  paid_at?: string;
-  dashboard_url: string;
-  expires_at: string;
-}
-
-interface MyOrderResponse {
-  is_lifetime_active: boolean;
-  has_active_access: boolean;
-  active_order?: OrderStatusData | null;
+  preferWaitingView?: boolean;
 }
 
 interface AppliedPromoData {
@@ -104,53 +58,6 @@ interface AppliedPromoData {
 }
 
 type ModalStep = 'auth' | 'forgot_password' | 'verify_otp' | 'activate' | 'waiting_payment' | 'paid';
-
-const SESSION_STORAGE_KEY = 'yp_lp_onboarding_session_v1';
-
-function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-function loadStoredSession(): StoredSession | null {
-  try {
-    const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as StoredSession;
-    if (parsed?.accessToken && parsed?.user?.email) {
-      return parsed;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
-function saveStoredSession(session: StoredSession | null): void {
-  try {
-    if (!session) {
-      window.localStorage.removeItem(SESSION_STORAGE_KEY);
-    } else {
-      window.localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session));
-    }
-  } catch {
-    // Ignore storage quota / private mode errors
-  }
-}
-
-function extractApiError(json: Record<string, unknown> | null, fallback: string): string {
-  if (!json) return fallback;
-  if (Array.isArray(json.errors) && json.errors.length > 0) {
-    return json.errors.map(String).join(', ');
-  }
-  if (typeof json.message === 'string' && json.message.trim()) {
-    return json.message;
-  }
-  return fallback;
-}
 
 declare global {
   interface Window {
@@ -168,37 +75,11 @@ declare global {
   }
 }
 
-function ensureMidtransSnapScript(clientKey: string, isProduction: boolean): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (window.snap) {
-      resolve(true);
-      return;
-    }
-
-    const existingScript = document.getElementById('midtrans-snap-script') as HTMLScriptElement | null;
-    if (existingScript) {
-      existingScript.addEventListener('load', () => resolve(Boolean(window.snap)));
-      existingScript.addEventListener('error', () => resolve(false));
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.id = 'midtrans-snap-script';
-    script.src = isProduction
-      ? 'https://app.midtrans.com/snap/snap.js'
-      : 'https://app.sandbox.midtrans.com/snap/snap.js';
-    script.setAttribute('data-client-key', clientKey);
-    script.async = true;
-    script.onload = () => resolve(Boolean(window.snap));
-    script.onerror = () => resolve(false);
-    document.body.appendChild(script);
-  });
-}
-
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   isOpen,
   onClose,
   supportWhatsapp,
+  preferWaitingView = false,
 }) => {
   const [step, setStep] = useState<ModalStep>('auth');
   const [authTab, setAuthTab] = useState<'register' | 'login'>('register');
@@ -280,46 +161,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         throw new Error('Sesi autentikasi tidak ditemukan');
       }
 
-      const doFetch = (token: string) =>
-        fetch(`${API_BASE_URL}${path}`, {
-          ...init,
-          headers: {
-            'Content-Type': 'application/json',
-            ...(init.headers || {}),
-            Authorization: `Bearer ${token}`,
-          },
-        });
-
-      let res = await doFetch(current.accessToken);
-      if (res.status === 401 && current.refreshToken) {
-        try {
-          const refreshRes = await fetch(`${API_BASE_URL}/auth/refresh`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh_token: current.refreshToken }),
-          });
-          if (refreshRes.ok) {
-            const refreshJson = await refreshRes.json();
-            if (refreshJson?.data?.access_token && refreshJson?.data?.user) {
-              const refreshed: StoredSession = {
-                accessToken: refreshJson.data.access_token,
-                refreshToken: refreshJson.data.refresh_token || current.refreshToken,
-                user: refreshJson.data.user as AuthUser,
-              };
-              setSession(refreshed);
-              saveStoredSession(refreshed);
-              res = await doFetch(refreshed.accessToken);
-              return { res, activeSession: refreshed };
-            }
-          }
-        } catch {
-          // Fallback to clearing session below
-        }
+      const result = await authFetchWithRefresh(path, current, init);
+      if (!result.activeSession) {
         clearSession();
-        return { res, activeSession: null };
+      } else if (result.activeSession.accessToken !== current.accessToken) {
+        setSession(result.activeSession);
       }
-
-      return { res, activeSession: current };
+      return result;
     },
     [session, clearSession]
   );
@@ -433,6 +281,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             if (!active) return;
             if (orderState?.has_active_access) {
               setStep('paid');
+            } else if (
+              preferWaitingView &&
+              orderState?.active_order &&
+              orderState.active_order.status === 'PENDING'
+            ) {
+              setStep('waiting_payment');
             } else {
               setStep('activate');
             }
@@ -470,27 +324,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const launchMidtransPayment = async (
     target: Pick<CheckoutData, 'payment_url' | 'snap_token' | 'midtrans_client_key' | 'is_production' | 'is_simulator_mode'>
   ) => {
-    if (
-      !target.is_simulator_mode &&
-      target.snap_token &&
-      target.midtrans_client_key
-    ) {
-      const snapReady = await ensureMidtransSnapScript(
-        target.midtrans_client_key,
-        Boolean(target.is_production)
-      );
-      if (snapReady && window.snap) {
-        window.snap.pay(target.snap_token, {
-          onSuccess: () => void syncMyOrder(session),
-          onPending: () => void syncMyOrder(session),
-          onError: () => void syncMyOrder(session),
-          onClose: () => void syncMyOrder(session),
-        });
-        return;
-      }
-    }
-
-    window.open(target.payment_url, '_blank', 'noopener,noreferrer');
+    await launchMidtransPaymentUrl(target, () => {
+      void syncMyOrder(session);
+    });
   };
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -842,6 +678,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       });
 
       setStep('waiting_payment');
+      saveStoredSession(session, true);
       await launchMidtransPayment(data);
     } catch {
       setErrorMessage('Tidak dapat terhubung ke server pembayaran Midtrans/API saat ini.');
@@ -868,6 +705,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       }
       setPendingOrder(null);
       setCheckoutData(null);
+      saveStoredSession(session, true);
       setInfoMessage('Sesi pembayaran sebelumnya telah dibatalkan. Anda bisa membuat sesi baru.');
       setStep('activate');
     } catch {
@@ -878,31 +716,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   };
 
   const handleOpenDashboard = async () => {
-    const rawDashboardUrl = (paidOrder?.dashboard_url || DEFAULT_DASHBOARD_URL).replace(/\/$/, '');
-    const emailFallback = session?.user.email || paidOrder?.customer_email || '';
-    const fallbackUrl = emailFallback
-      ? `${rawDashboardUrl}/?email=${encodeURIComponent(emailFallback)}`
-      : rawDashboardUrl;
-
-    if (!session) {
-      window.location.href = fallbackUrl;
-      return;
-    }
-
     setIsOpeningDashboard(true);
     try {
-      const { res } = await authFetch('/auth/dashboard-handoff', { method: 'POST' });
-      const json = await res.json();
-      if (res.ok && json?.data?.code) {
-        window.location.href = `${rawDashboardUrl}/?handoff=${encodeURIComponent(json.data.code)}`;
-        return;
-      }
-    } catch {
-      // Fallback ke halaman login dengan email terisi otomatis
+      await openDashboardWithHandoff(session, paidOrder?.dashboard_url);
     } finally {
       setIsOpeningDashboard(false);
     }
-    window.location.href = fallbackUrl;
   };
 
   const finalPayableAmount = appliedPromo ? appliedPromo.final_amount : basePrice;

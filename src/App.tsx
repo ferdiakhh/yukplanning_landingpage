@@ -13,16 +13,39 @@ import { Footer } from './components/Footer';
 import { OnboardingModal } from './components/OnboardingModal';
 import { StickyBottomCta } from './components/StickyBottomCta';
 import { MaintenanceExperience } from './components/MaintenanceExperience';
+import {
+  PendingInvoiceFloatingCard,
+  SessionRecoveryBanner,
+} from './components/SessionRecoveryExperience';
 import { API_BASE_URL } from './config/env';
+import {
+  AuthUser,
+  authFetchWithRefresh,
+  getRemainingCountdown,
+  LandingSessionStatus,
+  launchMidtransPaymentUrl,
+  loadStoredSession,
+  MyOrderResponse,
+  openDashboardWithHandoff,
+  OrderStatusData,
+  saveStoredSession,
+  SESSION_CHANGED_EVENT,
+  StoredSession,
+} from './utils/onboardingSession';
 
 interface PublicSystemStatus {
   maintenance_mode: boolean;
   maintenance_message: string;
   support_whatsapp: string;
+  lifetime_price_idr: number;
 }
+
+const FLOATING_CARD_DISMISSED_KEY = 'yp_pending_card_dismissed_v1';
+const ACTIVE_BANNER_DISMISSED_KEY = 'yp_active_banner_dismissed_v1';
 
 export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [preferWaitingView, setPreferWaitingView] = useState(false);
   const [modalInitialTarget, setModalInitialTarget] = useState<number>(120000000);
   const [modalInitialPlan, setModalInitialPlan] = useState<string>('Paket Hari Bahagia');
 
@@ -30,9 +53,31 @@ export default function App() {
     maintenance_mode: false,
     maintenance_message: '',
     support_whatsapp: '',
+    lifetime_price_idr: 40000,
   });
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [maintenanceMinimized, setMaintenanceMinimized] = useState(false);
+
+  // Silent Smart Recovery Session State
+  const [storedSession, setStoredSession] = useState<StoredSession | null>(null);
+  const [sessionStatus, setSessionStatus] = useState<LandingSessionStatus>('guest');
+  const [pendingOrder, setPendingOrder] = useState<OrderStatusData | null>(null);
+  const [paidDashboardUrl, setPaidDashboardUrl] = useState<string | undefined>(undefined);
+  const [isOpeningDashboard, setIsOpeningDashboard] = useState(false);
+  const [floatingCardDismissed, setFloatingCardDismissed] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(FLOATING_CARD_DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [activeBannerDismissed, setActiveBannerDismissed] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(ACTIVE_BANNER_DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
 
   const checkSystemStatus = useCallback(async () => {
     setIsCheckingStatus(true);
@@ -42,10 +87,15 @@ export default function App() {
       const json = await res.json();
       if (json?.data) {
         const isMaint = Boolean(json.data.maintenance_mode);
+        const price =
+          typeof json.data.lifetime_price_idr === 'number' && json.data.lifetime_price_idr > 0
+            ? json.data.lifetime_price_idr
+            : 40000;
         setSystemStatus({
           maintenance_mode: isMaint,
           maintenance_message: String(json.data.maintenance_message || ''),
           support_whatsapp: String(json.data.support_whatsapp || ''),
+          lifetime_price_idr: price,
         });
         if (!isMaint) {
           setMaintenanceMinimized(false);
@@ -58,15 +108,130 @@ export default function App() {
     }
   }, []);
 
+  const refreshLandingSession = useCallback(async () => {
+    const local = loadStoredSession();
+    if (!local) {
+      setStoredSession(null);
+      setSessionStatus('guest');
+      setPendingOrder(null);
+      return;
+    }
+
+    try {
+      const { res: meRes, activeSession } = await authFetchWithRefresh('/auth/me', local, {
+        method: 'GET',
+      });
+      if (!meRes.ok || !activeSession) {
+        setStoredSession(null);
+        setSessionStatus('guest');
+        setPendingOrder(null);
+        return;
+      }
+
+      const meJson = await meRes.json();
+      const freshUser = meJson?.data as AuthUser | undefined;
+      if (!freshUser) {
+        setStoredSession(null);
+        setSessionStatus('guest');
+        setPendingOrder(null);
+        return;
+      }
+
+      const updatedSession: StoredSession = { ...activeSession, user: freshUser };
+      saveStoredSession(updatedSession, false);
+      setStoredSession(updatedSession);
+
+      if (!freshUser.is_email_verified) {
+        setPendingOrder(null);
+        setSessionStatus('unverified');
+        return;
+      }
+
+      if (freshUser.has_active_access || freshUser.is_lifetime_active) {
+        setPendingOrder(null);
+        setSessionStatus('active');
+        return;
+      }
+
+      // Cek apakah ada invoice PENDING aktif (atau baru saja terbayar via Midtrans)
+      const { res: orderRes, activeSession: postOrderSession } = await authFetchWithRefresh(
+        '/payments/my-order',
+        updatedSession,
+        { method: 'GET' }
+      );
+      if (!orderRes.ok || !postOrderSession) {
+        setPendingOrder(null);
+        setSessionStatus('unpaid');
+        return;
+      }
+
+      const orderJson = await orderRes.json();
+      const orderData = orderJson?.data as MyOrderResponse | undefined;
+      if (!orderData) {
+        setPendingOrder(null);
+        setSessionStatus('unpaid');
+        return;
+      }
+
+      if (orderData.has_active_access || orderData.is_lifetime_active) {
+        const activatedSession: StoredSession = {
+          ...postOrderSession,
+          user: {
+            ...postOrderSession.user,
+            is_lifetime_active: orderData.is_lifetime_active,
+            has_active_access: true,
+          },
+        };
+        saveStoredSession(activatedSession, false);
+        setStoredSession(activatedSession);
+        setPendingOrder(null);
+        setPaidDashboardUrl(orderData.active_order?.dashboard_url);
+        setSessionStatus('active');
+        return;
+      }
+
+      const latest = orderData.active_order ?? null;
+      if (latest && latest.status === 'PENDING' && getRemainingCountdown(latest.expires_at)) {
+        setPendingOrder(latest);
+        setSessionStatus('pending_payment');
+      } else {
+        setPendingOrder(null);
+        setSessionStatus('unpaid');
+      }
+    } catch {
+      // Abaikan error jaringan sementara; jangan langsung menghapus sesi lokal yang valid
+    }
+  }, []);
+
   useEffect(() => {
     void checkSystemStatus();
-  }, [checkSystemStatus]);
+    void refreshLandingSession();
+  }, [checkSystemStatus, refreshLandingSession]);
 
-  const handleOpenModal = () => {
+  // Sinkronisasi otomatis saat OnboardingModal mengubah sesi atau user kembali ke tab browser
+  useEffect(() => {
+    const onSessionChanged = () => {
+      void refreshLandingSession();
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void refreshLandingSession();
+      }
+    };
+    window.addEventListener(SESSION_CHANGED_EVENT, onSessionChanged);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    return () => {
+      window.removeEventListener(SESSION_CHANGED_EVENT, onSessionChanged);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    };
+  }, [refreshLandingSession]);
+
+  const handleOpenModal = (waitingMode = false) => {
     if (systemStatus.maintenance_mode) {
       setMaintenanceMinimized(false);
       return;
     }
+    setPreferWaitingView(waitingMode);
     setIsModalOpen(true);
   };
 
@@ -76,6 +241,7 @@ export default function App() {
       return;
     }
     setModalInitialTarget(target);
+    setPreferWaitingView(false);
     setIsModalOpen(true);
   };
 
@@ -85,8 +251,71 @@ export default function App() {
       return;
     }
     setModalInitialPlan(planName);
+    setPreferWaitingView(false);
     setIsModalOpen(true);
   };
+
+  const handleOpenDashboard = useCallback(async () => {
+    setIsOpeningDashboard(true);
+    try {
+      await openDashboardWithHandoff(storedSession, paidDashboardUrl);
+    } finally {
+      setIsOpeningDashboard(false);
+    }
+  }, [storedSession, paidDashboardUrl]);
+
+  /**
+   * 1-Klik langsung buka invoice Midtrans + buka OnboardingModal di mode waiting_payment
+   * agar begitu pembayaran selesai langsung tampil layar sukses & tombol masuk Dashboard.
+   */
+  const handlePayNowDirect = useCallback(async () => {
+    if (!pendingOrder) {
+      handleOpenModal(false);
+      return;
+    }
+    handleOpenModal(true);
+    await launchMidtransPaymentUrl(
+      {
+        payment_url: pendingOrder.payment_url,
+        snap_token: pendingOrder.snap_token,
+        is_simulator_mode: pendingOrder.is_simulator_mode,
+      },
+      () => {
+        void refreshLandingSession();
+      }
+    );
+  }, [pendingOrder, refreshLandingSession]);
+
+  const handleDismissFloatingCard = () => {
+    setFloatingCardDismissed(true);
+    try {
+      window.sessionStorage.setItem(FLOATING_CARD_DISMISSED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleDismissActiveBanner = () => {
+    setActiveBannerDismissed(true);
+    try {
+      window.sessionStorage.setItem(ACTIVE_BANNER_DISMISSED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
+  const showRecoveryBanner =
+    !systemStatus.maintenance_mode &&
+    (sessionStatus === 'pending_payment' ||
+      sessionStatus === 'unverified' ||
+      (sessionStatus === 'active' && !activeBannerDismissed));
+
+  const showPendingFloatingCard =
+    !systemStatus.maintenance_mode &&
+    !isModalOpen &&
+    !floatingCardDismissed &&
+    sessionStatus === 'pending_payment' &&
+    Boolean(pendingOrder);
 
   return (
     <div className="min-h-screen bg-[#FAF7F4] text-[#2C2023] flex flex-col font-sans selection:bg-[#E8C5C8] selection:text-[#4A1D24]">
@@ -120,13 +349,34 @@ export default function App() {
         </div>
       )}
 
+      {/* Smart Recovery Sticky Top Bar (Pending Payment / Unverified OTP / Active Lifetime) */}
+      {showRecoveryBanner && (
+        <SessionRecoveryBanner
+          status={sessionStatus}
+          user={storedSession?.user ?? null}
+          pendingOrder={pendingOrder}
+          isOpeningDashboard={isOpeningDashboard}
+          onPayNowDirect={() => void handlePayNowDirect()}
+          onOpenModal={() => handleOpenModal(false)}
+          onOpenDashboard={() => void handleOpenDashboard()}
+          onDismissBanner={sessionStatus === 'active' ? handleDismissActiveBanner : undefined}
+        />
+      )}
+
       {/* Top Bar Navigation conforming to the 3-Zone Contract */}
-      <Navbar onOpenModal={handleOpenModal} />
+      <Navbar
+        onOpenModal={() => handleOpenModal(false)}
+        sessionStatus={sessionStatus}
+        basePrice={systemStatus.lifetime_price_idr}
+        hideAnnouncementRibbon={showRecoveryBanner}
+        isOpeningDashboard={isOpeningDashboard}
+        onOpenDashboard={() => void handleOpenDashboard()}
+      />
 
       {/* Main Page Flow */}
       <main className="flex-1">
         {/* Hero Section with Live Interactive App Frame */}
-        <Hero onOpenModal={handleOpenModal} />
+        <Hero onOpenModal={() => handleOpenModal(false)} />
 
         {/* 5 Core Feature Pillars (Bento Grid) */}
         <BentoFeatures />
@@ -150,22 +400,43 @@ export default function App() {
         <FaqSection />
 
         {/* High-Intent Closing CTA */}
-        <CtaBanner onOpenModal={handleOpenModal} />
+        <CtaBanner onOpenModal={() => handleOpenModal(false)} />
       </main>
 
       {/* Quiet, Compliant Footer */}
       <Footer />
 
-      {/* Persistent Floating Quick Conversion Bar */}
-      <StickyBottomCta onOpenModal={handleOpenModal} />
+      {/* Persistent Floating Quick Conversion Bar (disembunyikan saat PendingInvoiceFloatingCard tampil) */}
+      <StickyBottomCta
+        onOpenModal={() => handleOpenModal(false)}
+        hidden={showPendingFloatingCard || isModalOpen}
+        sessionStatus={sessionStatus}
+        basePrice={systemStatus.lifetime_price_idr}
+        onOpenDashboard={() => void handleOpenDashboard()}
+      />
 
-      {/* Interactive Personalized Onboarding Simulation Modal */}
+      {/* Smart 1x Floating Recovery Card untuk Invoice PENDING Aktif */}
+      <PendingInvoiceFloatingCard
+        visible={showPendingFloatingCard}
+        user={storedSession?.user ?? null}
+        pendingOrder={pendingOrder}
+        onPayNowDirect={() => void handlePayNowDirect()}
+        onOpenDetailModal={() => handleOpenModal(false)}
+        onDismiss={handleDismissFloatingCard}
+      />
+
+      {/* Account-First + Email OTP + Midtrans Activation Modal */}
       <OnboardingModal
         isOpen={isModalOpen && !systemStatus.maintenance_mode}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          setPreferWaitingView(false);
+          void refreshLandingSession();
+        }}
         initialTarget={modalInitialTarget}
         initialPlan={modalInitialPlan}
         supportWhatsapp={systemStatus.support_whatsapp}
+        preferWaitingView={preferWaitingView}
       />
     </div>
   );

@@ -1,12 +1,25 @@
 import React, { useState } from 'react';
-import { Menu, X, LogIn, Sparkles, ArrowRight, Heart } from 'lucide-react';
+import { Menu, X, LogIn, Sparkles, ArrowRight, Heart, CheckCircle2, Loader2 } from 'lucide-react';
 import { LOGIN_URL, SUPPORT_WHATSAPP } from '../config/env';
+import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
 
 interface NavbarProps {
   onOpenModal: () => void;
+  sessionStatus?: LandingSessionStatus;
+  basePrice?: number;
+  hideAnnouncementRibbon?: boolean;
+  isOpeningDashboard?: boolean;
+  onOpenDashboard?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onOpenModal,
+  sessionStatus = 'guest',
+  basePrice = 40000,
+  hideAnnouncementRibbon = false,
+  isOpeningDashboard = false,
+  onOpenDashboard,
+}) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
@@ -17,23 +30,52 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
     { label: 'Tanya Jawab', href: '#faq' },
   ];
 
+  const formattedPrice = formatRupiah(basePrice);
+
+  const primaryCtaLabel = (() => {
+    switch (sessionStatus) {
+      case 'unverified':
+        return 'Lanjut Verifikasi OTP';
+      case 'pending_payment':
+        return 'Lanjut Bayar Invoice';
+      case 'unpaid':
+        return 'Lanjut Aktivasi Akun';
+      case 'active':
+        return 'Masuk Dashboard';
+      default:
+        return `Beli Akses — ${formattedPrice}`;
+    }
+  })();
+
+  const handlePrimaryCta = () => {
+    setMobileMenuOpen(false);
+    if (sessionStatus === 'active' && onOpenDashboard) {
+      onOpenDashboard();
+      return;
+    }
+    onOpenModal();
+  };
+
   return (
     <header className="sticky top-0 z-50 transition-all">
-      {/* Top Subtle Announcement Ribbon */}
-      <div className="bg-gradient-to-r from-[#5C222D] via-[#752838] to-[#5C222D] text-white py-1.5 px-4 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 shadow-xs">
-        <Sparkles className="w-3.5 h-3.5 text-[#F7DF94] shrink-0" />
-        <span className="truncate">
-          <strong>Promo Akses Selamanya:</strong> Cukup sekali bayar <strong>Rp 40.000</strong> tanpa langganan bulanan.
-        </span>
-        <button
-          type="button"
-          onClick={onOpenModal}
-          className="hidden sm:inline-flex items-center gap-1 font-bold text-[#FDE8EC] hover:text-white underline ml-1 cursor-pointer"
-        >
-          <span>Dapatkan Sekarang</span>
-          <ArrowRight className="w-3 h-3" />
-        </button>
-      </div>
+      {/* Top Subtle Announcement Ribbon (disembunyikan saat SessionRecoveryBanner tampil agar tidak bertumpuk) */}
+      {!hideAnnouncementRibbon && (
+        <div className="bg-gradient-to-r from-[#5C222D] via-[#752838] to-[#5C222D] text-white py-1.5 px-4 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 shadow-xs">
+          <Sparkles className="w-3.5 h-3.5 text-[#F7DF94] shrink-0" />
+          <span className="truncate">
+            <strong>Promo Akses Selamanya:</strong> Cukup sekali bayar{' '}
+            <strong>{formattedPrice}</strong> tanpa langganan bulanan.
+          </span>
+          <button
+            type="button"
+            onClick={handlePrimaryCta}
+            className="hidden sm:inline-flex items-center gap-1 font-bold text-[#FDE8EC] hover:text-white underline ml-1 cursor-pointer"
+          >
+            <span>{sessionStatus === 'active' ? 'Masuk Dashboard' : 'Dapatkan Sekarang'}</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+      )}
 
       {/* Main Glassmorphic Navigation Bar */}
       <div className="glass-nav">
@@ -70,22 +112,38 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
             ))}
           </nav>
 
-          {/* Zone 3: Login Link + Primary Checkout CTA + Mobile Menu Hamburger */}
+          {/* Zone 3: Login Link + Dynamic Primary CTA + Mobile Menu Hamburger */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <a
-              href={LOGIN_URL}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#5C222D] hover:bg-[#FAF0EE] rounded-xl transition-colors"
-            >
-              <LogIn className="w-3.5 h-3.5" />
-              <span>Masuk</span>
-            </a>
+            {sessionStatus !== 'active' && (
+              <a
+                href={LOGIN_URL}
+                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#5C222D] hover:bg-[#FAF0EE] rounded-xl transition-colors"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Masuk</span>
+              </a>
+            )}
 
             <button
               type="button"
-              onClick={onOpenModal}
-              className="animate-shimmer px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white bg-[#6A2330] hover:bg-[#561B26] active:scale-98 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5"
+              disabled={sessionStatus === 'active' && isOpeningDashboard}
+              onClick={handlePrimaryCta}
+              className={`px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white active:scale-98 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+                sessionStatus === 'active'
+                  ? 'bg-[#2A7545] hover:bg-[#215E37]'
+                  : 'animate-shimmer bg-[#6A2330] hover:bg-[#561B26]'
+              }`}
             >
-              <span>Beli Akses — Rp 40.000</span>
+              {sessionStatus === 'pending_payment' && (
+                <span className="w-2 h-2 rounded-full bg-[#FCE9B8] animate-pulse shrink-0" />
+              )}
+              {sessionStatus === 'active' && !isOpeningDashboard && (
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              )}
+              {sessionStatus === 'active' && isOpeningDashboard ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+              ) : null}
+              <span>{primaryCtaLabel}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
@@ -115,22 +173,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenModal }) => {
               </a>
             ))}
             <div className="pt-3 border-t border-[#EFE0DB] space-y-2.5">
-              <a
-                href={LOGIN_URL}
-                className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FFF2F0] border border-[#ECD1D5] rounded-xl flex items-center justify-center gap-1.5"
-              >
-                <LogIn className="w-4 h-4" />
-                <span>Sudah Punya Akun? Masuk Dashboard</span>
-              </a>
+              {sessionStatus !== 'active' && (
+                <a
+                  href={LOGIN_URL}
+                  className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FFF2F0] border border-[#ECD1D5] rounded-xl flex items-center justify-center gap-1.5"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Sudah Punya Akun? Masuk Dashboard</span>
+                </a>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenModal();
-                }}
-                className="w-full py-2.5 text-sm font-semibold text-white bg-[#6A2330] hover:bg-[#561B26] rounded-xl text-center shadow-xs cursor-pointer flex items-center justify-center gap-1.5"
+                onClick={handlePrimaryCta}
+                className={`w-full py-2.5 text-sm font-semibold text-white rounded-xl text-center shadow-xs cursor-pointer flex items-center justify-center gap-1.5 ${
+                  sessionStatus === 'active'
+                    ? 'bg-[#2A7545] hover:bg-[#215E37]'
+                    : 'bg-[#6A2330] hover:bg-[#561B26]'
+                }`}
               >
-                <span>Dapatkan Akses Selamanya — Rp 40.000</span>
+                <span>{primaryCtaLabel}</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
               <div className="text-center pt-1 text-[11px] text-[#7A5A62]">

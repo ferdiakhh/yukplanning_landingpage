@@ -1,11 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, Sparkles, X, Heart } from 'lucide-react';
+import { ArrowRight, X, Heart } from 'lucide-react';
+import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
 
 interface StickyBottomCtaProps {
   onOpenModal: () => void;
+  hidden?: boolean;
+  sessionStatus?: LandingSessionStatus;
+  basePrice?: number;
+  onOpenDashboard?: () => void;
 }
 
-export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({ onOpenModal }) => {
+export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
+  onOpenModal,
+  hidden = false,
+  sessionStatus = 'guest',
+  basePrice = 40000,
+  onOpenDashboard,
+}) => {
   const [isVisible, setIsVisible] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
 
@@ -22,7 +33,32 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({ onOpenModal })
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  if (!isVisible || isDismissed) return null;
+  if (hidden || !isVisible || isDismissed) return null;
+
+  const formattedPrice = formatRupiah(basePrice);
+
+  const ctaLabel = (() => {
+    switch (sessionStatus) {
+      case 'unverified':
+        return 'Verifikasi OTP';
+      case 'pending_payment':
+        return 'Lanjut Bayar';
+      case 'unpaid':
+        return 'Aktifkan Akun';
+      case 'active':
+        return 'Masuk Dashboard';
+      default:
+        return 'Dapatkan Akun';
+    }
+  })();
+
+  const handleAction = () => {
+    if (sessionStatus === 'active' && onOpenDashboard) {
+      onOpenDashboard();
+      return;
+    }
+    onOpenModal();
+  };
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl animate-fade-in">
@@ -35,12 +71,20 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({ onOpenModal })
           <div className="min-w-0">
             <div className="text-xs sm:text-sm font-bold truncate flex items-center gap-1.5">
               <span>YukPlanning — Akses Selamanya</span>
-              <span className="text-[10px] bg-[#C75D6E] text-white px-2 py-0.2 rounded-full font-semibold hidden sm:inline">
-                Hemat 73%
-              </span>
+              {sessionStatus === 'guest' && (
+                <span className="text-[10px] bg-[#C75D6E] text-white px-2 py-0.2 rounded-full font-semibold hidden sm:inline">
+                  Hemat 73%
+                </span>
+              )}
             </div>
             <div className="text-[11px] text-[#F2CAD2] truncate">
-              Sekali bayar <strong>Rp 40.000</strong> • Tanpa tagihan bulanan
+              {sessionStatus === 'active' ? (
+                <>Akun Lifetime Anda sudah aktif selamanya</>
+              ) : (
+                <>
+                  Sekali bayar <strong>{formattedPrice}</strong> • Tanpa tagihan bulanan
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -49,10 +93,10 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({ onOpenModal })
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={onOpenModal}
+            onClick={handleAction}
             className="animate-shimmer px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#5C222D] bg-white hover:bg-[#FFF5F7] rounded-xl sm:rounded-full transition-all flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap"
           >
-            <span>Dapatkan Akun</span>
+            <span>{ctaLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
           <button
