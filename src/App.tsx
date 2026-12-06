@@ -304,6 +304,25 @@ export default function App() {
     }
   };
 
+  const handleLogoutLandingSession = useCallback(() => {
+    if (storedSession) {
+      void authFetchWithRefresh('/auth/logout', storedSession, { method: 'POST' }).catch(() => {});
+    }
+    saveStoredSession(null, true);
+    setStoredSession(null);
+    setSessionStatus('guest');
+    setPendingOrder(null);
+    setPaidDashboardUrl(undefined);
+    setFloatingCardDismissed(false);
+    setActiveBannerDismissed(false);
+    try {
+      window.sessionStorage.removeItem(FLOATING_CARD_DISMISSED_KEY);
+      window.sessionStorage.removeItem(ACTIVE_BANNER_DISMISSED_KEY);
+    } catch {
+      // ignore
+    }
+  }, [storedSession]);
+
   const showRecoveryBanner =
     !systemStatus.maintenance_mode &&
     (sessionStatus === 'pending_payment' ||
@@ -359,6 +378,7 @@ export default function App() {
           onPayNowDirect={() => void handlePayNowDirect()}
           onOpenModal={() => handleOpenModal(false)}
           onOpenDashboard={() => void handleOpenDashboard()}
+          onLogout={handleLogoutLandingSession}
           onDismissBanner={sessionStatus === 'active' ? handleDismissActiveBanner : undefined}
         />
       )}
@@ -371,6 +391,7 @@ export default function App() {
         hideAnnouncementRibbon={showRecoveryBanner}
         isOpeningDashboard={isOpeningDashboard}
         onOpenDashboard={() => void handleOpenDashboard()}
+        onLogout={handleLogoutLandingSession}
       />
 
       {/* Main Page Flow */}

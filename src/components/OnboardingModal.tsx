@@ -1563,6 +1563,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   >
                     Batalkan &amp; Ganti Promo / Metode Pembayaran
                   </button>
+
+                  <button
+                    type="button"
+                    onClick={clearSession}
+                    className="w-full py-1.5 inline-flex items-center justify-center gap-1.5 text-[11.5px] font-semibold text-[#8C6B72] hover:text-[#3B151C] cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Keluar / Ganti Akun</span>
+                  </button>
                 </div>
 
                 {waHelpUrl && (
@@ -1633,6 +1642,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <ArrowRight className="w-4 h-4" />
                     </>
                   )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={clearSession}
+                  className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8C6B72] hover:text-[#3B151C] cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Keluar / Daftar Akun Lain</span>
                 </button>
               </div>
             )}

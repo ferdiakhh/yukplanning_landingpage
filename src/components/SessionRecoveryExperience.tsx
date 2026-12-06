@@ -6,6 +6,7 @@ import {
   CreditCard,
   ExternalLink,
   Loader2,
+  LogOut,
   Mail,
   ShieldCheck,
   Sparkles,
@@ -27,6 +28,7 @@ interface SessionRecoveryBannerProps {
   onPayNowDirect: () => void;
   onOpenModal: () => void;
   onOpenDashboard: () => void;
+  onLogout: () => void;
   onDismissBanner?: () => void;
 }
 
@@ -42,6 +44,7 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
   onPayNowDirect,
   onOpenModal,
   onOpenDashboard,
+  onLogout,
   onDismissBanner,
 }) => {
   const [countdownLabel, setCountdownLabel] = useState<string | null>(() =>
@@ -88,7 +91,7 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
             )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
             <button
               type="button"
               onClick={onOpenModal}
@@ -103,6 +106,15 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
             >
               <span>Bayar Sekarang</span>
               <ExternalLink className="w-3 h-3" />
+            </button>
+            <button
+              type="button"
+              onClick={onLogout}
+              title="Keluar / Ganti Akun"
+              aria-label="Keluar / Ganti Akun"
+              className="p-1 rounded-lg text-[#FDE8EC]/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
@@ -121,14 +133,24 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
               Akun <strong>{user.email}</strong> menunggu verifikasi kode OTP 6 digit.
             </span>
           </div>
-          <button
-            type="button"
-            onClick={onOpenModal}
-            className="px-3 py-1 rounded-lg bg-[#6A2330] hover:bg-[#521A24] text-white text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer shrink-0 ml-auto"
-          >
-            <span>Masukkan OTP</span>
-            <ArrowRight className="w-3 h-3" />
-          </button>
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
+            <button
+              type="button"
+              onClick={onLogout}
+              className="px-2 py-1 rounded-lg text-[11px] font-semibold text-[#8C5E68] hover:text-[#3B151C] hover:bg-[#F5E4E7] inline-flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3 h-3" />
+              <span className="hidden sm:inline">Ganti Akun</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenModal}
+              className="px-3 py-1 rounded-lg bg-[#6A2330] hover:bg-[#521A24] text-white text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <span>Masukkan OTP</span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -147,6 +169,14 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
             </span>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={onLogout}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#1E5631]/80 hover:text-[#1E5631] hover:bg-[#2A7545]/10 inline-flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3 h-3" />
+              <span>Ganti Akun</span>
+            </button>
             <button
               type="button"
               disabled={isOpeningDashboard}

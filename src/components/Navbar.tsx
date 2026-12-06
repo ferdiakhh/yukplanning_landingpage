@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Menu, X, LogIn, Sparkles, ArrowRight, Heart, CheckCircle2, Loader2 } from 'lucide-react';
+import { Menu, X, LogIn, LogOut, Sparkles, ArrowRight, Heart, CheckCircle2, Loader2 } from 'lucide-react';
 import { LOGIN_URL, SUPPORT_WHATSAPP } from '../config/env';
 import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
 
@@ -10,6 +10,7 @@ interface NavbarProps {
   hideAnnouncementRibbon?: boolean;
   isOpeningDashboard?: boolean;
   onOpenDashboard?: () => void;
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -19,6 +20,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   hideAnnouncementRibbon = false,
   isOpeningDashboard = false,
   onOpenDashboard,
+  onLogout,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -112,9 +114,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             ))}
           </nav>
 
-          {/* Zone 3: Login Link + Dynamic Primary CTA + Mobile Menu Hamburger */}
+          {/* Zone 3: Login / Switch Account + Dynamic Primary CTA + Mobile Menu Hamburger */}
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {sessionStatus !== 'active' && (
+            {sessionStatus === 'guest' ? (
               <a
                 href={LOGIN_URL}
                 className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#5C222D] hover:bg-[#FAF0EE] rounded-xl transition-colors"
@@ -122,6 +124,18 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <LogIn className="w-3.5 h-3.5" />
                 <span>Masuk</span>
               </a>
+            ) : (
+              onLogout && (
+                <button
+                  type="button"
+                  onClick={onLogout}
+                  title="Keluar / Ganti Akun"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#7A5A62] hover:text-[#3B151C] hover:bg-[#FAF0EE] rounded-xl transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Ganti Akun</span>
+                </button>
+              )
             )}
 
             <button
@@ -173,7 +187,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               </a>
             ))}
             <div className="pt-3 border-t border-[#EFE0DB] space-y-2.5">
-              {sessionStatus !== 'active' && (
+              {sessionStatus === 'guest' ? (
                 <a
                   href={LOGIN_URL}
                   className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FFF2F0] border border-[#ECD1D5] rounded-xl flex items-center justify-center gap-1.5"
@@ -181,6 +195,20 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <LogIn className="w-4 h-4" />
                   <span>Sudah Punya Akun? Masuk Dashboard</span>
                 </a>
+              ) : (
+                onLogout && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      onLogout();
+                    }}
+                    className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FFF2F0] border border-[#ECD1D5] rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Keluar / Ganti Akun</span>
+                  </button>
+                )
               )}
               <button
                 type="button"
