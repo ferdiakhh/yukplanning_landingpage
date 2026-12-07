@@ -209,17 +209,17 @@ export const Hero: React.FC<HeroProps> = ({
           Beat 1 (1st Scroll): Top Bar glides out -> Poster expands to 100svh Fullscreen (snaps here)
           Beat 2 (2nd Scroll): Smoothly transitions to Section 2 (#pengenalan-layanan)
          ===================================================================== */}
-      <div className="block lg:hidden relative h-[calc(100svh+190px)]">
+      <div className="block lg:hidden relative mobile-hero-track">
         {/* Fullscreen Hero Snap Rest Anchor (at scrollY = headerH + 190px) */}
         <div
           aria-hidden="true"
-          className="absolute bottom-0 inset-x-0 h-[100svh] snap-start snap-always pointer-events-none"
+          className="absolute bottom-0 inset-x-0 mobile-hero-snap snap-start snap-always pointer-events-none"
         />
 
-        {/* Sticky 100svh Stage hosting the morphing Poster Frame */}
+        {/* Sticky Dynamic-Viewport Stage hosting the morphing Poster Frame */}
         <div
           ref={mobileStageRef}
-          className="sticky top-0 h-[100svh] w-full flex flex-col"
+          className="sticky top-0 mobile-hero-stage w-full flex flex-col"
           style={{
             paddingTop: '10px',
             paddingLeft: '12px',
@@ -325,7 +325,7 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
 
             {/* BOTTOM OF POSTER: Symmetrical Magazine Typography + Thumb-Zone Action + Social Proof */}
-            <div className="relative z-10 px-5 sm:px-8 pb-6 sm:pb-8 pt-6 text-center space-y-3.5">
+            <div className="relative z-10 px-5 sm:px-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-8 pt-6 text-center space-y-3.5">
               <h1 className="text-[28px] sm:text-[36px] font-serif font-bold text-white tracking-tight leading-[1.15] drop-shadow-xs">
                 Rencanakan, Undang,
                 <br />

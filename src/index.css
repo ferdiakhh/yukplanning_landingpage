@@ -13,6 +13,29 @@
       scroll-padding-top: 0px;
     }
   }
+}
+
+/* Mobile viewport-height helpers that adapt cleanly when Chrome/Safari address bar collapses */
+@media (max-width: 1023px) {
+  .mobile-hero-track {
+    height: calc(100vh + 190px);
+    height: calc(100lvh + 190px);
+  }
+  .mobile-hero-stage {
+    height: 100vh;
+    height: 100dvh;
+  }
+  .mobile-hero-snap {
+    height: 100vh;
+    height: 100lvh;
+  }
+  .mobile-full-section {
+    min-height: 100vh;
+    min-height: 100lvh;
+  }
+}
+
+@layer base {
 
   /* Custom subtle editorial scrollbar */
   ::-webkit-scrollbar {

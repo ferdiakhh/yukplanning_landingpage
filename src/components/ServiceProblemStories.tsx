@@ -193,7 +193,7 @@ export const ServiceProblemStories: React.FC = () => {
   return (
     <div id="pengenalan-layanan">
       {/* Dedicated Standalone Editorial Chapter Opener with Vertical Rotating Pain Points */}
-      <section className="relative overflow-hidden snap-start snap-always min-h-[100svh] lg:min-h-0 flex items-stretch lg:items-center justify-center bg-white border-t border-[#EFE3D8]">
+      <section className="relative overflow-hidden snap-start snap-always mobile-full-section flex items-stretch lg:items-center justify-center bg-white border-t border-[#EFE3D8]">
         {/* Mobile-Only Luxury Bridal Arch Hairline & Whisper Diamond-Ring Brand Mark */}
         <div
           aria-hidden="true"
@@ -368,7 +368,7 @@ export const ServiceProblemStories: React.FC = () => {
           <section
             id={`cerita-${story.slug}`}
             key={story.slug}
-            className={`relative snap-start snap-always min-h-[100svh] lg:min-h-0 flex items-center pt-[104px] pb-24 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-24 overflow-hidden ${theme.bandClass}`}
+            className={`relative snap-start snap-always mobile-full-section flex items-center pt-[104px] pb-24 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-24 overflow-hidden ${theme.bandClass}`}
           >
             {/* Luxury Wedding Envelope V-Fold Transition */}
             <EnvelopeDivider {...theme.divider} />
