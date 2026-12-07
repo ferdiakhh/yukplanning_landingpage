@@ -6,20 +6,20 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
-  /* Custom subtle scrollbar */
+  /* Custom subtle editorial scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
   ::-webkit-scrollbar-track {
-    background: #FAF5F2;
+    background: #FAF6F1;
   }
   ::-webkit-scrollbar-thumb {
-    background: #D8B7BC;
+    background: #D6B4B8;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #B3868E;
+    background: #A97780;
   }
 }
 
@@ -35,30 +35,66 @@
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
 }
 
-/* Subtle elegant glow and borders */
-.wedding-card {
+/* Editorial Luxury Surfaces */
+.editorial-card {
   background: #FFFFFF;
-  border: 1px solid rgba(226, 203, 198, 0.45);
-  box-shadow: 0 4px 20px -2px rgba(92, 34, 45, 0.04);
+  border: 1px solid rgba(200, 155, 84, 0.22);
+  box-shadow: 0 10px 34px -10px rgba(74, 23, 33, 0.06);
 }
 
-.wedding-card-dark {
-  background: #5C222D;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #FFF9F7;
+.editorial-card-ivory {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FDF8F3 100%);
+  border: 1px solid rgba(200, 155, 84, 0.28);
+  box-shadow: 0 14px 36px -14px rgba(74, 23, 33, 0.08);
+}
+
+.editorial-arch {
+  border-top-left-radius: 9999px;
+  border-top-right-radius: 9999px;
+  border-bottom-left-radius: 1.5rem;
+  border-bottom-right-radius: 1.5rem;
+}
+
+.editorial-gold-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(200, 155, 84, 0.55) 50%, transparent 100%);
 }
 
 .glass-nav {
-  background: rgba(250, 247, 244, 0.92);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(226, 203, 198, 0.45);
+  background: rgba(250, 246, 241, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(200, 155, 84, 0.22);
+}
+
+/* Film grain overlay for dark-room Disposable Camera spotlight */
+.film-grain-bg {
+  background-color: #1A1315;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(229, 169, 92, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 80%, rgba(158, 72, 88, 0.16) 0%, transparent 48%);
+}
+
+/* Subtle fade-in entrance */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeInUp 0.32s ease-out both;
 }
 
 /* Shimmer button animation */
 @keyframes shimmer-sweep {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(200%); }
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(220%); }
 }
 
 .animate-shimmer {
@@ -71,23 +107,22 @@
   position: absolute;
   top: 0;
   left: 0;
-  width: 50%;
+  width: 45%;
   height: 100%;
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(255, 255, 255, 0.25),
+    rgba(255, 255, 255, 0.22),
     transparent
   );
-  animation: shimmer-sweep 3.5s infinite;
+  animation: shimmer-sweep 3.8s infinite;
 }
 
-/* Soft floating badge */
 @keyframes soft-float {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-6px); }
 }
 
 .animate-float {
-  animation: soft-float 4s ease-in-out infinite;
+  animation: soft-float 4.6s ease-in-out infinite;
 }

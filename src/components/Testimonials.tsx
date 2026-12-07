@@ -1,93 +1,102 @@
 import React from 'react';
-import { Heart, Quote, Star, CheckCircle } from 'lucide-react';
-import { COUPLE_TESTIMONIALS } from '../data/mockData';
+import { Reveal, StaggerGroup, StaggerItem } from './MotionReveal';
+
+interface CoupleStory {
+  couple: string;
+  meta: string;
+  photo: string;
+  photoAlt: string;
+  quote: string;
+}
+
+const COUPLE_STORIES: CoupleStory[] = [
+  {
+    couple: 'Rania & Dimas',
+    meta: 'Jakarta · Mei 2026',
+    photo: '/images/hero_wedding_planning.jpg',
+    photoAlt: 'Rania dan Dimas merencanakan pernikahan bersama YukPlanning',
+    quote:
+      'Dulu tiap minggu selalu beda hitungan vendor di Excel. Sejak pindah ke YukPlanning, tabungan berdua dan jadwal DP langsung kelihatan rapi dari HP masing-masing.',
+  },
+  {
+    couple: 'Nadia & Bagas',
+    meta: 'Bandung · Agustus 2026',
+    photo: '/images/hero_wedding_couple.jpg',
+    photoAlt: 'Nadia dan Bagas di hari resepsi pernikahan',
+    quote:
+      'Yang paling bikin lega pas hari-H: tamu tinggal scan QR dari undangan WA, meja pager ayu bebas antre, dan pembagian souvenir langsung tercatat rapi.',
+  },
+  {
+    couple: 'Aulia & Reza',
+    meta: 'Surabaya · Oktober 2026',
+    photo: '/images/wedding_couple_sunset.jpg',
+    photoAlt: 'Aulia dan Reza pasangan YukPlanning',
+    quote:
+      'Cuma sekali bayar tapi kepakai dari berbulan-bulan sebelum akad sampai hari resepsi. Nggak ada drama pindah-pindah aplikasi atau pusing tagihan bulanan.',
+  },
+];
 
 export const Testimonials: React.FC = () => {
   return (
-    <section id="testimoni" className="py-16 sm:py-24 bg-white border-t border-[#EFE2DF]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9E5564] bg-[#FFF0F2] px-3.5 py-1 rounded-full border border-[#F5CCD3] mb-3">
-            <Heart className="w-3.5 h-3.5 fill-current" />
-            <span>Kisah Nyata Pasangan Bahagia</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#3B151C] tracking-tight">
-            Menuju Hari Bahagia dengan Hati Tenang dan Finansial Sehat
+    <section
+      id="testimoni"
+      className="py-16 sm:py-20 lg:py-24 bg-[#FAF6F1] border-t border-[#EFE3D8]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Clean Minimal Editorial Header */}
+        <Reveal y={20} className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-snug">
+            Cerita dari{' '}
+            <span className="font-editorial italic font-semibold text-[#7A2838]">
+              Pasangan YukPlanning
+            </span>
           </h2>
-          <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-[#6E5057]">
-            Dengarkan langsung dari pasangan yang telah melangkah ke pelaminan tanpa beban pinjaman dan tanpa drama alokasi bujet.
+          <p className="mt-2 text-sm sm:text-[15.5px] text-[#6B5057] leading-relaxed">
+            Bukan sekadar rapi di catatan, tapi lebih tenang hingga hari bahagia tiba.
           </p>
-        </div>
+        </Reveal>
 
-        {/* 3 Real Testimonial Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
-          {COUPLE_TESTIMONIALS.map((item, idx) => {
-            const hasPhoto = idx < 2;
-            const photoSrc = idx === 0 
-              ? '/images/wedding_couple_sunset.jpg' 
-              : '/images/hero_wedding_couple.jpg';
-
-            return (
-              <div
-                key={idx}
-                className="bg-[#FAF5F2] p-6 sm:p-8 rounded-3xl border border-[#EEDBD7] shadow-xs flex flex-col justify-between hover:border-[#D6A7AD] hover:shadow-md transition-all"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      {hasPhoto ? (
-                        <img
-                          src={photoSrc}
-                          alt={item.coupleNames}
-                          referrerPolicy="no-referrer"
-                          className="w-12 h-12 rounded-full object-cover border-2 border-[#EAC5C9] shadow-2xs"
-                        />
-                      ) : (
-                        <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#873646] to-[#5C222D] text-[#FFF0F2] font-serif font-bold text-sm flex items-center justify-center border-2 border-[#EAC5C9] shadow-2xs">
-                          {item.avatarText}
-                        </div>
-                      )}
-                      <div>
-                        <div className="font-serif font-bold text-sm text-[#3B151C] leading-snug">
-                          {item.coupleNames}
-                        </div>
-                        <div className="flex items-center gap-1 text-[11px] text-[#4F7A43] font-medium mt-0.5">
-                          <CheckCircle className="w-3 h-3" />
-                          <span>Pengguna Terverifikasi</span>
-                        </div>
-                      </div>
-                    </div>
-                    <Quote className="w-5 h-5 text-[#D6A7AD]" />
-                  </div>
-
-                  {/* Rating Stars */}
-                  <div className="flex items-center gap-1 text-[#D48238] mb-3">
-                    {[...Array(5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-current" />
-                    ))}
-                  </div>
-
-                  {/* Measurable Outcome Kicker */}
-                  <div className="text-xs font-bold text-[#5C222D] bg-[#FCEBEF] px-3 py-1 rounded-xl inline-block mb-3 border border-[#F5CCD3]/60">
-                    ✨ {item.savingsOutcome}
-                  </div>
-
-                  <p className="text-xs sm:text-sm text-[#4A3237] leading-relaxed italic">
-                    "{item.quote}"
-                  </p>
+        {/* 3 Clean Editorial Couple Story Cards (Zero Star/Pill Clutter) */}
+        <StaggerGroup stagger={0.11} className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {COUPLE_STORIES.map((story) => (
+            <StaggerItem key={story.couple} y={28} className="flex">
+              <article className="group w-full bg-white rounded-[22px] border border-[#EAE0D5] overflow-hidden shadow-[0_14px_34px_-24px_rgba(52,17,24,0.22)] hover:-translate-y-0.5 hover:shadow-[0_22px_48px_-22px_rgba(52,17,24,0.28)] transition-all duration-300 flex flex-col">
+                {/* Warm Editorial Couple Photograph */}
+                <div className="aspect-[16/10] overflow-hidden bg-[#261217]">
+                  <img
+                    src={story.photo}
+                    alt={story.photoAlt}
+                    className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                  />
                 </div>
 
-                {/* Author Metadata */}
-                <div className="pt-5 mt-6 border-t border-[#EFE0DB]">
-                  <div className="flex items-center justify-between text-xs text-[#7A5A62]">
-                    <span>{item.location}</span>
-                    <span className="font-medium text-[#8C3442]">{item.weddingDate}</span>
+                {/* Quiet Editorial Quote & Couple Nameplate */}
+                <div className="p-6 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span
+                      aria-hidden="true"
+                      className="block font-editorial text-4xl leading-none text-[#C89B54] select-none mb-2"
+                    >
+                      &ldquo;
+                    </span>
+                    <p className="text-xs sm:text-[14px] text-[#52393F] leading-relaxed">
+                      {story.quote}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 pt-4 border-t border-[#F3EAE2] flex items-baseline justify-between gap-3">
+                    <h3 className="text-base font-serif font-bold text-[#341118]">
+                      {story.couple}
+                    </h3>
+                    <span className="text-[11.5px] font-editorial italic font-semibold text-[#8A6B72] shrink-0">
+                      {story.meta}
+                    </span>
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
+              </article>
+            </StaggerItem>
+          ))}
+        </StaggerGroup>
       </div>
     </section>
   );

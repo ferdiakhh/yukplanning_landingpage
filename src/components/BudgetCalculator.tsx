@@ -58,7 +58,7 @@ export const BudgetCalculator: React.FC<BudgetCalculatorProps> = ({ onOpenModalW
 
   return (
     <section id="simulasi" className="py-20 bg-white border-t border-[#EFE2DF]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Title */}
         <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14">
           <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9E5564] bg-[#FFF0F2] px-3.5 py-1 rounded-full border border-[#F5CCD3] mb-3">

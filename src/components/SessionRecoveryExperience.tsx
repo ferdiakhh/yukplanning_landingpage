@@ -70,7 +70,7 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
   if (status === 'pending_payment' && pendingOrder) {
     return (
       <div className="sticky top-0 z-[55] bg-gradient-to-r from-[#4A1721] via-[#6A2330] to-[#4A1721] text-white border-b border-[#E8C5A0]/25 shadow-sm">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <span className="relative flex h-2 w-2 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F7DF94] opacity-75" />
@@ -126,7 +126,7 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
   if (status === 'unverified') {
     return (
       <div className="sticky top-0 z-[55] bg-[#FFF5F6] text-[#5C222D] border-b border-[#F2CFD5]">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <Mail className="w-3.5 h-3.5 text-[#9E5564] shrink-0" />
             <span className="truncate">
@@ -160,7 +160,7 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
   if (status === 'active') {
     return (
       <div className="sticky top-0 z-[55] bg-[#EDF7EE] text-[#1E5631] border-b border-[#C6E4C9]">
-        <div className="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2 text-xs">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 min-w-0">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#2A7545] shrink-0" />
             <span className="truncate">

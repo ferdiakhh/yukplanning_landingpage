@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Wrench } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
-import { BentoFeatures } from './components/BentoFeatures';
-import { BudgetCalculator } from './components/BudgetCalculator';
+import { ServiceProblemStories } from './components/ServiceProblemStories';
+import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { ComparisonTable } from './components/ComparisonTable';
 import { Testimonials } from './components/Testimonials';
 import { Pricing } from './components/Pricing';
@@ -12,12 +13,14 @@ import { CtaBanner } from './components/CtaBanner';
 import { Footer } from './components/Footer';
 import { OnboardingModal } from './components/OnboardingModal';
 import { StickyBottomCta } from './components/StickyBottomCta';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { MaintenanceExperience } from './components/MaintenanceExperience';
 import {
   PendingInvoiceFloatingCard,
   SessionRecoveryBanner,
 } from './components/SessionRecoveryExperience';
 import { API_BASE_URL } from './config/env';
+import { AppRoute, NAVIGATE_EVENT, parseRoute } from './utils/navigation';
 import {
   AuthUser,
   authFetchWithRefresh,
@@ -44,6 +47,7 @@ const FLOATING_CARD_DISMISSED_KEY = 'yp_pending_card_dismissed_v1';
 const ACTIVE_BANNER_DISMISSED_KEY = 'yp_active_banner_dismissed_v1';
 
 export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() => parseRoute(window.location.pathname));
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [preferWaitingView, setPreferWaitingView] = useState(false);
   const [modalInitialTarget, setModalInitialTarget] = useState<number>(120000000);
@@ -153,7 +157,6 @@ export default function App() {
         return;
       }
 
-      // Cek apakah ada invoice PENDING aktif (atau baru saja terbayar via Midtrans)
       const { res: orderRes, activeSession: postOrderSession } = await authFetchWithRefresh(
         '/payments/my-order',
         updatedSession,
@@ -199,16 +202,38 @@ export default function App() {
         setSessionStatus('unpaid');
       }
     } catch {
-      // Abaikan error jaringan sementara; jangan langsung menghapus sesi lokal yang valid
+      // Abaikan error jaringan sementara; pertahankan sesi lokal
     }
   }, []);
+
+  useEffect(() => {
+    const syncRoute = () => setRoute(parseRoute(window.location.pathname));
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener(NAVIGATE_EVENT, syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener(NAVIGATE_EVENT, syncRoute);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (route.page === 'service') {
+      const titles = {
+        'wedding-planner': 'Wedding Planner — YukPlanning',
+        'undangan-digital': 'Undangan Digital & Buku Tamu QR — YukPlanning',
+        'moment-camera': 'YukMoment — YukPlanning',
+      };
+      document.title = titles[route.slug];
+    } else {
+      document.title = 'YukPlanning — Partner Pernikahan Digital';
+    }
+  }, [route]);
 
   useEffect(() => {
     void checkSystemStatus();
     void refreshLandingSession();
   }, [checkSystemStatus, refreshLandingSession]);
 
-  // Sinkronisasi otomatis saat OnboardingModal mengubah sesi atau user kembali ke tab browser
   useEffect(() => {
     const onSessionChanged = () => {
       void refreshLandingSession();
@@ -264,10 +289,6 @@ export default function App() {
     }
   }, [storedSession, paidDashboardUrl]);
 
-  /**
-   * 1-Klik langsung buka invoice Midtrans + buka OnboardingModal di mode waiting_payment
-   * agar begitu pembayaran selesai langsung tampil layar sukses & tombol masuk Dashboard.
-   */
   const handlePayNowDirect = useCallback(async () => {
     if (!pendingOrder) {
       handleOpenModal(false);
@@ -337,7 +358,8 @@ export default function App() {
     Boolean(pendingOrder);
 
   return (
-    <div className="min-h-screen bg-[#FAF7F4] text-[#2C2023] flex flex-col font-sans selection:bg-[#E8C5C8] selection:text-[#4A1D24]">
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen bg-[#FAF6F1] text-[#2C1E21] flex flex-col font-sans selection:bg-[#E8C5C8] selection:text-[#4A1721]">
       {/* Full-Screen Creative Interactive Maintenance Overlay */}
       {systemStatus.maintenance_mode && !maintenanceMinimized && (
         <MaintenanceExperience
@@ -349,9 +371,9 @@ export default function App() {
         />
       )}
 
-      {/* Compact Sticky Banner when user chooses to browse features during maintenance */}
+      {/* Compact Sticky Banner during maintenance browse */}
       {systemStatus.maintenance_mode && maintenanceMinimized && (
-        <div className="sticky top-0 z-[60] bg-gradient-to-r from-[#5C222D] via-[#7A2B3A] to-[#5C222D] text-white px-4 py-2.5 text-xs flex flex-wrap items-center justify-center gap-3 shadow-md">
+        <div className="sticky top-0 z-[60] bg-gradient-to-r from-[#4A1721] via-[#6A2330] to-[#4A1721] text-white px-4 py-2.5 text-xs flex flex-wrap items-center justify-center gap-3 shadow-md">
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <Wrench className="w-3.5 h-3.5 text-[#F8DFB4]" />
             <span>
@@ -368,7 +390,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Smart Recovery Sticky Top Bar (Pending Payment / Unverified OTP / Active Lifetime) */}
+      {/* 0. Smart Recovery Sticky Bar */}
       {showRecoveryBanner && (
         <SessionRecoveryBanner
           status={sessionStatus}
@@ -383,7 +405,7 @@ export default function App() {
         />
       )}
 
-      {/* Top Bar Navigation conforming to the 3-Zone Contract */}
+      {/* 0. Editorial Sticky Navbar with Services Mega-Dropdown */}
       <Navbar
         onOpenModal={() => handleOpenModal(false)}
         sessionStatus={sessionStatus}
@@ -394,40 +416,62 @@ export default function App() {
         onLogout={handleLogoutLandingSession}
       />
 
-      {/* Main Page Flow */}
+      {/* Main Content: Streamlined Homepage OR Dedicated Service Detail Page */}
       <main className="flex-1">
-        {/* Hero Section with Live Interactive App Frame */}
-        <Hero onOpenModal={() => handleOpenModal(false)} />
+        {route.page === 'service' ? (
+          <ServiceDetailPage
+            slug={route.slug}
+            basePrice={systemStatus.lifetime_price_idr}
+            sessionStatus={sessionStatus}
+            supportWhatsapp={systemStatus.support_whatsapp}
+            onOpenModal={() => handleOpenModal(false)}
+            onOpenModalWithTarget={handleOpenModalWithTarget}
+            onOpenDashboard={() => void handleOpenDashboard()}
+          />
+        ) : (
+          <>
+            {/* 1. Clean Gallery-Grade Editorial Hero */}
+            <Hero
+              onOpenModal={() => handleOpenModal(false)}
+              basePrice={systemStatus.lifetime_price_idr}
+              sessionStatus={sessionStatus}
+              onOpenDashboard={() => void handleOpenDashboard()}
+            />
 
-        {/* 5 Core Feature Pillars (Bento Grid) */}
-        <BentoFeatures />
+            {/* 2. Band Pain Points + 3 Blok Pengenalan Sekilas Berwarna */}
+            <ServiceProblemStories />
 
-        {/* Interactive Wedding Savings & Budget Allocation Calculator */}
-        <BudgetCalculator onOpenModalWithTarget={handleOpenModalWithTarget} />
+            {/* 3. Kenapa Memilih YukPlanning (4 Kartu Simpel & To the Point) */}
+            <ComparisonTable />
 
-        {/* Why YukPlanning over Spreadsheets & Manual Notes */}
-        <ComparisonTable />
+            {/* 4. Flexible Pricing: All-in-One vs Layanan Satuan */}
+            <Pricing
+              onSelectPlan={handleSelectPlan}
+              maintenanceMode={systemStatus.maintenance_mode}
+              supportWhatsapp={systemStatus.support_whatsapp}
+            />
 
-        {/* Real Couple Testimonials with Concrete Numbers */}
-        <Testimonials />
+            {/* 6. Kisah Pasangan & Testimoni */}
+            <Testimonials />
 
-        {/* Transparent Wedding Pricing Tiers */}
-        <Pricing
-          onSelectPlan={handleSelectPlan}
-          maintenanceMode={systemStatus.maintenance_mode}
-        />
+            {/* 7. Kami Siap Membantumu (WA Support + Kalkulator) & FAQ */}
+            <FaqSection supportWhatsapp={systemStatus.support_whatsapp} />
 
-        {/* Interactive FAQ Accordion */}
-        <FaqSection />
-
-        {/* High-Intent Closing CTA */}
-        <CtaBanner onOpenModal={() => handleOpenModal(false)} />
+            {/* 8. Editorial Closing CTA */}
+            <CtaBanner
+              onOpenModal={() => handleOpenModal(false)}
+              basePrice={systemStatus.lifetime_price_idr}
+              sessionStatus={sessionStatus}
+              onOpenDashboard={() => void handleOpenDashboard()}
+            />
+          </>
+        )}
       </main>
 
-      {/* Quiet, Compliant Footer */}
-      <Footer />
+      {/* Editorial Footer */}
+      <Footer supportWhatsapp={systemStatus.support_whatsapp} />
 
-      {/* Persistent Floating Quick Conversion Bar (disembunyikan saat PendingInvoiceFloatingCard tampil) */}
+      {/* Anti-Overlap Floating Helpers */}
       <StickyBottomCta
         onOpenModal={() => handleOpenModal(false)}
         hidden={showPendingFloatingCard || isModalOpen}
@@ -436,7 +480,11 @@ export default function App() {
         onOpenDashboard={() => void handleOpenDashboard()}
       />
 
-      {/* Smart 1x Floating Recovery Card untuk Invoice PENDING Aktif */}
+      <FloatingWhatsAppButton
+        supportWhatsapp={systemStatus.support_whatsapp}
+        hidden={showPendingFloatingCard || isModalOpen || systemStatus.maintenance_mode}
+      />
+
       <PendingInvoiceFloatingCard
         visible={showPendingFloatingCard}
         user={storedSession?.user ?? null}
@@ -459,6 +507,7 @@ export default function App() {
         supportWhatsapp={systemStatus.support_whatsapp}
         preferWaitingView={preferWaitingView}
       />
-    </div>
+      </div>
+    </MotionConfig>
   );
 }

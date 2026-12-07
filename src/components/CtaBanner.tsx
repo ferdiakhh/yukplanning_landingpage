@@ -1,65 +1,103 @@
 import React from 'react';
-import { Heart, ArrowRight, ShieldCheck, Zap, MailCheck } from 'lucide-react';
+import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
+import { navigateTo } from '../utils/navigation';
+import { Reveal } from './MotionReveal';
 
 interface CtaBannerProps {
   onOpenModal: () => void;
+  basePrice?: number;
+  sessionStatus?: LandingSessionStatus;
+  onOpenDashboard?: () => void;
 }
 
-export const CtaBanner: React.FC<CtaBannerProps> = ({ onOpenModal }) => {
+export const CtaBanner: React.FC<CtaBannerProps> = ({
+  onOpenModal,
+  basePrice = 40000,
+  sessionStatus = 'guest',
+  onOpenDashboard,
+}) => {
+  const handleAction = () => {
+    if (sessionStatus === 'active' && onOpenDashboard) {
+      onOpenDashboard();
+      return;
+    }
+    onOpenModal();
+  };
+
   return (
-    <section className="py-16 sm:py-24 bg-[#FAF5F2]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="bg-[#5C222D] text-white p-6 sm:p-12 lg:p-14 rounded-3xl border border-[#7A303D] shadow-2xl text-center relative overflow-hidden group">
-          <img
-            src="/images/wedding_couple_sunset.jpg"
-            alt="Pernikahan Impian Tanpa Beban Stres Finansial"
-            referrerPolicy="no-referrer"
-            className="absolute inset-0 w-full h-full object-cover object-center filter brightness-[0.28] contrast-[1.1] pointer-events-none group-hover:scale-103 transition-transform duration-700"
-            onError={(e) => {
-              (e.target as HTMLElement).style.display = 'none';
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#3B141C]/92 via-[#5C222D]/85 to-[#2E0F16]/90 pointer-events-none" />
+    <section className="py-16 sm:py-20 lg:py-24 bg-[#FAF6F1] border-t border-[#EFE3D8]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <Reveal
+          y={28}
+          scale={0.985}
+          duration={0.82}
+          className="relative rounded-[28px] bg-gradient-to-br from-[#4D1823] via-[#3A111A] to-[#280B12] text-white border border-[#C89B54]/35 shadow-[0_28px_68px_-22px_rgba(45,14,22,0.45)] overflow-hidden"
+        >
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+            {/* LEFT: Calm Luxury Closing Editorial Copy */}
+            <div className="lg:col-span-7 p-8 sm:p-12 lg:p-14 flex flex-col justify-center space-y-5 relative z-10">
+              <p className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#E7C893]">
+                Mulai Perjalanan Pernikahanmu
+              </p>
 
-          <div className="relative z-10 max-w-2xl mx-auto">
-            <span className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center text-[#F5CCD3] mx-auto mb-4 sm:mb-5 border border-white/15 shadow-inner">
-              <Heart className="w-6 h-6 fill-current" />
-            </span>
+              <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-serif font-bold tracking-tight leading-[1.15]">
+                Wujudkan Hari Bahagia yang Lebih{' '}
+                <span className="font-editorial italic font-semibold text-[#E7C893] block sm:inline">
+                  Tenang &amp; Berkesan.
+                </span>
+              </h2>
 
-            <h2 className="text-2xl sm:text-4xl lg:text-5xl font-serif font-bold text-white tracking-tight leading-[1.2]">
-              Mulai Perjalanan Menuju Hari Bahagia Tanpa Beban Stres Finansial
-            </h2>
-            <p className="mt-3 sm:mt-4 text-xs sm:text-base text-[#F7D8DF] leading-relaxed">
-              Cukup sekali bayar <strong>Rp 40.000 untuk selamanya</strong>. Akun YukPlanning Anda langsung dibuat otomatis dan dikirimkan ke email Anda detik itu juga.
-            </p>
+              <p className="text-sm sm:text-[15.5px] text-[#E6CDD2] leading-relaxed max-w-lg">
+                Aktifkan Paket All-in-One sekali bayar{' '}
+                <strong className="text-[#F9E3B8]">{formatRupiah(basePrice)}</strong> untuk akses
+                selamanya, atau pilih layanan satuan sesuai kebutuhan acaramu.
+              </p>
 
-            <div className="mt-8 flex justify-center">
-              <button
-                type="button"
-                onClick={onOpenModal}
-                className="animate-shimmer px-8 py-4 text-sm sm:text-base font-bold text-[#5C222D] bg-white hover:bg-[#FFF5F7] rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg"
-              >
-                <Zap className="w-4 h-4 text-[#C75D6E] fill-current" />
-                <span>Dapatkan Akses Selamanya — Rp 40.000</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+              <div className="pt-2 flex flex-wrap items-center gap-x-7 gap-y-3">
+                <button
+                  type="button"
+                  onClick={handleAction}
+                  className="animate-shimmer px-8 py-3.5 rounded-full bg-gradient-to-r from-[#E7C893] via-[#F4DDB0] to-[#DFB97A] hover:brightness-105 text-[#341118] text-sm font-extrabold shadow-xl transition-all inline-flex items-center justify-center cursor-pointer active:scale-98"
+                >
+                  <span>
+                    {sessionStatus === 'active'
+                      ? 'Masuk ke Dashboard'
+                      : sessionStatus === 'pending_payment'
+                        ? 'Lanjutkan Pembayaran'
+                        : 'Mulai Sekarang'}
+                  </span>
+                </button>
+
+                <a
+                  href="/#harga"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/#harga');
+                  }}
+                  className="inline-flex items-center text-sm font-semibold text-[#F4E3D6] hover:text-white transition-colors py-2"
+                >
+                  <span className="border-b border-[#E7C893]/60 hover:border-white pb-0.5 transition-colors">
+                    Lihat Pilihan Paket
+                  </span>
+                </a>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-[#E8B1BC] mt-8 pt-6 border-t border-white/15">
-              <span className="flex items-center gap-1.5 font-medium">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#F5C2C9]" />
-                Pembayaran Aman via Midtrans
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="flex items-center gap-1.5 font-medium">
-                <MailCheck className="w-3.5 h-3.5 text-[#F5C2C9]" />
-                Akun Otomatis ke Email
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-medium">Sekali Bayar untuk Selamanya</span>
+            {/* RIGHT: Warm Editorial Wedding Rings Photography Bleed */}
+            <div className="lg:col-span-5 relative min-h-[220px] sm:min-h-[260px] lg:min-h-0">
+              <img
+                src="/images/wedding_rings_flatlay.jpg"
+                alt="Cincin pernikahan YukPlanning"
+                className="w-full h-full object-cover"
+              />
+              {/* Soft Velvet Gradient Seamless Edge Blend */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-[#2E0D15] via-[#2E0D15]/35 to-transparent pointer-events-none"
+              />
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

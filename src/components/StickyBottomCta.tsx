@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ArrowRight, X, Heart } from 'lucide-react';
+import { ArrowRight, X } from 'lucide-react';
 import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
+import { YukPlanningMark } from './YukPlanningLogo';
 
 interface StickyBottomCtaProps {
   onOpenModal: () => void;
@@ -62,27 +63,30 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
 
   return (
     <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[95%] max-w-2xl animate-fade-in">
-      <div className="bg-[#3B151C]/95 text-white backdrop-blur-md px-4 sm:px-6 py-3 rounded-2xl sm:rounded-full border border-[#8C3442]/60 shadow-2xl flex items-center justify-between gap-3">
+      <div className="bg-[#361119]/95 text-[#FAF6F1] backdrop-blur-md px-4 sm:px-6 py-3 rounded-2xl sm:rounded-full border border-[#C89B54]/40 shadow-[0_20px_50px_-12px_rgba(34,11,17,0.6)] flex items-center justify-between gap-3">
         {/* Left Info */}
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <span className="w-8 h-8 rounded-full bg-[#6A2330] text-[#F9D6DC] flex items-center justify-center shrink-0 border border-white/20">
-            <Heart className="w-4 h-4 fill-current text-[#F9D6DC]" />
+          <span className="w-8 h-8 rounded-full bg-[#5C1F2B] flex items-center justify-center shrink-0 border border-[#C89B54]/45 p-1">
+            <YukPlanningMark variant="light" className="w-full h-full" />
           </span>
           <div className="min-w-0">
             <div className="text-xs sm:text-sm font-bold truncate flex items-center gap-1.5">
-              <span>YukPlanning — Akses Selamanya</span>
+              <span className="sm:hidden">Paket All-in-One</span>
+              <span className="hidden sm:inline">YukPlanning All-in-One Lifetime</span>
               {sessionStatus === 'guest' && (
-                <span className="text-[10px] bg-[#C75D6E] text-white px-2 py-0.2 rounded-full font-semibold hidden sm:inline">
+                <span className="text-[10px] bg-[#C89B54] text-[#2B0E14] px-2 py-0.5 rounded-full font-extrabold hidden sm:inline">
                   Hemat 73%
                 </span>
               )}
             </div>
-            <div className="text-[11px] text-[#F2CAD2] truncate">
+            <div className="text-[11px] text-[#E9D7D2] truncate">
               {sessionStatus === 'active' ? (
-                <>Akun Lifetime Anda sudah aktif selamanya</>
+                <>Akun Lifetime aktif</>
               ) : (
                 <>
-                  Sekali bayar <strong>{formattedPrice}</strong> • Tanpa tagihan bulanan
+                  <span className="hidden sm:inline">Planner + Undangan QR • Sekali bayar </span>
+                  <strong>{formattedPrice}</strong>
+                  <span className="sm:hidden"> • Lifetime</span>
                 </>
               )}
             </div>
@@ -94,7 +98,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
           <button
             type="button"
             onClick={handleAction}
-            className="animate-shimmer px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#5C222D] bg-white hover:bg-[#FFF5F7] rounded-xl sm:rounded-full transition-all flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap"
+            className="animate-shimmer px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold text-[#361119] bg-gradient-to-r from-[#F6E4C1] to-[#E5C17B] hover:from-white hover:to-[#F6E4C1] rounded-xl sm:rounded-full transition-all flex items-center gap-1.5 shadow-md cursor-pointer whitespace-nowrap"
           >
             <span>{ctaLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -103,7 +107,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
             type="button"
             onClick={() => setIsDismissed(true)}
             aria-label="Tutup"
-            className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-[#F2CAD2] flex items-center justify-center transition-colors cursor-pointer"
+            className="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-[#E9D7D2] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>

@@ -1,29 +1,112 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Sparkles, ArrowRight, ShieldCheck, Zap, MailCheck, Lock } from 'lucide-react';
-import { API_BASE_URL } from '../config/env';
+import {
+  Check,
+  ArrowRight,
+  Lock,
+  BookOpen,
+  QrCode,
+  Camera,
+  Clock,
+  Sparkles,
+} from 'lucide-react';
+import { API_BASE_URL, SUPPORT_WHATSAPP } from '../config/env';
+import { formatRupiah } from '../utils/onboardingSession';
+import { Reveal, StaggerGroup, StaggerItem } from './MotionReveal';
 
 interface PricingProps {
   onSelectPlan: (planName: string) => void;
   maintenanceMode?: boolean;
+  supportWhatsapp?: string;
 }
 
-interface PublicAppConfig {
-  lifetime_price_idr: number;
-  original_price_idr: number;
-  maintenance_mode: boolean;
-  maintenance_message: string;
-  announcement_banner: string;
+interface ModularBentoCard {
+  id: string;
+  tag: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string }>;
+  isComingSoon?: boolean;
+  waMessage?: string;
+  theme: {
+    cardClass: string;
+    iconClass: string;
+    tagClass: string;
+    titleClass: string;
+    subtitleClass: string;
+    actionClass: string;
+  };
 }
 
-function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
+const MODULAR_BENTO_CARDS: ModularBentoCard[] = [
+  {
+    id: 'wedding-planner',
+    tag: 'Satuan · 01',
+    title: 'Wedding Planner',
+    subtitle: 'Tabungan berdua, anggaran vendor, 10 milestone & daftar seserahan.',
+    icon: BookOpen,
+    waMessage:
+      'Halo Tim YukPlanning, saya tertarik info harga satuan untuk layanan Wedding Planner saja.',
+    theme: {
+      cardClass:
+        'bg-gradient-to-br from-[#FBF2F0] to-[#F6E8E4] border-[#EAD5CF] hover:border-[#C89B54]/70',
+      iconClass: 'bg-white text-[#6A2330] border-[#ECD5CF]',
+      tagClass: 'text-[#8C3442]',
+      titleClass: 'text-[#341118]',
+      subtitleClass: 'text-[#664A51]',
+      actionClass:
+        'bg-white hover:bg-[#5C1F2B] text-[#5C1F2B] hover:text-white border-[#E4CBC4] hover:border-[#5C1F2B]',
+    },
+  },
+  {
+    id: 'undangan-qr',
+    tag: 'Satuan · 02',
+    title: 'Undangan Digital & Buku Tamu QR',
+    subtitle: 'Studio undangan elegan, kirim WA + RSVP, hingga kios scan QR hari-H.',
+    icon: QrCode,
+    waMessage:
+      'Halo Tim YukPlanning, saya tertarik info harga satuan untuk layanan Undangan Digital + Buku Tamu QR.',
+    theme: {
+      cardClass:
+        'bg-gradient-to-br from-[#F2F7F4] to-[#E8F1EC] border-[#D3E3D9] hover:border-[#6EA082]',
+      iconClass: 'bg-white text-[#2C5840] border-[#CFE1D6]',
+      tagClass: 'text-[#2C5840]',
+      titleClass: 'text-[#182E23]',
+      subtitleClass: 'text-[#425A4D]',
+      actionClass:
+        'bg-white hover:bg-[#244E3A] text-[#244E3A] hover:text-white border-[#C8DDD0] hover:border-[#244E3A]',
+    },
+  },
+  {
+    id: 'yukmoment',
+    tag: 'Satuan · 03',
+    title: 'YukMoment',
+    subtitle: 'Digital disposable camera lewat scan QR di meja resepsi tanpa install app.',
+    icon: Camera,
+    isComingSoon: true,
+    theme: {
+      cardClass: 'film-grain-bg border-[#E5A95C]/30',
+      iconClass: 'bg-[#2C1E21] text-[#E5A95C] border-[#E5A95C]/35',
+      tagClass: 'text-[#E5A95C]',
+      titleClass: 'text-[#FAF3EB]',
+      subtitleClass: 'text-[#D6C3BA]',
+      actionClass:
+        'bg-[#E5A95C]/15 text-[#F2C98A] border-[#E5A95C]/40 cursor-not-allowed select-none',
+    },
+  },
+];
 
-export const Pricing: React.FC<PricingProps> = ({ onSelectPlan, maintenanceMode = false }) => {
+const ALL_IN_ONE_HIGHLIGHTS = [
+  'Wedding Planner lengkap: tabungan berdua, anggaran & DP vendor, 10 milestone, dan seserahan',
+  'Undangan Digital Studio + kirim WA & RSVP + Kios Buku Tamu QR dalam 1 alur utuh',
+  'Akses bersama pasangan & panitia meja registrasi di Web maupun Android',
+  'Prioritas akses saat layanan YukMoment resmi diluncurkan',
+];
+
+export const Pricing: React.FC<PricingProps> = ({
+  onSelectPlan,
+  maintenanceMode = false,
+  supportWhatsapp,
+}) => {
   const [lifetimePrice, setLifetimePrice] = useState<number>(40000);
   const [originalPrice, setOriginalPrice] = useState<number>(149000);
   const [announcementBanner, setAnnouncementBanner] = useState<string>('');
@@ -34,160 +117,206 @@ export const Pricing: React.FC<PricingProps> = ({ onSelectPlan, maintenanceMode 
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (!active || !json?.data) return;
-        const cfg = json.data as PublicAppConfig;
-        if (typeof cfg.lifetime_price_idr === 'number' && cfg.lifetime_price_idr >= 0) {
-          setLifetimePrice(cfg.lifetime_price_idr);
-        }
-        if (typeof cfg.original_price_idr === 'number' && cfg.original_price_idr >= 0) {
-          setOriginalPrice(cfg.original_price_idr);
-        }
-        if (typeof cfg.announcement_banner === 'string') {
-          setAnnouncementBanner(cfg.announcement_banner.trim());
+        const p = Number(json.data.lifetime_price_idr);
+        const orig = Number(json.data.original_price_idr);
+        if (Number.isFinite(p) && p > 0) setLifetimePrice(p);
+        if (Number.isFinite(orig) && orig > 0) setOriginalPrice(orig);
+        if (typeof json.data.announcement_banner === 'string') {
+          setAnnouncementBanner(json.data.announcement_banner.trim());
         }
       })
-      .catch(() => {
-        // Fallback aman ke harga default jika backend belum terhubung
-      });
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
 
-  const features = [
-    'Akses Penuh Selamanya (Lifetime Access) — Tanpa Biaya Langganan Bulanan',
-    'Manajemen Pos Anggaran Otomatis & Pelacakan Pembayaran DP / Pelunasan',
-    'Tabungan Bersama Pasangan (Pria, Wanita, & Bersama 50:50) + Streak Bulanan',
-    '9 Fase Milestone Pernikahan Indonesia & 34+ Checklist Tugas Terstruktur',
-    'Manajemen Buku Tamu, Status RSVP, Kuota Pax Katering, & Undangan WhatsApp',
-    'Vendor Hub Terintegrasi langsung dengan Pos Anggaran Pernikahan',
-    'Akses Multi-Perangkat: Dashboard Web & Smartphone (Android/iOS)',
-    'Akun langsung aktif & password dikirim otomatis ke email setelah pembayaran',
-  ];
-
-  const paymentBadges = [
-    'QRIS',
-    'BCA Virtual Account',
-    'Mandiri Livin',
-    'BNI Virtual Account',
-    'BRI BRIVA',
-    'GoPay',
-    'ShopeePay',
-  ];
-
   const formattedPrice = formatRupiah(lifetimePrice);
   const showOriginalStrike = originalPrice > lifetimePrice;
+  const cleanPhone = (supportWhatsapp || SUPPORT_WHATSAPP || '').replace(/[^0-9]/g, '');
+
+  const buildWaUrl = (msg: string) =>
+    cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` : '#faq';
 
   return (
-    <section id="harga" className="py-16 sm:py-24 bg-[#FDF9F6] border-t border-[#EFE2DF]">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-14">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#9E5564] bg-[#FFF0F2] px-3.5 py-1 rounded-full border border-[#F5CCD3] mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Satu Harga Transparan • Sekali Bayar untuk Selamanya</span>
-          </div>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#3B151C] tracking-tight">
-            Investasi Sekali, Tenang Sampai Hari Akad
+    <section
+      id="harga"
+      className="py-16 sm:py-20 lg:py-24 bg-white border-t border-[#EFE3D8]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Compact Editorial Header */}
+        <Reveal y={20} className="text-center max-w-2xl mx-auto mb-9 sm:mb-12">
+          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-snug">
+            Pilihan Paket{' '}
+            <span className="font-editorial italic font-semibold text-[#7A2838]">
+              YukPlanning
+            </span>
           </h2>
-          <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-[#6E5057]">
-            Tidak ada paket gratis yang dibatasi atau tagihan bulanan yang membebani anggaran pernikahan Anda. Cukup satu kali pembayaran untuk seluruh fitur lengkap selamanya.
+          <p className="mt-2.5 text-sm sm:text-[15.5px] text-[#6B5057] leading-relaxed">
+            Aktifkan seluruh ekosistem sekali bayar tanpa langganan, atau pilih layanan satuan
+            sesuai kebutuhan acaramu.
           </p>
           {announcementBanner && (
-            <div className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FFF0F2] border border-[#F5CCD3] text-xs font-semibold text-[#5C222D]">
-              <Sparkles className="w-3.5 h-3.5 text-[#C75D6E]" />
+            <div className="mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF0F2] border border-[#F2CFD6] text-xs font-semibold text-[#5C1F2B]">
+              <Sparkles className="w-3.5 h-3.5 text-[#C89B54]" />
               <span>{announcementBanner}</span>
             </div>
           )}
-        </div>
+        </Reveal>
 
-        {/* Single Focused Lifetime Card */}
-        <div className="max-w-3xl mx-auto bg-gradient-to-br from-[#5C222D] via-[#4B1A24] to-[#38121A] text-white rounded-3xl border border-[#7A303D] shadow-2xl overflow-hidden relative">
-          <div className="p-6 sm:p-10 lg:p-12">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-8 border-b border-white/15">
-              <div>
-                <div className="inline-flex items-center gap-1.5 bg-[#C75D6E] text-white text-[11px] font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
-                  <Sparkles className="w-3 h-3" />
-                  Paket Hari Bahagia — Lifetime Access
-                </div>
-                <h3 className="font-serif font-bold text-2xl sm:text-3xl text-white">
-                  All-In-One Wedding Planner
-                </h3>
-                <p className="text-xs sm:text-sm text-[#F2CAD2] mt-1 max-w-md">
-                  Seluruh fitur perencanaan pernikahan dari awal menabung hingga resepsi selesai tanpa batas durasi.
-                </p>
-              </div>
-
-              <div className="bg-black/25 p-5 rounded-2xl border border-white/15 text-left md:text-right shrink-0">
-                {showOriginalStrike && (
-                  <div className="text-xs text-[#F2CAD2] line-through">
-                    {formatRupiah(originalPrice)}
-                  </div>
-                )}
-                <div className="text-3xl sm:text-4xl font-serif font-bold text-white mt-0.5">
-                  {formattedPrice}
-                </div>
-                <div className="text-[11px] text-[#A3E099] font-semibold mt-1">
-                  ✓ Sekali Bayar untuk Selamanya
-                </div>
-              </div>
-            </div>
-
-            {/* Feature Checklist */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 my-8 text-xs sm:text-sm text-[#FFF0F2]">
-              {features.map((feat, idx) => (
-                <div key={idx} className="flex items-start gap-2.5">
-                  <Check className="w-4 h-4 text-[#A3E099] shrink-0 mt-0.5 stroke-[3]" />
-                  <span className="leading-snug">{feat}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Payment Methods Badges Strip */}
-            <div className="pt-4 pb-6 border-t border-white/15">
-              <div className="text-xs text-[#F2CAD2] mb-2 font-medium flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-[#A3E099]" />
-                <span>Metode Pembayaran Resmi via Midtrans:</span>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {paymentBadges.map((badge) => (
-                  <span
-                    key={badge}
-                    className="px-2.5 py-1 text-[11px] font-semibold bg-white/10 hover:bg-white/15 rounded-lg border border-white/10 text-white transition-colors"
-                  >
-                    {badge}
+        {/* True Editorial Luxury Bento Grid: 1 Tall Flagship Card (Left) + 3 Standalone Bento Cards (Right) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+          {/* LEFT BENTO (7 cols): Flagship All-in-One Lifetime */}
+          <Reveal
+            y={26}
+            scale={0.985}
+            duration={0.8}
+            className="lg:col-span-7 bg-gradient-to-br from-[#521A26] via-[#3E131D] to-[#2B0C13] text-white rounded-[26px] border border-[#C89B54]/45 shadow-[0_26px_60px_-22px_rgba(52,17,24,0.44)] p-6 sm:p-8 lg:p-9 flex flex-col justify-between"
+          >
+            <div>
+              {/* Top Row: Title & Price */}
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-5 pb-6 border-b border-white/12">
+                <div>
+                  <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#E7C893] mb-2">
+                    Paling Hemat · Lifetime Access
                   </span>
-                ))}
+                  <h3 className="text-2xl sm:text-[30px] font-serif font-bold text-white leading-tight">
+                    Paket All-in-One
+                  </h3>
+                  <p className="text-xs sm:text-[13.5px] text-[#E6CDD2] mt-1.5 max-w-sm leading-relaxed">
+                    Satu akun untuk seluruh ekosistem persiapan hingga hari resepsi—aktif
+                    selamanya.
+                  </p>
+                </div>
+
+                <div className="sm:text-right shrink-0">
+                  {showOriginalStrike && (
+                    <div className="text-xs text-[#D3ACB4] line-through">
+                      {formatRupiah(originalPrice)}
+                    </div>
+                  )}
+                  <div className="text-3xl sm:text-[38px] font-serif font-bold text-[#F9E3B8] tracking-tight leading-none mt-1">
+                    {formattedPrice}
+                  </div>
+                  <div className="text-[11px] text-[#E5C8CE] mt-1.5">
+                    Sekali bayar · Tanpa tagihan bulanan
+                  </div>
+                </div>
               </div>
+
+              {/* 4 Crisp Core Highlights */}
+              <ul className="space-y-3.5 py-6">
+                {ALL_IN_ONE_HIGHLIGHTS.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-3 text-xs sm:text-[14px] text-[#F7EAEB] leading-relaxed"
+                  >
+                    <span className="w-5 h-5 rounded-full bg-[#E7C893]/20 border border-[#E7C893]/45 text-[#F9E3B8] flex items-center justify-center shrink-0 mt-0.5">
+                      <Check className="w-3 h-3 stroke-[2.5]" />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* Action & Instant Delivery Info */}
-            <div className="pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-[#F2CAD2]">
-                <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#A3E099]" />
-                  Keamanan Pembayaran Midtrans Terenkripsi
-                </span>
-                <span className="hidden sm:inline">•</span>
-                <span className="flex items-center gap-1.5">
-                  <MailCheck className="w-4 h-4 text-[#F5C2C9]" />
-                  Akun Langsung Aktif 10 Detik
-                </span>
-              </div>
-
+            {/* Bottom Action & Quiet Payment Note */}
+            <div className="pt-2 space-y-3">
               <button
                 type="button"
-                onClick={() => onSelectPlan(`Paket Hari Bahagia (Lifetime ${formattedPrice})`)}
-                className="animate-shimmer w-full sm:w-auto px-7 py-4 text-sm font-bold text-[#5C222D] bg-white hover:bg-[#FFF5F7] rounded-xl transition-all cursor-pointer shadow-lg flex items-center justify-center gap-2 shrink-0"
+                onClick={() => onSelectPlan('Paket All-in-One Lifetime')}
+                disabled={maintenanceMode}
+                className={`w-full py-4 px-6 rounded-xl text-sm font-extrabold shadow-xl transition-all flex items-center justify-center gap-2 ${
+                  maintenanceMode
+                    ? 'bg-white/20 text-white/75 cursor-not-allowed'
+                    : 'animate-shimmer bg-gradient-to-r from-[#E7C893] via-[#F4DDB0] to-[#DFB97A] hover:brightness-105 text-[#341118] cursor-pointer active:scale-[0.99]'
+                }`}
               >
-                <Zap className="w-4 h-4 text-[#C75D6E] fill-current" />
-                <span>
-                  {maintenanceMode
-                    ? 'Pemeliharaan Berlangsung — Lihat Status'
-                    : `Beli Akses Sekarang — ${formattedPrice}`}
-                </span>
-                <ArrowRight className="w-4 h-4" />
+                {maintenanceMode ? (
+                  <>
+                    <Lock className="w-4 h-4" />
+                    <span>Pembelian Ditutup Sementara</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Aktifkan All-in-One Sekarang — {formattedPrice}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
+
+              <p className="text-center text-[11px] text-[#D7B6BD]">
+                Pembayaran resmi Midtrans (QRIS, Virtual Account, GoPay &amp; ShopeePay) · Akun
+                terverifikasi OTP
+              </p>
             </div>
-          </div>
+          </Reveal>
+
+          {/* RIGHT BENTO STACK (5 cols): 3 Standalone Pillar Bento Cards */}
+          <StaggerGroup
+            stagger={0.1}
+            delayChildren={0.1}
+            className="lg:col-span-5 flex flex-col justify-between gap-4"
+          >
+            {MODULAR_BENTO_CARDS.map((card) => {
+              const Icon = card.icon;
+              const { theme } = card;
+              return (
+                <StaggerItem
+                  key={card.id}
+                  y={22}
+                  className={`flex-1 rounded-[22px] border p-5 sm:p-6 shadow-[0_14px_34px_-24px_rgba(36,14,20,0.22)] transition-all duration-300 flex flex-col justify-between gap-3 ${theme.cardClass}`}
+                >
+                  {/* Top Meta Row: Icon + Satuan Tag + Action Pill */}
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 ${theme.iconClass}`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <span
+                        className={`text-[10.5px] font-bold uppercase tracking-[0.18em] ${theme.tagClass}`}
+                      >
+                        {card.tag}
+                      </span>
+                    </div>
+
+                    {card.isComingSoon ? (
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold whitespace-nowrap shrink-0 ${theme.actionClass}`}
+                      >
+                        <Clock className="w-3 h-3" />
+                        <span>Coming Soon</span>
+                      </span>
+                    ) : (
+                      <a
+                        href={buildWaUrl(card.waMessage || '')}
+                        target={cleanPhone ? '_blank' : undefined}
+                        rel={cleanPhone ? 'noopener noreferrer' : undefined}
+                        className={`inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full border text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors ${theme.actionClass}`}
+                      >
+                        <span>Tanya Harga</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Card Title & Concise 1-2 Line Description */}
+                  <div>
+                    <h3
+                      className={`text-base sm:text-lg font-serif font-bold leading-snug ${theme.titleClass}`}
+                    >
+                      {card.title}
+                    </h3>
+                    <p className={`text-xs sm:text-[13px] mt-1 leading-relaxed ${theme.subtitleClass}`}>
+                      {card.subtitle}
+                    </p>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerGroup>
         </div>
       </div>
     </section>

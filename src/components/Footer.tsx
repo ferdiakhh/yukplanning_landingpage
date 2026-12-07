@@ -1,90 +1,166 @@
 import React from 'react';
-import { Heart, ShieldCheck, Mail, Phone } from 'lucide-react';
+import { Mail, Phone, ExternalLink } from 'lucide-react';
 import { LOGIN_URL, SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '../config/env';
+import { navigateTo, SERVICE_ROUTES } from '../utils/navigation';
+import { YukPlanningLogo } from './YukPlanningLogo';
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  supportWhatsapp?: string;
+}
+
+export const Footer: React.FC<FooterProps> = ({ supportWhatsapp }) => {
+  const displayWa = supportWhatsapp || SUPPORT_WHATSAPP;
+  const cleanPhone = (displayWa || '').replace(/[^0-9]/g, '');
+
   return (
-    <footer className="bg-[#FAF5F2] border-t border-[#EFE2DF] py-12 sm:py-16 text-sm text-[#7A5A62]">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8 mb-10 sm:mb-14">
-          {/* Brand Info */}
-          <div className="md:col-span-5">
+    <footer className="bg-[#2B0E15] text-[#EAD6DA] border-t border-[#C89B54]/25">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-24 sm:pt-16 sm:pb-24">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-10 border-b border-white/10">
+          {/* Brand Column */}
+          <div className="md:col-span-5 space-y-4">
             <a
-              href="#"
-              className="flex items-center gap-2.5 text-2xl font-serif font-bold text-[#4A1D24] tracking-tight whitespace-nowrap mb-3"
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/');
+              }}
+              aria-label="YukPlanning Beranda"
+              className="inline-flex items-center hover:opacity-90 transition-opacity"
             >
-              <span className="w-8 h-8 rounded-full bg-[#F5D8DB] text-[#7A2A38] flex items-center justify-center text-sm font-serif italic border border-[#EAC5C9]">
-                <Heart className="w-4 h-4 fill-[#C75D6E] text-[#C75D6E]" />
-              </span>
-              <span>YukPlanning</span>
+              <YukPlanningLogo variant="light" className="h-12 sm:h-14 w-auto" />
             </a>
-            <p className="text-xs text-[#7A5A62] max-w-sm leading-relaxed mb-4">
-              Platform SaaS perencanaan pernikahan cerdas untuk calon pengantin Indonesia. Rencanakan bujet transparan, tabungan komitmen berdua, dan kelola 34+ checklist KUA tanpa stres finansial.
+
+            <p className="text-xs sm:text-[13px] text-[#CFAEB5] leading-relaxed max-w-sm">
+              Ekosistem pernikahan digital Indonesia yang menyatukan Wedding Planner kolaboratif,
+              Undangan Digital + Buku Tamu QR, hingga YukMoment untuk hari bahagia yang tenang
+              dan tak terlupakan.
             </p>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F2] border border-[#F5CCD3] text-[11px] font-semibold text-[#873646]">
-              <Heart className="w-3 h-3 fill-current" />
-              <span>Dibuat dengan cinta untuk pernikahan bahagia</span>
-            </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="md:col-span-3">
-            <div className="text-xs font-semibold text-[#3B151C] uppercase tracking-wider mb-3">
-              Solusi & Fitur
-            </div>
-            <ul className="space-y-2 text-xs">
-              <li><a href="#fitur" className="hover:text-[#4A1D24] transition-colors">Tabungan Komitmen 50:50</a></li>
-              <li><a href="#fitur" className="hover:text-[#4A1D24] transition-colors">Alokasi Anggaran Real-Time</a></li>
-              <li><a href="#fitur" className="hover:text-[#4A1D24] transition-colors">Vendor Hub & Termin DP</a></li>
-              <li><a href="#fitur" className="hover:text-[#4A1D24] transition-colors">Buku Tamu & RSVP Katering</a></li>
-              <li><a href="#fitur" className="hover:text-[#4A1D24] transition-colors">34+ Checklist Persiapan KUA</a></li>
+          {/* Layanan Column */}
+          <div className="md:col-span-3 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[#E7C893]">
+              3 Pilar Layanan
+            </h4>
+            <ul className="space-y-2 text-xs text-[#DFC5CA]">
+              <li>
+                <a
+                  href={SERVICE_ROUTES['wedding-planner']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(SERVICE_ROUTES['wedding-planner']);
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Wedding Planner
+                </a>
+              </li>
+              <li>
+                <a
+                  href={SERVICE_ROUTES['undangan-digital']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(SERVICE_ROUTES['undangan-digital']);
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Undangan Digital &amp; Buku Tamu QR
+                </a>
+              </li>
+              <li>
+                <span className="text-[#9E7C84] cursor-default select-none">
+                  YukMoment (Coming Soon)
+                </span>
+              </li>
+              <li>
+                <a
+                  href={`${SERVICE_ROUTES['wedding-planner']}#simulasi`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(`${SERVICE_ROUTES['wedding-planner']}#simulasi`);
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Kalkulator Bujet Nikah
+                </a>
+              </li>
             </ul>
           </div>
 
-          <div className="md:col-span-2">
-            <div className="text-xs font-semibold text-[#3B151C] uppercase tracking-wider mb-3">
-              Eksplorasi
-            </div>
-            <ul className="space-y-2 text-xs">
-              <li><a href="#simulasi" className="hover:text-[#4A1D24] transition-colors">Kalkulator Bujet Capeng</a></li>
-              <li><a href="#simulasi" className="hover:text-[#4A1D24] transition-colors">Simulasi Setoran Bulanan</a></li>
-              <li><a href="#testimoni" className="hover:text-[#4A1D24] transition-colors">Kisah Sukses Pasangan</a></li>
-              <li><a href="#harga" className="hover:text-[#4A1D24] transition-colors">Paket Hari Bahagia (Rp 40rb)</a></li>
-              <li><a href={LOGIN_URL} className="hover:text-[#4A1D24] font-medium transition-colors">Masuk Dashboard</a></li>
-            </ul>
-          </div>
-
-          <div className="md:col-span-2">
-            <div className="text-xs font-semibold text-[#3B151C] uppercase tracking-wider mb-3">
-              Bantuan & Kontak
-            </div>
-            <ul className="space-y-2 text-xs">
-              <li><a href="#faq" className="hover:text-[#4A1D24] transition-colors">Pusat Bantuan / FAQ</a></li>
-              <li className="flex items-center gap-1.5 text-[#8C6B72]">
-                <Mail className="w-3.5 h-3.5 text-[#6A2330]" />
-                <span>{SUPPORT_EMAIL}</span>
+          {/* Akses & Kontak Column */}
+          <div className="md:col-span-4 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[#E7C893]">
+              Bantuan &amp; Akses Akun
+            </h4>
+            <ul className="space-y-2.5 text-xs text-[#DFC5CA]">
+              <li>
+                <a
+                  href={LOGIN_URL}
+                  className="inline-flex items-center gap-1.5 text-[#F8DFB4] hover:text-white font-semibold"
+                >
+                  <span>Masuk ke Dashboard YukPlanning</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </li>
-              <li className="flex items-center gap-1.5 text-[#8C6B72]">
-                <Phone className="w-3.5 h-3.5 text-[#4F7A43]" />
-                <span>{SUPPORT_WHATSAPP}</span>
+              <li>
+                <a
+                  href="/#harga"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/#harga');
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  Paket All-in-One &amp; Layanan Satuan
+                </a>
               </li>
-              <li className="text-[#8C6B72]">Jakarta, Indonesia</li>
+              <li>
+                <a
+                  href={cleanPhone ? `https://wa.me/${cleanPhone}` : '#faq'}
+                  target={cleanPhone ? '_blank' : undefined}
+                  rel={cleanPhone ? 'noopener noreferrer' : undefined}
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[#E7C893]" />
+                  <span>{displayWa}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`mailto:${SUPPORT_EMAIL}`}
+                  className="inline-flex items-center gap-2 hover:text-white transition-colors"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#E7C893]" />
+                  <span>{SUPPORT_EMAIL}</span>
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
-        {/* Quiet Footer Bar */}
-        <div className="pt-8 border-t border-[#EFE0DB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8C6B72]">
-          <div>
-            © {new Date().getFullYear()} YukPlanning. Seluruh hak cipta dilindungi undang-undang.
-          </div>
-          <div className="flex flex-wrap gap-4 sm:gap-6">
-            <span className="flex items-center gap-1 text-[#4F7A43]">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Keamanan Terenkripsi
-            </span>
-            <a href="#" className="hover:text-[#4A1D24] transition-colors">Kebijakan Privasi</a>
-            <a href="#" className="hover:text-[#4A1D24] transition-colors">Syarat & Ketentuan</a>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-[#B8949B]">
+          <div>© {new Date().getFullYear()} YukPlanning Indonesia. Seluruh hak cipta dilindungi.</div>
+          <div className="flex items-center gap-4">
+            <a
+              href="/#faq"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/#faq');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Tanya Jawab
+            </a>
+            <a
+              href="/#harga"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateTo('/#harga');
+              }}
+              className="hover:text-white transition-colors"
+            >
+              Paket &amp; Harga
+            </a>
           </div>
         </div>
       </div>

@@ -1,7 +1,20 @@
-import React, { useState } from 'react';
-import { Menu, X, LogIn, LogOut, Sparkles, ArrowRight, Heart, CheckCircle2, Loader2 } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  Menu,
+  X,
+  LogOut,
+  CheckCircle2,
+  Loader2,
+  ChevronDown,
+  BookOpen,
+  QrCode,
+  Camera,
+} from 'lucide-react';
 import { LOGIN_URL, SUPPORT_WHATSAPP } from '../config/env';
 import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
+import { navigateTo, SERVICE_ROUTES } from '../utils/navigation';
+import { YukPlanningLogo } from './YukPlanningLogo';
+import { ScrollProgressBar } from './MotionReveal';
 
 interface NavbarProps {
   onOpenModal: () => void;
@@ -13,6 +26,56 @@ interface NavbarProps {
   onLogout?: () => void;
 }
 
+interface ServiceMenuItem {
+  id: string;
+  href: string;
+  title: string;
+  badge?: string;
+  badgeStyle?: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string }>;
+  iconBox: string;
+  isComingSoon?: boolean;
+}
+
+const SERVICE_ITEMS: ServiceMenuItem[] = [
+  {
+    id: 'planner',
+    href: SERVICE_ROUTES['wedding-planner'],
+    title: 'Wedding Planner',
+    description: 'Tabungan komitmen berdua, anggaran & DP vendor, 10 milestone, hingga seserahan.',
+    icon: BookOpen,
+    iconBox: 'bg-[#FFF0F2] text-[#6A2330]',
+  },
+  {
+    id: 'invitation',
+    href: SERVICE_ROUTES['undangan-digital'],
+    title: 'Undangan Digital & Buku Tamu QR',
+    description: 'Desain undangan web di Studio, kirim WA & RSVP, lalu scan QR tamu di meja resepsi.',
+    icon: QrCode,
+    iconBox: 'bg-[#EDF4F0] text-[#2C4A3E]',
+  },
+  {
+    id: 'camera',
+    href: SERVICE_ROUTES['moment-camera'],
+    title: 'YukMoment',
+    badge: 'Coming Soon',
+    badgeStyle: 'bg-[#F5EFEA] text-[#8A6D55] border-[#E5D7C8]',
+    description: 'Digital disposable camera lewat scan QR meja tanpa download aplikasi.',
+    icon: Camera,
+    iconBox: 'bg-[#26181A] text-[#E5A95C]',
+    isComingSoon: true,
+  },
+];
+
+const NAV_LINKS = [
+  { label: 'Harga', href: '/#harga' },
+  { label: 'Testimoni', href: '/#testimoni' },
+  { label: 'FAQ', href: '/#faq' },
+];
+
+const ANNOUNCEMENT_DISMISSED_KEY = 'yp_announcement_dismissed_v1';
+
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenModal,
   sessionStatus = 'guest',
@@ -23,34 +86,55 @@ export const Navbar: React.FC<NavbarProps> = ({
   onLogout,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+  const [announcementDismissed, setAnnouncementDismissed] = useState<boolean>(() => {
+    try {
+      return window.sessionStorage.getItem(ANNOUNCEMENT_DISMISSED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const navLinks = [
-    { label: 'Fitur Utama', href: '#fitur' },
-    { label: 'Kalkulator Bujet', href: '#simulasi' },
-    { label: 'Kisah Pasangan', href: '#testimoni' },
-    { label: 'Harga Lifetime', href: '#harga' },
-    { label: 'Tanya Jawab', href: '#faq' },
-  ];
+  const handleDismissAnnouncement = () => {
+    setAnnouncementDismissed(true);
+    try {
+      window.sessionStorage.setItem(ANNOUNCEMENT_DISMISSED_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setServicesOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const formattedPrice = formatRupiah(basePrice);
 
   const primaryCtaLabel = (() => {
     switch (sessionStatus) {
       case 'unverified':
-        return 'Lanjut Verifikasi OTP';
+        return 'Verifikasi OTP';
       case 'pending_payment':
-        return 'Lanjut Bayar Invoice';
+        return 'Lanjut Bayar';
       case 'unpaid':
-        return 'Lanjut Aktivasi Akun';
+        return 'Aktifkan Akun';
       case 'active':
-        return 'Masuk Dashboard';
+        return 'Dashboard';
       default:
-        return `Beli Akses — ${formattedPrice}`;
+        return 'Daftar';
     }
   })();
 
   const handlePrimaryCta = () => {
     setMobileMenuOpen(false);
+    setServicesOpen(false);
     if (sessionStatus === 'active' && onOpenDashboard) {
       onOpenDashboard();
       return;
@@ -60,69 +144,192 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-50 transition-all">
-      {/* Top Subtle Announcement Ribbon (disembunyikan saat SessionRecoveryBanner tampil agar tidak bertumpuk) */}
-      {!hideAnnouncementRibbon && (
-        <div className="bg-gradient-to-r from-[#5C222D] via-[#752838] to-[#5C222D] text-white py-1.5 px-4 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 shadow-xs">
-          <Sparkles className="w-3.5 h-3.5 text-[#F7DF94] shrink-0" />
+      {/* Top Luxury Editorial Announcement Ribbon */}
+      {!hideAnnouncementRibbon && !announcementDismissed && (
+        <div className="relative bg-gradient-to-r from-[#3B121B] via-[#5A1D2A] to-[#3B121B] text-[#FAF3EC] py-1.5 pl-3 pr-10 sm:px-12 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 border-b border-[#C89B54]/25">
           <span className="truncate">
-            <strong>Promo Akses Selamanya:</strong> Cukup sekali bayar{' '}
-            <strong>{formattedPrice}</strong> tanpa langganan bulanan.
+            <span className="hidden sm:inline">Promo Paket All-in-One mulai </span>
+            <span className="sm:hidden">All-in-One mulai </span>
+            <strong className="text-[#F8DFB4]">{formattedPrice}</strong>
+            <span className="hidden sm:inline"> · Tersedia juga layanan satuan.</span>
           </span>
+          <a
+            href="/#harga"
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo('/#harga');
+            }}
+            className="font-bold text-[#F8DFB4] hover:text-white underline underline-offset-2 shrink-0"
+          >
+            Lihat Paket
+          </a>
           <button
             type="button"
-            onClick={handlePrimaryCta}
-            className="hidden sm:inline-flex items-center gap-1 font-bold text-[#FDE8EC] hover:text-white underline ml-1 cursor-pointer"
+            onClick={handleDismissAnnouncement}
+            aria-label="Tutup banner promo"
+            title="Tutup banner"
+            className="absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-white/15 text-[#E9D7D2] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
           >
-            <span>{sessionStatus === 'active' ? 'Masuk Dashboard' : 'Dapatkan Sekarang'}</span>
-            <ArrowRight className="w-3 h-3" />
+            <X className="w-3.5 h-3.5" />
           </button>
         </div>
       )}
 
-      {/* Main Glassmorphic Navigation Bar */}
-      <div className="glass-nav">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-18 flex items-center justify-between gap-4 md:gap-8">
-          {/* Zone 1: Brand wordmark */}
+      {/* Main Editorial Navigation Bar */}
+      <div className="glass-nav relative">
+        <div className="relative max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-4">
+          {/* Left: Official YukPlanning SVG Wordmark */}
           <a
-            href="#"
-            className="flex items-center gap-2.5 group whitespace-nowrap shrink-0 hover:opacity-95 transition-opacity"
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              setMobileMenuOpen(false);
+              setServicesOpen(false);
+              navigateTo('/');
+            }}
+            aria-label="YukPlanning Beranda"
+            className="flex items-center group whitespace-nowrap shrink-0 hover:opacity-90 transition-opacity"
           >
-            <span className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-br from-[#7A2A38] to-[#521B25] text-[#FFF0F2] flex items-center justify-center text-sm font-serif italic border border-[#EAC5C9] shadow-xs group-hover:scale-105 transition-transform">
-              <Heart className="w-4 h-4 fill-[#F2CAD2] text-[#F2CAD2]" />
-            </span>
-            <div className="flex flex-col">
-              <span className="text-xl sm:text-2xl font-serif font-bold text-[#3B151C] tracking-tight leading-none">
-                YukPlanning
-              </span>
-              <span className="text-[10px] uppercase tracking-widest text-[#9E5564] font-semibold mt-0.5">
-                Wedding Planner
-              </span>
-            </div>
+            <YukPlanningLogo
+              variant="burgundy"
+              className="h-9 sm:h-11 w-auto group-hover:scale-[1.02] transition-transform"
+            />
           </a>
 
-          {/* Zone 2: Navigation links (Desktop) */}
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#6B4C53]">
-            {navLinks.map((link) => (
+          {/* Center (True Geometric Center on Desktop): Clean 1-Word Navigation */}
+          <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-[#5E4248] whitespace-nowrap absolute left-1/2 -translate-x-1/2">
+            {/* Services Dropdown */}
+            <div className="relative" ref={dropdownRef}>
+              <button
+                type="button"
+                onClick={() => setServicesOpen((prev) => !prev)}
+                className={`inline-flex items-center gap-1.5 py-1.5 px-2 rounded-lg transition-colors cursor-pointer ${
+                  servicesOpen ? 'text-[#4A1721] bg-[#F5EAE5]/70' : 'hover:text-[#4A1721]'
+                }`}
+              >
+                <span>Layanan</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                    servicesOpen ? 'rotate-180 text-[#6A2330]' : ''
+                  }`}
+                />
+              </button>
+
+              {servicesOpen && (
+                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[440px] bg-[#FFFFFF] rounded-2xl border border-[#E6D3C5] shadow-[0_24px_60px_-15px_rgba(59,21,28,0.28)] p-3 animate-fade-in z-[70]">
+                  <div className="px-3 pt-1.5 pb-2 flex items-center justify-between border-b border-[#F2E6DF] mb-2">
+                    <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9A6E4A]">
+                      Layanan YukPlanning
+                    </span>
+                    <a
+                      href="/#pengenalan-layanan"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setServicesOpen(false);
+                        navigateTo('/#pengenalan-layanan');
+                      }}
+                      className="text-[11px] font-semibold text-[#6A2330] hover:underline"
+                    >
+                      Lihat Semua
+                    </a>
+                  </div>
+                  <div className="space-y-1">
+                    {SERVICE_ITEMS.map((item) => {
+                      const Icon = item.icon;
+                      if (item.isComingSoon) {
+                        return (
+                          <div
+                            key={item.id}
+                            className="flex items-start gap-3 p-2.5 rounded-xl opacity-75 cursor-default select-none"
+                          >
+                            <span
+                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${item.iconBox}`}
+                            >
+                              <Icon className="w-4 h-4" />
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="text-xs font-bold text-[#3B151C]">
+                                  {item.title}
+                                </span>
+                                <span
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.badgeStyle}`}
+                                >
+                                  {item.badge}
+                                </span>
+                              </div>
+                              <p className="text-[11.5px] text-[#7A5E64] leading-snug mt-0.5 whitespace-normal">
+                                {item.description}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      }
+
+                      return (
+                        <a
+                          key={item.id}
+                          href={item.href}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setServicesOpen(false);
+                            navigateTo(item.href);
+                          }}
+                          className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FAF5F0] transition-colors group"
+                        >
+                          <span
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${item.iconBox}`}
+                          >
+                            <Icon className="w-4 h-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-bold text-[#3B151C] group-hover:text-[#6A2330]">
+                                {item.title}
+                              </span>
+                              {item.badge && item.badgeStyle && (
+                                <span
+                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.badgeStyle}`}
+                                >
+                                  {item.badge}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11.5px] text-[#7A5E64] leading-snug mt-0.5 whitespace-normal">
+                              {item.description}
+                            </p>
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {NAV_LINKS.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                className="hover:text-[#4A1D24] transition-colors whitespace-nowrap shrink-0 py-1 relative group"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo(link.href);
+                }}
+                className="hover:text-[#4A1721] transition-colors py-1"
               >
-                <span>{link.label}</span>
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-[#8C3442] transition-all duration-300 group-hover:w-full"></span>
+                {link.label}
               </a>
             ))}
           </nav>
 
-          {/* Zone 3: Login / Switch Account + Dynamic Primary CTA + Mobile Menu Hamburger */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          {/* Right: Clean Auth Link & Rounded-Full Primary Pill */}
+          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {sessionStatus === 'guest' ? (
               <a
                 href={LOGIN_URL}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#5C222D] hover:bg-[#FAF0EE] rounded-xl transition-colors"
+                className="hidden sm:inline-flex items-center px-3 py-2 text-sm font-semibold text-[#5C222D] hover:text-[#341118] transition-colors"
               >
-                <LogIn className="w-3.5 h-3.5" />
-                <span>Masuk</span>
+                Masuk
               </a>
             ) : (
               onLogout && (
@@ -130,7 +337,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   type="button"
                   onClick={onLogout}
                   title="Keluar / Ganti Akun"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#7A5A62] hover:text-[#3B151C] hover:bg-[#FAF0EE] rounded-xl transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#7A5A62] hover:text-[#3B151C] hover:bg-[#F3E8E2] rounded-full transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   <span>Ganti Akun</span>
@@ -142,10 +349,10 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               disabled={sessionStatus === 'active' && isOpeningDashboard}
               onClick={handlePrimaryCta}
-              className={`px-3.5 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-semibold text-white active:scale-98 rounded-xl shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-1.5 ${
+              className={`px-4 py-2 sm:px-6 sm:py-2.5 text-xs sm:text-sm font-semibold text-white active:scale-98 rounded-full shadow-xs transition-all whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1.5 ${
                 sessionStatus === 'active'
                   ? 'bg-[#2A7545] hover:bg-[#215E37]'
-                  : 'animate-shimmer bg-[#6A2330] hover:bg-[#561B26]'
+                  : 'animate-shimmer bg-[#5C1F2B] hover:bg-[#46151F] border border-[#C89B54]/35'
               }`}
             >
               {sessionStatus === 'pending_payment' && (
@@ -158,42 +365,108 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
               ) : null}
               <span>{primaryCtaLabel}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
             </button>
 
-            {/* Mobile hamburger button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label="Toggle Menu"
-              className="md:hidden p-2 text-[#5C222D] hover:bg-[#F5E8E5] rounded-xl transition-colors cursor-pointer"
+              className="lg:hidden p-2 text-[#4A1721] hover:bg-[#F3E6E0] rounded-xl transition-colors cursor-pointer shrink-0"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer Navigation Menu */}
+        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-[#EEDBD7] bg-[#FFFDFC]/98 backdrop-blur-md px-5 py-4 space-y-2 animate-fade-in shadow-xl">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-2.5 px-3 text-sm font-medium text-[#4A2028] hover:bg-[#FAF2EE] rounded-xl transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
+          <div className="lg:hidden border-b border-[#E6D3C5] bg-[#FFFDFB]/98 backdrop-blur-md px-5 py-4 space-y-3 animate-fade-in shadow-xl max-h-[82vh] overflow-y-auto">
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A6E4A] px-2 mb-1.5">
+                Layanan YukPlanning
+              </div>
+              <div className="space-y-1">
+                {SERVICE_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  if (item.isComingSoon) {
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-center gap-3 p-2.5 rounded-xl opacity-70 select-none"
+                      >
+                        <span
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.iconBox}`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs font-bold text-[#3B151C]">{item.title}</span>
+                          <span
+                            className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full border ${item.badgeStyle}`}
+                          >
+                            {item.badge}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <a
+                      key={item.id}
+                      href={item.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setMobileMenuOpen(false);
+                        navigateTo(item.href);
+                      }}
+                      className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-[#FAF3EC] transition-colors"
+                    >
+                      <span
+                        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.iconBox}`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </span>
+                      <div className="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-bold text-[#3B151C]">{item.title}</span>
+                        {item.badge && item.badgeStyle && (
+                          <span
+                            className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full border ${item.badgeStyle}`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-[#F0E3DC] pt-2 space-y-1">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileMenuOpen(false);
+                    navigateTo(link.href);
+                  }}
+                  className="block py-2 px-3 text-sm font-medium text-[#4A2028] hover:bg-[#FAF2EC] rounded-xl transition-colors"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </div>
+
             <div className="pt-3 border-t border-[#EFE0DB] space-y-2.5">
               {sessionStatus === 'guest' ? (
                 <a
                   href={LOGIN_URL}
-                  className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FFF2F0] border border-[#ECD1D5] rounded-xl flex items-center justify-center gap-1.5"
+                  className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FAF2EC] border border-[#E6CFC5] rounded-full flex items-center justify-center"
                 >
-                  <LogIn className="w-4 h-4" />
-                  <span>Sudah Punya Akun? Masuk Dashboard</span>
+                  Masuk ke Dashboard
                 </a>
               ) : (
                 onLogout && (
@@ -203,31 +476,32 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FFF2F0] border border-[#ECD1D5] rounded-xl flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FAF2EC] border border-[#E6CFC5] rounded-full flex items-center justify-center gap-1.5 cursor-pointer"
                   >
                     <LogOut className="w-4 h-4" />
                     <span>Keluar / Ganti Akun</span>
                   </button>
                 )
               )}
-              <button
-                type="button"
-                onClick={handlePrimaryCta}
-                className={`w-full py-2.5 text-sm font-semibold text-white rounded-xl text-center shadow-xs cursor-pointer flex items-center justify-center gap-1.5 ${
-                  sessionStatus === 'active'
-                    ? 'bg-[#2A7545] hover:bg-[#215E37]'
-                    : 'bg-[#6A2330] hover:bg-[#561B26]'
-                }`}
-              >
-                <span>{primaryCtaLabel}</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-              <div className="text-center pt-1 text-[11px] text-[#7A5A62]">
-                Butuh bantuan? Hubungi WhatsApp: <strong>{SUPPORT_WHATSAPP}</strong>
-              </div>
+
+              {SUPPORT_WHATSAPP && (
+                <a
+                  href={`https://wa.me/${SUPPORT_WHATSAPP.replace(/[^0-9]/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full py-2 text-xs font-semibold text-[#6A4E55] hover:text-[#3B151C] flex items-center justify-center"
+                >
+                  Butuh Bantuan? Chat WhatsApp
+                </a>
+              )}
             </div>
           </div>
         )}
+
+        {/* Hairline Champagne Gold Scroll Reading Progress */}
+        <div className="absolute bottom-0 inset-x-0">
+          <ScrollProgressBar />
+        </div>
       </div>
     </header>
   );
