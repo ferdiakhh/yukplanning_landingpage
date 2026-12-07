@@ -193,7 +193,7 @@ export const ServiceProblemStories: React.FC = () => {
   return (
     <div id="pengenalan-layanan">
       {/* Dedicated Standalone Editorial Chapter Opener with Vertical Rotating Pain Points */}
-      <section className="relative overflow-hidden snap-start snap-always min-h-[calc(100svh-64px)] lg:min-h-0 flex items-stretch lg:items-center justify-center bg-white border-t border-[#EFE3D8]">
+      <section className="relative overflow-hidden snap-start snap-always min-h-[100svh] lg:min-h-0 flex items-stretch lg:items-center justify-center bg-white border-t border-[#EFE3D8]">
         {/* Mobile-Only Luxury Bridal Arch Hairline & Whisper Diamond-Ring Brand Mark */}
         <div
           aria-hidden="true"
@@ -205,7 +205,7 @@ export const ServiceProblemStories: React.FC = () => {
         />
         <div
           aria-hidden="true"
-          className="lg:hidden absolute inset-x-7 top-16 bottom-16 rounded-t-[200px] rounded-b-[28px] border border-[#EFE2D5]/90 pointer-events-none flex items-center justify-center overflow-hidden"
+          className="lg:hidden absolute inset-x-7 top-14 bottom-20 rounded-t-[200px] rounded-b-[28px] border border-[#EFE2D5]/90 pointer-events-none flex items-center justify-center overflow-hidden"
         >
           <YukPlanningMark
             variant="burgundy"
@@ -214,7 +214,7 @@ export const ServiceProblemStories: React.FC = () => {
         </div>
 
         {/* MOBILE FULL-SCREEN DRAMATIC EDITORIAL LAYOUT (< lg) */}
-        <div className="lg:hidden relative z-10 w-full max-w-md mx-auto px-6 py-8 flex flex-col justify-between text-center">
+        <div className="lg:hidden relative z-10 w-full max-w-md mx-auto px-6 pt-10 pb-24 flex flex-col justify-between text-center">
           {/* Top Anchor: Quiet Editorial Label + Live Counter */}
           <div className="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#9A6E4A] pb-4 border-b border-[#EFE3D8]">
             <span>Pernah Merasakan Ini?</span>
@@ -368,13 +368,13 @@ export const ServiceProblemStories: React.FC = () => {
           <section
             id={`cerita-${story.slug}`}
             key={story.slug}
-            className={`relative snap-start snap-always min-h-[calc(100svh-64px)] lg:min-h-0 flex items-center pt-24 pb-10 sm:pt-28 sm:pb-14 lg:pt-32 lg:pb-24 overflow-hidden ${theme.bandClass}`}
+            className={`relative snap-start snap-always min-h-[100svh] lg:min-h-0 flex items-center pt-[104px] pb-24 sm:pt-28 sm:pb-24 lg:pt-32 lg:pb-24 overflow-hidden ${theme.bandClass}`}
           >
             {/* Luxury Wedding Envelope V-Fold Transition */}
             <EnvelopeDivider {...theme.divider} />
 
             <div className="w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-16 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-8 lg:gap-16 items-center">
                 {/* Studio Mockup Visual Column with Subtle Editorial Scroll Parallax */}
                 <ParallaxFrame
                   offset={14}

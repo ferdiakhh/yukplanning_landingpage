@@ -23,7 +23,7 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 450) {
+      if (window.scrollY > 560) {
         setIsVisible(true);
       } else {
         setIsVisible(false);

@@ -360,6 +360,9 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FAF6F1] text-[#2C1E21] flex flex-col font-sans selection:bg-[#E8C5C8] selection:text-[#4A1721]">
+      {/* Mobile Top-of-Page Snap Anchor (y = 0, Idle Navbar + Framed Hero) */}
+      <div aria-hidden="true" className="lg:hidden snap-start h-0 pointer-events-none" />
+
       {/* Full-Screen Creative Interactive Maintenance Overlay */}
       {systemStatus.maintenance_mode && !maintenanceMinimized && (
         <MaintenanceExperience

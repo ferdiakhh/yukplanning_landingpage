@@ -94,7 +94,108 @@ export const Navbar: React.FC<NavbarProps> = ({
       return false;
     }
   });
+  const headerRef = useRef<HTMLElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const lastScrollYRef = useRef<number>(0);
+  const headerHeightRef = useRef<number>(64);
+  const isRevealedViaUpScrollRef = useRef<boolean>(false);
+
+  // Measure real header height (adapts automatically when promo banner is open/closed)
+  // and publish --yp-header-h so mobile Hero matches the exact top bar height with 0px gap.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const syncHeight = () => {
+      const h = Math.round(el.getBoundingClientRect().height) || 64;
+      headerHeightRef.current = h;
+      document.documentElement.style.setProperty('--yp-header-h', `${h}px`);
+      window.dispatchEvent(new Event('yp:header-resize'));
+    };
+
+    syncHeight();
+    const ro = new ResizeObserver(syncHeight);
+    ro.observe(el);
+    window.addEventListener('resize', syncHeight);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', syncHeight);
+    };
+  }, [announcementDismissed, hideAnnouncementRibbon]);
+
+  // Mobile-only (< 1024px) 2-phase Smart Header:
+  // 1) Near top (0..headerH): glides upward 1:1 glued to the Hero card so the top bar
+  //    vanishes FIRST before the Hero expands to fullscreen.
+  // 2) Below top: hides on scroll down, smoothly reveals on scroll up.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+
+    const mq = window.matchMedia('(max-width: 1023px)');
+
+    const applyHeaderPosition = () => {
+      if (!mq.matches) {
+        el.style.transition = '';
+        el.style.transform = '';
+        isRevealedViaUpScrollRef.current = false;
+        return;
+      }
+
+      if (mobileMenuOpen || hideAnnouncementRibbon) {
+        el.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'translate3d(0, 0, 0)';
+        isRevealedViaUpScrollRef.current = false;
+        return;
+      }
+
+      const currentY = Math.max(0, window.scrollY);
+      const prevY = lastScrollYRef.current;
+      const delta = currentY - prevY;
+      const headerH = headerHeightRef.current || 64;
+
+      if (currentY <= 2) {
+        isRevealedViaUpScrollRef.current = false;
+        el.style.transition = 'none';
+        el.style.transform = 'translate3d(0, 0, 0)';
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      // Phase 1: Directly follow scroll 1:1 while leaving the top of the page
+      if (currentY <= headerH && !isRevealedViaUpScrollRef.current) {
+        el.style.transition = 'none';
+        el.style.transform = `translate3d(0, ${-currentY}px, 0)`;
+        lastScrollYRef.current = currentY;
+        return;
+      }
+
+      // Phase 2: Past header height — hide on scroll down, reveal smoothly on scroll up
+      if (delta > 8) {
+        isRevealedViaUpScrollRef.current = false;
+        el.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'translate3d(0, -100%, 0)';
+        lastScrollYRef.current = currentY;
+      } else if (delta < -10) {
+        isRevealedViaUpScrollRef.current = true;
+        el.style.transition = 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)';
+        el.style.transform = 'translate3d(0, 0, 0)';
+        lastScrollYRef.current = currentY;
+      } else if (!isRevealedViaUpScrollRef.current && currentY > headerH) {
+        el.style.transition = 'none';
+        el.style.transform = 'translate3d(0, -100%, 0)';
+      }
+    };
+
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+    applyHeaderPosition();
+
+    window.addEventListener('scroll', applyHeaderPosition, { passive: true });
+    mq.addEventListener('change', applyHeaderPosition);
+    return () => {
+      window.removeEventListener('scroll', applyHeaderPosition);
+      mq.removeEventListener('change', applyHeaderPosition);
+    };
+  }, [mobileMenuOpen, hideAnnouncementRibbon]);
 
   const handleDismissAnnouncement = () => {
     setAnnouncementDismissed(true);
@@ -143,7 +244,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 transition-all">
+    <header ref={headerRef} className="sticky top-0 z-50 will-change-transform">
       {/* Top Luxury Editorial Announcement Ribbon */}
       {!hideAnnouncementRibbon && !announcementDismissed && (
         <div className="relative bg-gradient-to-r from-[#3B121B] via-[#5A1D2A] to-[#3B121B] text-[#FAF3EC] py-1.5 pl-3 pr-10 sm:px-12 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 border-b border-[#C89B54]/25">

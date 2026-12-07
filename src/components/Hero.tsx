@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { LandingSessionStatus } from '../utils/onboardingSession';
 import { Reveal } from './MotionReveal';
+import { YukPlanningLogo } from './YukPlanningLogo';
 
 interface HeroProps {
   onOpenModal: () => void;
@@ -58,6 +59,10 @@ export const Hero: React.FC<HeroProps> = ({
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const mobileStageRef = useRef<HTMLDivElement>(null);
+  const mobilePosterRef = useRef<HTMLDivElement>(null);
+  const mobilePhotoLayerRef = useRef<HTMLDivElement>(null);
+  const mobileMastheadRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (isPaused) return;
@@ -66,6 +71,88 @@ export const Hero: React.FC<HeroProps> = ({
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [isPaused]);
+
+  // Mobile-only (< 1024px) 2-Beat Scroll Choreography:
+  // Beat 1 (0 -> headerH): Navbar glides off screen 1:1 while Hero card rises seamlessly.
+  // Beat 2 (headerH -> headerH + 190px): Framed Hero expands edge-to-edge into true 100svh fullscreen,
+  // resting cleanly on a snap stop before the next scroll advances to Section 2.
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const EXPAND_RUNWAY = 190;
+    let rafId = 0;
+
+    const updateMobileHeroFrame = () => {
+      rafId = 0;
+      const stage = mobileStageRef.current;
+      const poster = mobilePosterRef.current;
+      const photoLayer = mobilePhotoLayerRef.current;
+      const masthead = mobileMastheadRef.current;
+      if (!stage || !poster || !mq.matches) return;
+
+      const rootStyle = getComputedStyle(document.documentElement);
+      const headerH = parseFloat(rootStyle.getPropertyValue('--yp-header-h')) || 64;
+      const scrollY = Math.max(0, window.scrollY);
+      const isTabletPortrait = window.innerWidth >= 640;
+
+      const basePadX = isTabletPortrait ? 24 : 12;
+      const basePadTop = isTabletPortrait ? 12 : 10;
+      const basePadBottom = isTabletPortrait ? 16 : 12;
+
+      // Phase 1: Keep bottom edge rock-steady while top bar glides away 1:1
+      const remainingHeader = Math.max(0, headerH - scrollY);
+
+      // Phase 2: Once top bar has vanished, expand frame smoothly to 100% fullscreen
+      const rawProgress = (scrollY - headerH) / EXPAND_RUNWAY;
+      const p = Math.min(1, Math.max(0, rawProgress));
+      const eased = 1 - Math.pow(1 - p, 2);
+
+      const padTop = basePadTop * (1 - eased);
+      const padX = basePadX * (1 - eased);
+      const padBottom = remainingHeader + basePadBottom * (1 - eased);
+      const radius = 28 * (1 - eased);
+      const borderAlpha = 0.65 * (1 - eased);
+
+      stage.style.paddingTop = `${padTop.toFixed(2)}px`;
+      stage.style.paddingLeft = `${padX.toFixed(2)}px`;
+      stage.style.paddingRight = `${padX.toFixed(2)}px`;
+      stage.style.paddingBottom = `${padBottom.toFixed(2)}px`;
+
+      poster.style.borderRadius = `${radius.toFixed(2)}px`;
+      poster.style.borderColor = `rgba(223, 196, 166, ${borderAlpha.toFixed(3)})`;
+      poster.style.borderWidth = eased > 0.96 ? '0px' : '1px';
+
+      if (photoLayer) {
+        photoLayer.style.transform = `scale(${(1 + 0.04 * eased).toFixed(4)})`;
+      }
+
+      if (masthead) {
+        const mastheadRaw = Math.min(1, Math.max(0, (p - 0.15) / 0.85));
+        const mastheadEased = 1 - Math.pow(1 - mastheadRaw, 2);
+        masthead.style.opacity = `${(0.96 * mastheadEased).toFixed(3)}`;
+        masthead.style.transform = `translate3d(0, ${(-10 * (1 - mastheadEased)).toFixed(2)}px, 0) scale(${(0.94 + 0.06 * mastheadEased).toFixed(4)})`;
+      }
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateMobileHeroFrame);
+      }
+    };
+
+    updateMobileHeroFrame();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    window.addEventListener('yp:header-resize', scheduleUpdate);
+    mq.addEventListener('change', scheduleUpdate);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('yp:header-resize', scheduleUpdate);
+      mq.removeEventListener('change', scheduleUpdate);
+    };
+  }, []);
 
   const current = HERO_SLIDES[activeSlide];
 
@@ -104,7 +191,7 @@ export const Hero: React.FC<HeroProps> = ({
   };
 
   return (
-    <section className="relative overflow-hidden snap-start">
+    <section className="relative overflow-x-clip lg:overflow-hidden">
       {/* Warm Ivory & Champagne Editorial Ambient Glow */}
       <div
         aria-hidden="true"
@@ -116,35 +203,66 @@ export const Hero: React.FC<HeroProps> = ({
       />
 
       {/* =====================================================================
-          MOBILE & PORTRAIT TABLET (< lg): EDITORIAL COVER POSTER HERO
+          MOBILE & PORTRAIT TABLET (< lg):
+          2-BEAT SCROLL-TO-FULLSCREEN EDITORIAL COVER POSTER
+          Beat 0 (Idle): Framed rounded poster cleanly below Top Bar
+          Beat 1 (1st Scroll): Top Bar glides out -> Poster expands to 100svh Fullscreen (snaps here)
+          Beat 2 (2nd Scroll): Smoothly transitions to Section 2 (#pengenalan-layanan)
          ===================================================================== */}
-      <div className="block lg:hidden px-3 sm:px-6 pt-2.5 sm:pt-4 pb-5 sm:pb-8">
-        <Reveal immediate y={16} scale={0.985} duration={0.75} className="max-w-xl mx-auto">
-          {/* Immersive Near-Full-Screen Editorial Cover Poster */}
+      <div className="block lg:hidden relative h-[calc(100svh+190px)]">
+        {/* Fullscreen Hero Snap Rest Anchor (at scrollY = headerH + 190px) */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 inset-x-0 h-[100svh] snap-start snap-always pointer-events-none"
+        />
+
+        {/* Sticky 100svh Stage hosting the morphing Poster Frame */}
+        <div
+          ref={mobileStageRef}
+          className="sticky top-0 h-[100svh] w-full flex flex-col"
+          style={{
+            paddingTop: '10px',
+            paddingLeft: '12px',
+            paddingRight: '12px',
+            paddingBottom: 'calc(var(--yp-header-h, 64px) + 12px)',
+          }}
+        >
           <div
+            ref={mobilePosterRef}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="relative rounded-[28px] overflow-hidden bg-[#240A11] border border-[#DFC4A6]/65 shadow-[0_26px_64px_-22px_rgba(45,14,22,0.44)] h-[calc(100svh-84px)] min-h-[590px] max-h-[780px] flex flex-col justify-between"
+            style={{
+              borderRadius: '28px',
+              borderWidth: '1px',
+              borderStyle: 'solid',
+              borderColor: 'rgba(223, 196, 166, 0.65)',
+            }}
+            className="relative flex-1 w-full overflow-hidden bg-[#240A11] shadow-[0_26px_64px_-22px_rgba(45,14,22,0.44)] flex flex-col justify-between will-change-[border-radius]"
           >
-            {/* Crossfading Editorial Wedding Photography */}
-            {HERO_SLIDES.map((slide, idx) => {
-              const isActive = idx === activeSlide;
-              return (
-                <img
-                  key={slide.id}
-                  src={slide.image}
-                  alt={slide.alt}
-                  className={`absolute inset-0 w-full h-full object-cover ${slide.mobileFocusClass} transition-opacity duration-1000 ease-in-out ${
-                    isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                  }`}
-                />
-              );
-            })}
+            {/* Crossfading Editorial Wedding Photography with subtle fullscreen depth zoom */}
+            <div
+              ref={mobilePhotoLayerRef}
+              className="absolute inset-0 will-change-transform"
+            >
+              {HERO_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeSlide;
+                return (
+                  <img
+                    key={slide.id}
+                    src={slide.image}
+                    alt={slide.alt}
+                    className={`absolute inset-0 w-full h-full object-cover ${slide.mobileFocusClass} transition-opacity duration-1000 ease-in-out ${
+                      isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                    }`}
+                  />
+                );
+              })}
+            </div>
 
-            {/* Subtle Top Scrim for Story Bars + Rich Velvet Burgundy Bottom Fade */}
+            {/* Subtle Top Scrim for Story Bars + Fullscreen Masthead & Rich Velvet Burgundy Bottom Fade */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#1A070C]/55 via-transparent via-[22%] to-transparent"
+              className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#1A070C]/65 via-[#1A070C]/18 via-[20%] to-transparent to-[36%]"
             />
             <div
               aria-hidden="true"
@@ -155,8 +273,8 @@ export const Hero: React.FC<HeroProps> = ({
               }}
             />
 
-            {/* TOP OF POSTER: Minimal Story Progress Bars + Whisper Caption */}
-            <div className="relative z-10 px-4 pt-3.5 space-y-2">
+            {/* TOP OF POSTER: Minimal Story Progress Bars + Whisper Caption + Fullscreen Center Masthead */}
+            <div className="relative z-10 px-4 pt-4 space-y-2">
               <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Pilih foto momen">
                 {HERO_SLIDES.map((slide, idx) => {
                   const isActive = idx === activeSlide;
@@ -192,10 +310,22 @@ export const Hero: React.FC<HeroProps> = ({
                   0{activeSlide + 1}/0{HERO_SLIDES.length}
                 </span>
               </div>
+
+              {/* Fullscreen-Only Editorial Center Masthead Logo (fades in smoothly as Top Bar vanishes) */}
+              <div
+                ref={mobileMastheadRef}
+                style={{ opacity: 0, transform: 'translate3d(0, -10px, 0) scale(0.94)' }}
+                className="pt-2.5 flex justify-center pointer-events-none will-change-[opacity,transform]"
+              >
+                <YukPlanningLogo
+                  variant="light"
+                  className="h-8 sm:h-9 w-auto drop-shadow-[0_4px_14px_rgba(18,5,9,0.55)]"
+                />
+              </div>
             </div>
 
             {/* BOTTOM OF POSTER: Symmetrical Magazine Typography + Thumb-Zone Action + Social Proof */}
-            <div className="relative z-10 px-5 sm:px-8 pb-5 sm:pb-7 pt-6 text-center space-y-3.5">
+            <div className="relative z-10 px-5 sm:px-8 pb-6 sm:pb-8 pt-6 text-center space-y-3.5">
               <h1 className="text-[28px] sm:text-[36px] font-serif font-bold text-white tracking-tight leading-[1.15] drop-shadow-xs">
                 Rencanakan, Undang,
                 <br />
@@ -252,14 +382,13 @@ export const Hero: React.FC<HeroProps> = ({
                     className="w-6 h-6 rounded-full object-cover border border-[#E7C893]/60"
                   />
                 </div>
-                <p className="text-[11px] text-[#EAD6DA]/90">
-                  Dipercaya <strong className="text-[#F8E2B8]">1.450+ pasangan</strong> calon
-                  pengantin
+                <p className="text-[11px] text-[#EAD6DA]/90 whitespace-nowrap">
+                  Dipercaya <strong className="text-[#F8E2B8]">1.450+ pasangan</strong> pengantin
                 </p>
               </div>
             </div>
           </div>
-        </Reveal>
+        </div>
       </div>
 
       {/* =====================================================================

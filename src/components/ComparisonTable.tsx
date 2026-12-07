@@ -46,7 +46,7 @@ export const ComparisonTable: React.FC = () => {
   return (
     <section
       id="keunggulan"
-      className="relative snap-start pt-24 pb-16 sm:pt-28 sm:pb-22 lg:pt-32 lg:pb-24 bg-[#FAF6F1]"
+      className="relative snap-start pt-[104px] pb-16 sm:pt-28 sm:pb-22 lg:pt-32 lg:pb-24 bg-[#FAF6F1]"
     >
       {/* Luxury Euro-Flap & 3D Burgundy Wax Seal Transition Out of Dark-Room Band 03 */}
       <EnvelopeDivider

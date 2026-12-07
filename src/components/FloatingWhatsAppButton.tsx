@@ -16,12 +16,17 @@ export const FloatingWhatsAppButton: React.FC<FloatingWhatsAppButtonProps> = ({
 
   useEffect(() => {
     const onScroll = () => {
-      setHasPassedHero(window.scrollY > 220);
-      setIsStickyCtaVisible(window.scrollY > 450);
+      const isMobile = window.innerWidth < 1024;
+      setHasPassedHero(window.scrollY > (isMobile ? 520 : 220));
+      setIsStickyCtaVisible(window.scrollY > 560);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   if (hidden || !hasPassedHero) return null;
