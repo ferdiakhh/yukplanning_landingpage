@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { LandingSessionStatus } from '../utils/onboardingSession';
 import { Reveal } from './MotionReveal';
 
@@ -14,6 +14,7 @@ interface HeroSlide {
   image: string;
   alt: string;
   caption: string;
+  mobileFocusClass: string;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
@@ -22,24 +23,28 @@ const HERO_SLIDES: HeroSlide[] = [
     image: '/images/hero_wedding_planning.jpg',
     alt: 'Pasangan calon pengantin merencanakan pernikahan bersama dengan YukPlanning',
     caption: '01 — Rencana Pernikahan Berdua',
+    mobileFocusClass: 'object-[52%_20%]',
   },
   {
     id: 'qr-checkin',
     image: '/images/hero_qr_checkin.jpg',
     alt: 'Tamu undangan melakukan registrasi check-in QR Code di meja penerima tamu resepsi pernikahan',
     caption: '02 — Registrasi QR di Meja Tamu',
+    mobileFocusClass: 'object-[48%_22%]',
   },
   {
     id: 'moment-camera',
     image: '/images/hero_moment_camera.jpg',
     alt: 'Tamu resepsi memotret momen pernikahan dengan web app YukMoment',
     caption: '03 — Serunya Acara dari Mata Tamu (YukMoment)',
+    mobileFocusClass: 'object-[50%_38%]',
   },
   {
     id: 'reception',
     image: '/images/hero_wedding_couple.jpg',
     alt: 'Pasangan pengantin Indonesia merayakan hari bahagia dengan tenang bersama YukPlanning',
     caption: '04 — Hari Bahagia Tanpa Drama',
+    mobileFocusClass: 'object-[50%_20%]',
   },
 ];
 
@@ -47,12 +52,12 @@ const AUTOPLAY_INTERVAL_MS = 5500;
 
 export const Hero: React.FC<HeroProps> = ({
   onOpenModal,
-  basePrice = 40000,
   sessionStatus = 'guest',
   onOpenDashboard,
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   useEffect(() => {
     if (isPaused) return;
@@ -64,6 +69,13 @@ export const Hero: React.FC<HeroProps> = ({
 
   const current = HERO_SLIDES[activeSlide];
 
+  const primaryLabel =
+    sessionStatus === 'active'
+      ? 'Masuk ke Dashboard'
+      : sessionStatus === 'pending_payment'
+        ? 'Lanjutkan Pembayaran'
+        : 'Mulai Sekarang';
+
   const handlePrimaryAction = () => {
     if (sessionStatus === 'active' && onOpenDashboard) {
       onOpenDashboard();
@@ -72,8 +84,27 @@ export const Hero: React.FC<HeroProps> = ({
     onOpenModal();
   };
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+
+    if (Math.abs(delta) > 40) {
+      if (delta < 0) {
+        setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+      } else {
+        setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+      }
+    }
+  };
+
   return (
-    <section className="relative pt-6 sm:pt-8 lg:pt-10 pb-14 sm:pb-18 lg:pb-20 overflow-hidden">
+    <section className="relative overflow-hidden snap-start">
       {/* Warm Ivory & Champagne Editorial Ambient Glow */}
       <div
         aria-hidden="true"
@@ -84,170 +115,316 @@ export const Hero: React.FC<HeroProps> = ({
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-14 items-center">
-          {/* LEFT: Clean, Human, To-the-Point Editorial Hero Copy */}
-          <div className="lg:col-span-6 space-y-5 text-left">
-            {/* Clean 3-Line Mixed Serif & Italic Display Headline */}
-            <Reveal immediate y={20} duration={0.75} delay={0.03}>
-              <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] xl:text-[50px] font-serif font-bold text-[#341118] tracking-tight leading-[1.13]">
+      {/* =====================================================================
+          MOBILE & PORTRAIT TABLET (< lg): EDITORIAL COVER POSTER HERO
+         ===================================================================== */}
+      <div className="block lg:hidden px-3 sm:px-6 pt-2.5 sm:pt-4 pb-5 sm:pb-8">
+        <Reveal immediate y={16} scale={0.985} duration={0.75} className="max-w-xl mx-auto">
+          {/* Immersive Near-Full-Screen Editorial Cover Poster */}
+          <div
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative rounded-[28px] overflow-hidden bg-[#240A11] border border-[#DFC4A6]/65 shadow-[0_26px_64px_-22px_rgba(45,14,22,0.44)] h-[calc(100svh-84px)] min-h-[590px] max-h-[780px] flex flex-col justify-between"
+          >
+            {/* Crossfading Editorial Wedding Photography */}
+            {HERO_SLIDES.map((slide, idx) => {
+              const isActive = idx === activeSlide;
+              return (
+                <img
+                  key={slide.id}
+                  src={slide.image}
+                  alt={slide.alt}
+                  className={`absolute inset-0 w-full h-full object-cover ${slide.mobileFocusClass} transition-opacity duration-1000 ease-in-out ${
+                    isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                  }`}
+                />
+              );
+            })}
+
+            {/* Subtle Top Scrim for Story Bars + Rich Velvet Burgundy Bottom Fade */}
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none bg-gradient-to-b from-[#1A070C]/55 via-transparent via-[22%] to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'linear-gradient(to top, #20080F 0%, rgba(32, 8, 15, 0.94) 30%, rgba(32, 8, 15, 0.62) 50%, rgba(32, 8, 15, 0.12) 68%, transparent 100%)',
+              }}
+            />
+
+            {/* TOP OF POSTER: Minimal Story Progress Bars + Whisper Caption */}
+            <div className="relative z-10 px-4 pt-3.5 space-y-2">
+              <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Pilih foto momen">
+                {HERO_SLIDES.map((slide, idx) => {
+                  const isActive = idx === activeSlide;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={slide.caption}
+                      onClick={() => setActiveSlide(idx)}
+                      className="h-1 rounded-full bg-white/30 overflow-hidden cursor-pointer"
+                    >
+                      <span
+                        className={`block h-full rounded-full transition-all duration-500 ${
+                          isActive
+                            ? 'w-full bg-[#E7C893]'
+                            : idx < activeSlide
+                              ? 'w-full bg-white/75'
+                              : 'w-0'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] text-white/90">
+                <span className="font-editorial italic font-semibold tracking-wide drop-shadow-xs truncate">
+                  {current.caption}
+                </span>
+                <span className="font-mono text-[10px] text-[#F4DDB0]/90 shrink-0 ml-2">
+                  0{activeSlide + 1}/0{HERO_SLIDES.length}
+                </span>
+              </div>
+            </div>
+
+            {/* BOTTOM OF POSTER: Symmetrical Magazine Typography + Thumb-Zone Action + Social Proof */}
+            <div className="relative z-10 px-5 sm:px-8 pb-5 sm:pb-7 pt-6 text-center space-y-3.5">
+              <h1 className="text-[28px] sm:text-[36px] font-serif font-bold text-white tracking-tight leading-[1.15] drop-shadow-xs">
                 Rencanakan, Undang,
-                <br className="hidden sm:inline" /> &amp; Abadikan{' '}
-                <span className="font-editorial italic font-semibold text-[#7A2838] whitespace-nowrap">
+                <br />
+                &amp; Abadikan{' '}
+                <span className="font-editorial italic font-semibold text-[#E7C893] whitespace-nowrap">
                   Hari Bahagiamu
                 </span>
-                <br className="hidden sm:inline" /> dalam Satu Tempat.
+                <br />
+                dalam Satu Tempat.
               </h1>
-            </Reveal>
 
-            {/* Direct, Human 1-Sentence Subtitle */}
-            <Reveal immediate y={18} duration={0.72} delay={0.12}>
-              <p className="text-sm sm:text-base text-[#6B5057] leading-relaxed max-w-lg">
-                Mulai dari Wedding Planner, Undangan Digital &amp; Buku Tamu QR, hingga
-                YukMoment—semua hadir agar persiapan hingga hari resepsimu lebih tenang, praktis,
-                dan berkesan.
+              <p className="text-[13px] sm:text-sm text-[#F0E1E4]/92 leading-relaxed max-w-[320px] sm:max-w-md mx-auto">
+                Wedding Planner, Undangan Digital &amp; Buku Tamu QR, hingga YukMoment untuk hari
+                resepsi yang lebih tenang dan berkesan.
               </p>
-            </Reveal>
 
-            {/* Clean Rounded-Full Primary CTA + Quiet Editorial Text Link */}
-            <Reveal immediate y={16} duration={0.7} delay={0.2}>
-              <div className="flex flex-wrap items-center gap-x-7 gap-y-3 pt-1">
+              <div className="pt-1 flex flex-col items-center gap-3">
                 <button
                   type="button"
                   onClick={handlePrimaryAction}
-                  className={`px-8 py-3.5 text-sm font-bold text-white active:scale-98 rounded-full shadow-[0_14px_30px_-10px_rgba(92,31,43,0.42)] transition-all inline-flex items-center justify-center cursor-pointer ${
+                  className={`w-full max-w-[320px] py-3.5 px-6 rounded-full text-sm font-extrabold shadow-[0_14px_32px_-8px_rgba(0,0,0,0.5)] transition-all active:scale-98 cursor-pointer ${
                     sessionStatus === 'active'
-                      ? 'bg-[#2A7545] hover:bg-[#215E37]'
-                      : 'animate-shimmer bg-[#5C1F2B] hover:bg-[#46151F] border border-[#C89B54]/40'
+                      ? 'bg-[#2A7545] hover:bg-[#215E37] text-white'
+                      : 'animate-shimmer bg-gradient-to-r from-[#E7C893] via-[#F4DDB0] to-[#DFB97A] text-[#341118]'
                   }`}
                 >
-                  <span>
-                    {sessionStatus === 'active'
-                      ? 'Masuk ke Dashboard'
-                      : sessionStatus === 'pending_payment'
-                        ? 'Lanjutkan Pembayaran'
-                        : 'Mulai Sekarang'}
-                  </span>
+                  {primaryLabel}
                 </button>
 
                 <a
                   href="#pengenalan-layanan"
-                  className="inline-flex items-center text-sm font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors py-2"
+                  className="text-xs font-semibold text-[#F6E5D4]/90 hover:text-white border-b border-[#E7C893]/60 pb-0.5 transition-colors"
                 >
-                  <span className="border-b border-[#C89B54]/70 hover:border-[#5C1F2B] pb-0.5 transition-colors">
-                    Jelajahi Layanan
-                  </span>
+                  Jelajahi Layanan
                 </a>
               </div>
-            </Reveal>
 
-            {/* Quiet Social Proof Line (No Marketplace Stars) */}
-            <Reveal immediate y={14} duration={0.7} delay={0.28}>
-              <div className="pt-2 flex items-center gap-3">
+              {/* Quiet Social Proof Inside Bottom of Poster Frame */}
+              <div className="pt-3 mt-1 border-t border-white/12 flex items-center justify-center gap-2.5">
                 <div className="flex items-center -space-x-2 shrink-0">
                   <img
                     src="/images/hero_wedding_couple.jpg"
                     alt="Pasangan pengantin YukPlanning"
-                    className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
+                    className="w-6 h-6 rounded-full object-cover border border-[#E7C893]/60"
                   />
                   <img
                     src="/images/wedding_couple_sunset.jpg"
                     alt="Pasangan pengantin YukPlanning"
-                    className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
+                    className="w-6 h-6 rounded-full object-cover border border-[#E7C893]/60"
                   />
                   <img
                     src="/images/wedding_rings_flatlay.jpg"
                     alt="Cincin pernikahan"
-                    className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
+                    className="w-6 h-6 rounded-full object-cover border border-[#E7C893]/60"
                   />
                 </div>
-                <p className="text-xs text-[#70535A]">
-                  Dipercaya <strong className="text-[#341118]">1.450+ pasangan</strong> calon
-                  pengantin di Indonesia
+                <p className="text-[11px] text-[#EAD6DA]/90">
+                  Dipercaya <strong className="text-[#F8E2B8]">1.450+ pasangan</strong> calon
+                  pengantin
                 </p>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+
+      {/* =====================================================================
+          DESKTOP & IPAD LANDSCAPE (lg+): LOCKED 2-COLUMN EDITORIAL LAYOUT
+         ===================================================================== */}
+      <div className="hidden lg:block pt-10 pb-20">
+        <div className="max-w-7xl mx-auto px-8">
+          <div className="grid grid-cols-12 gap-12 xl:gap-14 items-center">
+            {/* LEFT: Clean, Human, To-the-Point Editorial Hero Copy */}
+            <div className="col-span-6 space-y-5 text-left">
+              <Reveal immediate y={20} duration={0.75} delay={0.03}>
+                <h1 className="text-[46px] xl:text-[50px] font-serif font-bold text-[#341118] tracking-tight leading-[1.13]">
+                  Rencanakan, Undang,
+                  <br /> &amp; Abadikan{' '}
+                  <span className="font-editorial italic font-semibold text-[#7A2838] whitespace-nowrap">
+                    Hari Bahagiamu
+                  </span>
+                  <br /> dalam Satu Tempat.
+                </h1>
+              </Reveal>
+
+              <Reveal immediate y={18} duration={0.72} delay={0.12}>
+                <p className="text-base text-[#6B5057] leading-relaxed max-w-lg">
+                  Mulai dari Wedding Planner, Undangan Digital &amp; Buku Tamu QR, hingga
+                  YukMoment—semua hadir agar persiapan hingga hari resepsimu lebih tenang, praktis,
+                  dan berkesan.
+                </p>
+              </Reveal>
+
+              <Reveal immediate y={16} duration={0.7} delay={0.2}>
+                <div className="flex flex-wrap items-center gap-x-7 gap-y-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handlePrimaryAction}
+                    className={`px-8 py-3.5 text-sm font-bold text-white active:scale-98 rounded-full shadow-[0_14px_30px_-10px_rgba(92,31,43,0.42)] transition-all inline-flex items-center justify-center cursor-pointer ${
+                      sessionStatus === 'active'
+                        ? 'bg-[#2A7545] hover:bg-[#215E37]'
+                        : 'animate-shimmer bg-[#5C1F2B] hover:bg-[#46151F] border border-[#C89B54]/40'
+                    }`}
+                  >
+                    <span>{primaryLabel}</span>
+                  </button>
+
+                  <a
+                    href="#pengenalan-layanan"
+                    className="inline-flex items-center text-sm font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors py-2"
+                  >
+                    <span className="border-b border-[#C89B54]/70 hover:border-[#5C1F2B] pb-0.5 transition-colors">
+                      Jelajahi Layanan
+                    </span>
+                  </a>
+                </div>
+              </Reveal>
+
+              <Reveal immediate y={14} duration={0.7} delay={0.28}>
+                <div className="pt-2 flex items-center gap-3">
+                  <div className="flex items-center -space-x-2 shrink-0">
+                    <img
+                      src="/images/hero_wedding_couple.jpg"
+                      alt="Pasangan pengantin YukPlanning"
+                      className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
+                    />
+                    <img
+                      src="/images/wedding_couple_sunset.jpg"
+                      alt="Pasangan pengantin YukPlanning"
+                      className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
+                    />
+                    <img
+                      src="/images/wedding_rings_flatlay.jpg"
+                      alt="Cincin pernikahan"
+                      className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
+                    />
+                  </div>
+                  <p className="text-xs text-[#70535A]">
+                    Dipercaya <strong className="text-[#341118]">1.450+ pasangan</strong> calon
+                    pengantin di Indonesia
+                  </p>
+                </div>
+              </Reveal>
+            </div>
+
+            {/* RIGHT: Clean Gallery-Grade Editorial Wedding Photograph */}
+            <Reveal
+              immediate
+              y={22}
+              scale={0.975}
+              duration={0.85}
+              delay={0.14}
+              className="col-span-6"
+            >
+              <div
+                onMouseEnter={() => setIsPaused(true)}
+                onMouseLeave={() => setIsPaused(false)}
+              >
+                {/* Photo Wrapper with Dedicated Offset Champagne Hairline Border */}
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className="absolute -inset-2 rounded-[30px] border border-[#E5D2BE]/80 pointer-events-none"
+                  />
+
+                  {/* Uncluttered Pure Photography Canvas */}
+                  <div
+                    onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+                      }
+                    }}
+                    aria-label="Ganti foto momen pernikahan berikutnya"
+                    className="relative rounded-[24px] overflow-hidden bg-[#261217] shadow-[0_26px_60px_-22px_rgba(52,17,24,0.30)] h-[416px] xl:h-[440px] cursor-pointer select-none"
+                  >
+                    {HERO_SLIDES.map((slide, idx) => {
+                      const isActive = idx === activeSlide;
+                      return (
+                        <img
+                          key={slide.id}
+                          src={slide.image}
+                          alt={slide.alt}
+                          className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
+                            isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Quiet Magazine Caption + Ultra-Minimal Dots Cleanly Outside Frame */}
+                <div className="mt-4 px-1 flex items-center justify-between gap-4">
+                  <p className="text-[13px] font-editorial italic font-semibold text-[#6A4C53] tracking-wide truncate">
+                    {current.caption}
+                  </p>
+
+                  <div
+                    className="flex items-center gap-1.5 shrink-0"
+                    role="tablist"
+                    aria-label="Pilih foto momen"
+                  >
+                    {HERO_SLIDES.map((slide, idx) => {
+                      const isActive = idx === activeSlide;
+                      return (
+                        <button
+                          key={slide.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-label={slide.caption}
+                          onClick={() => setActiveSlide(idx)}
+                          className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                            isActive
+                              ? 'w-6 bg-[#5C1F2B]'
+                              : 'w-1.5 bg-[#D8C2AE] hover:bg-[#A68060]'
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
             </Reveal>
           </div>
-
-          {/* RIGHT: Clean Gallery-Grade Editorial Wedding Photograph */}
-          <Reveal
-            immediate
-            y={22}
-            scale={0.975}
-            duration={0.85}
-            delay={0.14}
-            className="lg:col-span-6"
-          >
-            <div
-              onMouseEnter={() => setIsPaused(true)}
-              onMouseLeave={() => setIsPaused(false)}
-            >
-              {/* Photo Wrapper with Dedicated Offset Champagne Hairline Border */}
-              <div className="relative">
-                <div
-                  aria-hidden="true"
-                  className="hidden sm:block absolute -inset-2 rounded-[30px] border border-[#E5D2BE]/80 pointer-events-none"
-                />
-
-                {/* Uncluttered Pure Photography Canvas */}
-                <div
-                  onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-                    }
-                  }}
-                  aria-label="Ganti foto momen pernikahan berikutnya"
-                  className="relative rounded-[24px] overflow-hidden bg-[#261217] shadow-[0_26px_60px_-22px_rgba(52,17,24,0.30)] aspect-[4/3] lg:aspect-auto lg:h-[416px] xl:h-[440px] cursor-pointer select-none"
-                >
-                  {HERO_SLIDES.map((slide, idx) => {
-                    const isActive = idx === activeSlide;
-                    return (
-                      <img
-                        key={slide.id}
-                        src={slide.image}
-                        alt={slide.alt}
-                        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
-                          isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Quiet Magazine Caption + Ultra-Minimal Dots Cleanly Outside Frame */}
-              <div className="mt-4 px-1 flex items-center justify-between gap-4">
-                <p className="text-xs sm:text-[13px] font-editorial italic font-semibold text-[#6A4C53] tracking-wide truncate">
-                  {current.caption}
-                </p>
-
-                <div className="flex items-center gap-1.5 shrink-0" role="tablist" aria-label="Pilih foto momen">
-                  {HERO_SLIDES.map((slide, idx) => {
-                    const isActive = idx === activeSlide;
-                    return (
-                      <button
-                        key={slide.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-label={slide.caption}
-                        onClick={() => setActiveSlide(idx)}
-                        className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                          isActive
-                            ? 'w-6 bg-[#5C1F2B]'
-                            : 'w-1.5 bg-[#D8C2AE] hover:bg-[#A68060]'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </Reveal>
         </div>
       </div>
     </section>

@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Clock } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowRight, ChevronDown, Clock } from 'lucide-react';
 import { navigateTo, SERVICE_ROUTES, ServiceSlug } from '../utils/navigation';
-import { ParallaxFrame, Reveal, StaggerGroup, StaggerItem } from './MotionReveal';
+import { EDITORIAL_EASE, ParallaxFrame, Reveal, StaggerGroup, StaggerItem } from './MotionReveal';
+import { YukPlanningMark } from './YukPlanningLogo';
+import { EnvelopeDivider, WaxSealVariant } from './EnvelopeDivider';
 
 interface RotatingPainPoint {
   text: string;
@@ -61,6 +64,12 @@ interface StoryBlock {
     buttonClass: string;
     frameBorderClass: string;
     frameBgClass: string;
+    divider: {
+      topFill: string;
+      foilColor: string;
+      waxVariant: WaxSealVariant;
+      shadowOpacity?: number;
+    };
   };
 }
 
@@ -78,7 +87,7 @@ const SERVICE_STORIES: StoryBlock[] = [
     imageAlt: 'Mockup aplikasi Wedding Planner YukPlanning di laptop dan smartphone',
     reverse: false,
     theme: {
-      bandClass: 'bg-gradient-to-b from-[#F9F0EE] to-[#F4E6E2] border-t border-[#ECD8D2]',
+      bandClass: 'bg-gradient-to-b from-[#F9F0EE] to-[#F4E6E2]',
       numberClass: 'text-[#8C3442]',
       ruleClass: 'bg-[#D6B4AC]',
       eyebrowClass: 'text-[#7C4752]',
@@ -89,6 +98,12 @@ const SERVICE_STORIES: StoryBlock[] = [
         'bg-[#5C1F2B] hover:bg-[#46151F] text-white shadow-[0_12px_26px_-10px_rgba(92,31,43,0.48)] border border-[#C89B54]/30',
       frameBorderClass: 'border-[#E6CDC6]',
       frameBgClass: 'bg-[#FAF6F1]',
+      divider: {
+        topFill: '#FFFFFF',
+        foilColor: 'rgba(186, 138, 72, 0.58)',
+        waxVariant: 'burgundy',
+        shadowOpacity: 0.12,
+      },
     },
   },
   {
@@ -104,7 +119,7 @@ const SERVICE_STORIES: StoryBlock[] = [
     imageAlt: 'Mockup Undangan Digital dengan QR Pass dan Dashboard Check-in Buku Tamu YukPlanning',
     reverse: true,
     theme: {
-      bandClass: 'bg-gradient-to-b from-[#EFF5F1] to-[#E6EFE9] border-t border-[#D5E4DA]',
+      bandClass: 'bg-gradient-to-b from-[#EFF5F1] to-[#E6EFE9]',
       numberClass: 'text-[#2C5840]',
       ruleClass: 'bg-[#B1CCBA]',
       eyebrowClass: 'text-[#3D634F]',
@@ -115,6 +130,12 @@ const SERVICE_STORIES: StoryBlock[] = [
         'bg-[#244E3A] hover:bg-[#1A3B2B] text-white shadow-[0_12px_26px_-10px_rgba(36,78,58,0.45)] border border-[#7BAE8E]/30',
       frameBorderClass: 'border-[#CFE0D4]',
       frameBgClass: 'bg-[#F5FAF7]',
+      divider: {
+        topFill: '#F4E6E2',
+        foilColor: 'rgba(92, 138, 110, 0.58)',
+        waxVariant: 'sage',
+        shadowOpacity: 0.12,
+      },
     },
   },
   {
@@ -131,7 +152,7 @@ const SERVICE_STORIES: StoryBlock[] = [
     imageAlt: 'Mockup YukMoment web app kamera disposable digital pernikahan YukPlanning',
     reverse: false,
     theme: {
-      bandClass: 'film-grain-bg border-t border-[#E5A95C]/20',
+      bandClass: 'film-grain-bg',
       numberClass: 'text-[#E5A95C]',
       ruleClass: 'bg-[#E5A95C]/45',
       eyebrowClass: 'text-[#D7BFA9]',
@@ -142,6 +163,12 @@ const SERVICE_STORIES: StoryBlock[] = [
         'bg-[#E5A95C]/15 text-[#F2C98A] border border-[#E5A95C]/40 cursor-not-allowed',
       frameBorderClass: 'border-[#E5A95C]/30',
       frameBgClass: 'bg-[#160E10]',
+      divider: {
+        topFill: '#E6EFE9',
+        foilColor: 'rgba(229, 169, 92, 0.68)',
+        waxVariant: 'gold',
+        shadowOpacity: 0.34,
+      },
     },
   },
 ];
@@ -157,8 +184,6 @@ export const ServiceProblemStories: React.FC = () => {
   }, []);
 
   const activePain = ROTATING_PAIN_POINTS[activePainIdx];
-  const prevPainIdx =
-    (activePainIdx - 1 + ROTATING_PAIN_POINTS.length) % ROTATING_PAIN_POINTS.length;
 
   const handleOpenService = (e: React.MouseEvent, slug: ServiceSlug) => {
     e.preventDefault();
@@ -168,56 +193,152 @@ export const ServiceProblemStories: React.FC = () => {
   return (
     <div id="pengenalan-layanan">
       {/* Dedicated Standalone Editorial Chapter Opener with Vertical Rotating Pain Points */}
-      <section className="py-14 sm:py-16 lg:py-18 bg-white border-t border-b border-[#EFE3D8]">
-        <Reveal y={22} className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
-          <p className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#9A6E4A] mb-3.5">
+      <section className="relative overflow-hidden snap-start snap-always min-h-[calc(100svh-64px)] lg:min-h-0 flex items-stretch lg:items-center justify-center bg-white border-t border-[#EFE3D8]">
+        {/* Mobile-Only Luxury Bridal Arch Hairline & Whisper Diamond-Ring Brand Mark */}
+        <div
+          aria-hidden="true"
+          className="lg:hidden absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(ellipse 85% 55% at 50% 45%, rgba(244, 230, 226, 0.52) 0%, rgba(255, 255, 255, 0) 70%)',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="lg:hidden absolute inset-x-7 top-16 bottom-16 rounded-t-[200px] rounded-b-[28px] border border-[#EFE2D5]/90 pointer-events-none flex items-center justify-center overflow-hidden"
+        >
+          <YukPlanningMark
+            variant="burgundy"
+            className="w-56 h-56 opacity-[0.045] -translate-y-8 select-none"
+          />
+        </div>
+
+        {/* MOBILE FULL-SCREEN DRAMATIC EDITORIAL LAYOUT (< lg) */}
+        <div className="lg:hidden relative z-10 w-full max-w-md mx-auto px-6 py-8 flex flex-col justify-between text-center">
+          {/* Top Anchor: Quiet Editorial Label + Live Counter */}
+          <div className="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#9A6E4A] pb-4 border-b border-[#EFE3D8]">
+            <span>Pernah Merasakan Ini?</span>
+            <span className="font-mono text-[#7A2838]">
+              0{activePainIdx + 1} / 0{ROTATING_PAIN_POINTS.length}
+            </span>
+          </div>
+
+          {/* Center Stage: Large Dramatic Rotating Statement + Static Solution Anchor */}
+          <div className="my-auto py-6">
+            <div
+              className="min-h-[126px] flex items-center justify-center overflow-hidden"
+              aria-live="polite"
+            >
+              <AnimatePresence mode="wait">
+                <motion.h2
+                  key={activePain.text}
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -24 }}
+                  transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+                  className="font-serif font-bold text-[30px] sm:text-[36px] text-[#341118] tracking-tight leading-[1.18] text-balance"
+                >
+                  {activePain.text}
+                </motion.h2>
+              </AnimatePresence>
+            </div>
+
+            {/* Champagne Gold Hairline Accent */}
+            <div
+              aria-hidden="true"
+              className="w-12 h-[1.5px] bg-gradient-to-r from-transparent via-[#C89B54] to-transparent mx-auto my-5"
+            />
+
+            <p className="font-editorial italic font-semibold text-[27px] sm:text-[32px] text-[#7A2838] leading-[1.18]">
+              Semua Terjawab dalam Satu Tempat.
+            </p>
+          </div>
+
+          {/* Bottom Anchor: Structured 3-Service Selector + Scroll Cue */}
+          <div className="space-y-5">
+            <div className="space-y-2">
+              {SERVICE_STORIES.map((story) => {
+                const isHighlighted = activePain.slug === story.slug;
+                return (
+                  <a
+                    key={story.slug}
+                    href={`#cerita-${story.slug}`}
+                    className={`w-full px-4 py-2.5 rounded-2xl border flex items-center justify-between text-xs transition-all duration-300 ${
+                      isHighlighted
+                        ? 'bg-[#FAF0EC] border-[#DFC4A6] text-[#341118] font-bold shadow-xs'
+                        : 'bg-white/75 border-[#F1E6DD] text-[#8C7076] font-medium'
+                    }`}
+                  >
+                    <span className="inline-flex items-center gap-2.5">
+                      <span
+                        className={`font-serif italic font-bold text-sm ${
+                          isHighlighted ? 'text-[#7A2838]' : 'text-[#BCA086]'
+                        }`}
+                      >
+                        {story.number}
+                      </span>
+                      <span>{story.eyebrow}</span>
+                    </span>
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full transition-colors ${
+                        isHighlighted ? 'bg-[#7A2838]' : 'bg-[#E5D5C8]'
+                      }`}
+                    />
+                  </a>
+                );
+              })}
+            </div>
+
+            <a
+              href="#cerita-wedding-planner"
+              className="inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#9A6E4A] hover:text-[#5C1F2B] transition-colors"
+            >
+              <span>Lihat 3 Layanan</span>
+              <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
+            </a>
+          </div>
+        </div>
+
+        {/* DESKTOP COMPACT EDITORIAL LAYOUT (lg+: 100% Preserved + Clean AnimatePresence) */}
+        <Reveal y={22} className="hidden lg:block w-full max-w-5xl mx-auto px-6 py-18 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#9A6E4A] mb-3.5">
             Pernah Merasakan Hal Ini Saat Persiapan Nikah?
           </p>
 
-          <h2 className="text-2xl sm:text-[34px] lg:text-[40px] font-serif font-bold text-[#341118] tracking-tight leading-[1.18]">
-            {/* Masked Vertical Slide-Up Ticker */}
+          <h2 className="font-serif font-bold text-[#341118] tracking-tight">
             <span
-              className="relative block h-[68px] sm:h-[52px] lg:h-[58px] overflow-hidden"
+              className="relative flex items-center justify-center h-[58px] overflow-hidden text-[40px] leading-[1.18]"
               aria-live="polite"
             >
-              {ROTATING_PAIN_POINTS.map((item, idx) => {
-                const isActive = idx === activePainIdx;
-                const isPrev = idx === prevPainIdx;
-                return (
-                  <span
-                    key={item.text}
-                    aria-hidden={!isActive}
-                    className={`absolute inset-0 px-2 flex items-center justify-center ${
-                      isActive
-                        ? 'translate-y-0 opacity-100 transition-all duration-500 ease-out'
-                        : isPrev
-                          ? '-translate-y-full opacity-0 transition-all duration-500 ease-in pointer-events-none'
-                          : 'translate-y-full opacity-0 transition-none pointer-events-none'
-                    }`}
-                  >
-                    {item.text}
-                  </span>
-                );
-              })}
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={activePain.text}
+                  initial={{ opacity: 0, y: 22 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -22 }}
+                  transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
+                  className="block px-2"
+                >
+                  {activePain.text}
+                </motion.span>
+              </AnimatePresence>
             </span>
 
-            {/* Static Editorial Solution Anchor */}
-            <span className="font-editorial italic font-semibold text-[#7A2838] block mt-1">
-              Semua Terjawab dalam Satu Ekosistem.
+            <span className="font-editorial italic font-semibold text-[#7A2838] block mt-1.5 text-[40px] leading-[1.2]">
+              Semua Terjawab dalam Satu Tempat.
             </span>
           </h2>
 
-          {/* Synced 3-Chapter Index Anchor (Highlights Active Pillar Smoothly) */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4 gap-y-2 text-xs">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
             {SERVICE_STORIES.map((story, idx) => {
               const isHighlighted = activePain.slug === story.slug;
               return (
                 <React.Fragment key={story.slug}>
                   <a
                     href={`#cerita-${story.slug}`}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full transition-all duration-400 ${
+                    className={`inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full transition-all duration-400 ${
                       isHighlighted
-                        ? 'bg-[#FAF0EC] text-[#4A1721] font-bold ring-1 ring-[#DFC4A6]'
+                        ? 'bg-[#FAF0EC] text-[#4A1721] font-bold ring-1 ring-[#DFC4A6] shadow-2xs'
                         : 'text-[#8C7076] hover:text-[#4A1721] font-medium'
                     }`}
                   >
@@ -231,7 +352,7 @@ export const ServiceProblemStories: React.FC = () => {
                     <span>{story.eyebrow}</span>
                   </a>
                   {idx < SERVICE_STORIES.length - 1 && (
-                    <span className="hidden sm:inline text-[#DEC9B7]">·</span>
+                    <span className="text-[#DEC9B7]">·</span>
                   )}
                 </React.Fragment>
               );
@@ -240,17 +361,20 @@ export const ServiceProblemStories: React.FC = () => {
         </Reveal>
       </section>
 
-      {/* 3 Distinct Color-Banded Editorial Story Chapters */}
+      {/* 3 Distinct Color-Banded Editorial Story Chapters (1 Full Screen Each on Mobile with Scroll Snap) */}
       {SERVICE_STORIES.map((story) => {
         const { theme } = story;
         return (
           <section
             id={`cerita-${story.slug}`}
             key={story.slug}
-            className={`relative py-16 sm:py-20 lg:py-24 overflow-hidden ${theme.bandClass}`}
+            className={`relative snap-start snap-always min-h-[calc(100svh-64px)] lg:min-h-0 flex items-center pt-24 pb-10 sm:pt-28 sm:pb-14 lg:pt-32 lg:pb-24 overflow-hidden ${theme.bandClass}`}
           >
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center">
+            {/* Luxury Wedding Envelope V-Fold Transition */}
+            <EnvelopeDivider {...theme.divider} />
+
+            <div className="w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 relative z-10">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-16 items-center">
                 {/* Studio Mockup Visual Column with Subtle Editorial Scroll Parallax */}
                 <ParallaxFrame
                   offset={14}
@@ -258,7 +382,7 @@ export const ServiceProblemStories: React.FC = () => {
                 >
                   {story.isComingSoon ? (
                     <div
-                      className={`relative rounded-[24px] overflow-hidden border shadow-[0_26px_60px_-24px_rgba(24,10,14,0.28)] aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
+                      className={`relative rounded-[22px] lg:rounded-[24px] overflow-hidden border shadow-[0_24px_56px_-24px_rgba(24,10,14,0.28)] aspect-[16/11] sm:aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
                     >
                       <img
                         src={story.image}
@@ -270,7 +394,7 @@ export const ServiceProblemStories: React.FC = () => {
                     <a
                       href={SERVICE_ROUTES[story.slug]}
                       onClick={(e) => handleOpenService(e, story.slug)}
-                      className={`group block relative rounded-[24px] overflow-hidden border shadow-[0_26px_60px_-24px_rgba(24,10,14,0.28)] aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
+                      className={`group block relative rounded-[22px] lg:rounded-[24px] overflow-hidden border shadow-[0_24px_56px_-24px_rgba(24,10,14,0.28)] aspect-[16/11] sm:aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
                     >
                       <img
                         src={story.image}
@@ -285,7 +409,7 @@ export const ServiceProblemStories: React.FC = () => {
                 <StaggerGroup
                   stagger={0.08}
                   delayChildren={0.06}
-                  className={`lg:col-span-6 space-y-5 max-w-xl ${
+                  className={`lg:col-span-6 space-y-3.5 sm:space-y-4 lg:space-y-5 max-w-xl ${
                     story.reverse ? 'lg:order-1' : 'lg:order-2'
                   }`}
                 >
@@ -296,7 +420,7 @@ export const ServiceProblemStories: React.FC = () => {
                     </span>
                     <span className={`w-6 h-px ${theme.ruleClass}`} />
                     <span
-                      className={`text-[11px] font-bold uppercase tracking-[0.2em] ${theme.eyebrowClass}`}
+                      className={`text-[10.5px] sm:text-[11px] font-bold uppercase tracking-[0.2em] ${theme.eyebrowClass}`}
                     >
                       {story.eyebrow}
                     </span>
@@ -305,7 +429,7 @@ export const ServiceProblemStories: React.FC = () => {
                   {/* 2. Unified Problem → Solution Headline */}
                   <StaggerItem y={20}>
                     <h3
-                      className={`text-[26px] sm:text-4xl font-serif font-bold tracking-tight leading-[1.18] ${theme.headlineClass}`}
+                      className={`text-[24px] sm:text-3xl lg:text-4xl font-serif font-bold tracking-tight leading-[1.18] ${theme.headlineClass}`}
                     >
                       <span className="block">{story.headlineProblem}</span>
                       <span
@@ -319,20 +443,20 @@ export const ServiceProblemStories: React.FC = () => {
                   {/* 3. Single Breathable Short Narrative */}
                   <StaggerItem y={18}>
                     <p
-                      className={`text-sm sm:text-base leading-relaxed max-w-md ${theme.bodyClass}`}
+                      className={`text-[13.5px] sm:text-[15px] lg:text-base leading-relaxed max-w-md ${theme.bodyClass}`}
                     >
                       {story.description}
                     </p>
                   </StaggerItem>
 
-                  {/* 4. Distinct, Unmistakable Solid CTA Button (or Disabled Coming Soon Button) */}
-                  <StaggerItem y={16} className="pt-2">
+                  {/* 4. Distinct, Unmistakable Solid CTA Button (Full-Width Thumb-Friendly on Mobile) */}
+                  <StaggerItem y={16} className="pt-1.5 lg:pt-2">
                     {story.isComingSoon ? (
                       <button
                         type="button"
                         disabled
                         aria-disabled="true"
-                        className={`inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-bold tracking-wide select-none ${theme.buttonClass}`}
+                        className={`w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-bold tracking-wide select-none ${theme.buttonClass}`}
                       >
                         <Clock className="w-4 h-4 text-[#E5A95C]" />
                         <span>{story.ctaLabel}</span>
@@ -341,7 +465,7 @@ export const ServiceProblemStories: React.FC = () => {
                       <a
                         href={SERVICE_ROUTES[story.slug]}
                         onClick={(e) => handleOpenService(e, story.slug)}
-                        className={`group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-bold transition-all active:scale-98 ${theme.buttonClass}`}
+                        className={`group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-bold transition-all active:scale-98 ${theme.buttonClass}`}
                       >
                         <span>{story.ctaLabel}</span>
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

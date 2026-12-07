@@ -6,6 +6,14 @@
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   }
 
+  /* Gentle full-screen mobile snap between Hero and Pain-Point Interlude without trapping lower sections */
+  @media (max-width: 1023px) {
+    html {
+      scroll-snap-type: y proximity;
+      scroll-padding-top: 64px;
+    }
+  }
+
   /* Custom subtle editorial scrollbar */
   ::-webkit-scrollbar {
     width: 6px;

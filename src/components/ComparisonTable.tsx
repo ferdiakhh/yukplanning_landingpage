@@ -1,6 +1,7 @@
 import React from 'react';
 import { HeartHandshake, Link2, ShieldCheck, Smartphone } from 'lucide-react';
 import { Reveal, StaggerGroup, StaggerItem } from './MotionReveal';
+import { EnvelopeDivider } from './EnvelopeDivider';
 
 const WHY_CARDS = [
   {
@@ -45,8 +46,16 @@ export const ComparisonTable: React.FC = () => {
   return (
     <section
       id="keunggulan"
-      className="py-16 sm:py-22 lg:py-24 bg-[#FAF6F1] border-t border-[#EFE3D8]"
+      className="relative snap-start pt-24 pb-16 sm:pt-28 sm:pb-22 lg:pt-32 lg:pb-24 bg-[#FAF6F1]"
     >
+      {/* Luxury Euro-Flap & 3D Burgundy Wax Seal Transition Out of Dark-Room Band 03 */}
+      <EnvelopeDivider
+        topFill="#1A1315"
+        foilColor="rgba(214, 168, 96, 0.62)"
+        waxVariant="burgundy"
+        shadowOpacity={0.28}
+      />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Centered Editorial Question */}
         <Reveal y={20} className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
