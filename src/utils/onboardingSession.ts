@@ -1,5 +1,21 @@
 import { API_BASE_URL, DASHBOARD_URL as DEFAULT_DASHBOARD_URL } from '../config/env';
 
+declare global {
+  interface Window {
+    snap?: {
+      pay: (
+        snapToken: string,
+        options?: {
+          onSuccess?: (result: unknown) => void;
+          onPending?: (result: unknown) => void;
+          onError?: (result: unknown) => void;
+          onClose?: () => void;
+        }
+      ) => void;
+    };
+  }
+}
+
 export interface AuthUser {
   id: string;
   email: string;

@@ -2,9 +2,16 @@ export type ServiceSlug = 'wedding-planner' | 'undangan-digital' | 'moment-camer
 
 export type AppRoute =
   | { page: 'home' }
-  | { page: 'service'; slug: ServiceSlug };
+  | { page: 'service'; slug: ServiceSlug }
+  | { page: 'login'; initialEmail?: string }
+  | { page: 'checkout'; preferWaiting?: boolean; planName?: string };
 
 export const NAVIGATE_EVENT = 'yp:navigate';
+
+export const AUTH_ROUTES = {
+  login: '/masuk',
+  checkout: '/checkout',
+} as const;
 
 export const SERVICE_ROUTES: Record<ServiceSlug, string> = {
   'wedding-planner': '/layanan/wedding-planner',
@@ -12,8 +19,21 @@ export const SERVICE_ROUTES: Record<ServiceSlug, string> = {
   'moment-camera': '/layanan/yukmoment',
 };
 
-export function parseRoute(pathname: string): AppRoute {
+export function parseRoute(pathname: string, search = ''): AppRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/';
+  const params = new URLSearchParams(search);
+
+  if (normalized === '/masuk' || normalized === '/login') {
+    const email = params.get('email')?.trim() || undefined;
+    return { page: 'login', initialEmail: email };
+  }
+
+  if (normalized === '/checkout' || normalized === '/daftar' || normalized === '/register') {
+    const preferWaiting = params.get('waiting') === '1';
+    const planName = params.get('paket')?.trim() || undefined;
+    return { page: 'checkout', preferWaiting, planName };
+  }
+
   if (normalized === '/layanan/wedding-planner') {
     return { page: 'service', slug: 'wedding-planner' };
   }
@@ -27,12 +47,18 @@ export function parseRoute(pathname: string): AppRoute {
 }
 
 export function navigateTo(to: string): void {
-  const [rawPath, hash] = to.split('#');
+  const [rawPathAndQuery, hash] = to.split('#');
+  const [rawPath, rawQuery] = (rawPathAndQuery || '/').split('?');
   const targetPath = rawPath || '/';
-  const currentPath = window.location.pathname || '/';
+  const targetSearch = rawQuery ? `?${rawQuery}` : '';
+  const targetFull = `${targetPath}${targetSearch}`;
 
-  if (currentPath !== targetPath || (hash && window.location.hash !== `#${hash}`)) {
-    window.history.pushState({}, '', hash ? `${targetPath}#${hash}` : targetPath);
+  const currentPath = window.location.pathname || '/';
+  const currentSearch = window.location.search || '';
+  const currentFull = `${currentPath}${currentSearch}`;
+
+  if (currentFull !== targetFull || (hash && window.location.hash !== `#${hash}`)) {
+    window.history.pushState({}, '', hash ? `${targetFull}#${hash}` : targetFull);
     window.dispatchEvent(new Event(NAVIGATE_EVENT));
   }
 

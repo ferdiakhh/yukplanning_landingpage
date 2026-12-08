@@ -10,9 +10,9 @@ import {
   QrCode,
   Camera,
 } from 'lucide-react';
-import { LOGIN_URL, SUPPORT_WHATSAPP } from '../config/env';
+import { SUPPORT_WHATSAPP } from '../config/env';
 import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
-import { navigateTo, SERVICE_ROUTES } from '../utils/navigation';
+import { AUTH_ROUTES, navigateTo, SERVICE_ROUTES } from '../utils/navigation';
 import { YukPlanningLogo } from './YukPlanningLogo';
 import { ScrollProgressBar } from './MotionReveal';
 
@@ -229,7 +229,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       case 'active':
         return 'Dashboard';
       default:
-        return 'Daftar';
+        return 'Mulai';
     }
   })();
 
@@ -427,7 +427,13 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-2 sm:gap-4 shrink-0">
             {sessionStatus === 'guest' ? (
               <a
-                href={LOGIN_URL}
+                href={AUTH_ROUTES.login}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMobileMenuOpen(false);
+                  setServicesOpen(false);
+                  navigateTo(AUTH_ROUTES.login);
+                }}
                 className="hidden sm:inline-flex items-center px-3 py-2 text-sm font-semibold text-[#5C222D] hover:text-[#341118] transition-colors"
               >
                 Masuk
@@ -564,7 +570,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="pt-3 border-t border-[#EFE0DB] space-y-2.5">
               {sessionStatus === 'guest' ? (
                 <a
-                  href={LOGIN_URL}
+                  href={AUTH_ROUTES.login}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileMenuOpen(false);
+                    navigateTo(AUTH_ROUTES.login);
+                  }}
                   className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FAF2EC] border border-[#E6CFC5] rounded-full flex items-center justify-center"
                 >
                   Masuk ke Dashboard

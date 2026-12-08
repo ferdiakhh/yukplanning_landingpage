@@ -11,7 +11,8 @@ import { Pricing } from './components/Pricing';
 import { FaqSection } from './components/FaqSection';
 import { CtaBanner } from './components/CtaBanner';
 import { Footer } from './components/Footer';
-import { OnboardingModal } from './components/OnboardingModal';
+import { LoginPage } from './components/LoginPage';
+import { CheckoutPage } from './components/CheckoutPage';
 import { StickyBottomCta } from './components/StickyBottomCta';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { MaintenanceExperience } from './components/MaintenanceExperience';
@@ -20,7 +21,7 @@ import {
   SessionRecoveryBanner,
 } from './components/SessionRecoveryExperience';
 import { API_BASE_URL } from './config/env';
-import { AppRoute, NAVIGATE_EVENT, parseRoute } from './utils/navigation';
+import { AppRoute, AUTH_ROUTES, NAVIGATE_EVENT, navigateTo, parseRoute } from './utils/navigation';
 import {
   AuthUser,
   authFetchWithRefresh,
@@ -41,23 +42,23 @@ interface PublicSystemStatus {
   maintenance_message: string;
   support_whatsapp: string;
   lifetime_price_idr: number;
+  original_price_idr: number;
 }
 
 const FLOATING_CARD_DISMISSED_KEY = 'yp_pending_card_dismissed_v1';
 const ACTIVE_BANNER_DISMISSED_KEY = 'yp_active_banner_dismissed_v1';
 
 export default function App() {
-  const [route, setRoute] = useState<AppRoute>(() => parseRoute(window.location.pathname));
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [preferWaitingView, setPreferWaitingView] = useState(false);
-  const [modalInitialTarget, setModalInitialTarget] = useState<number>(120000000);
-  const [modalInitialPlan, setModalInitialPlan] = useState<string>('Paket Hari Bahagia');
+  const [route, setRoute] = useState<AppRoute>(() =>
+    parseRoute(window.location.pathname, window.location.search)
+  );
 
   const [systemStatus, setSystemStatus] = useState<PublicSystemStatus>({
     maintenance_mode: false,
     maintenance_message: '',
     support_whatsapp: '',
     lifetime_price_idr: 40000,
+    original_price_idr: 149000,
   });
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [maintenanceMinimized, setMaintenanceMinimized] = useState(false);
@@ -95,11 +96,16 @@ export default function App() {
           typeof json.data.lifetime_price_idr === 'number' && json.data.lifetime_price_idr > 0
             ? json.data.lifetime_price_idr
             : 40000;
+        const origPrice =
+          typeof json.data.original_price_idr === 'number' && json.data.original_price_idr > 0
+            ? json.data.original_price_idr
+            : 149000;
         setSystemStatus({
           maintenance_mode: isMaint,
           maintenance_message: String(json.data.maintenance_message || ''),
           support_whatsapp: String(json.data.support_whatsapp || ''),
           lifetime_price_idr: price,
+          original_price_idr: origPrice,
         });
         if (!isMaint) {
           setMaintenanceMinimized(false);
@@ -207,7 +213,8 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const syncRoute = () => setRoute(parseRoute(window.location.pathname));
+    const syncRoute = () =>
+      setRoute(parseRoute(window.location.pathname, window.location.search));
     window.addEventListener('popstate', syncRoute);
     window.addEventListener(NAVIGATE_EVENT, syncRoute);
     return () => {
@@ -224,6 +231,10 @@ export default function App() {
         'moment-camera': 'YukMoment — YukPlanning',
       };
       document.title = titles[route.slug];
+    } else if (route.page === 'login') {
+      document.title = 'Masuk — YukPlanning';
+    } else if (route.page === 'checkout') {
+      document.title = 'Aktivasi & Pembayaran — YukPlanning';
     } else {
       document.title = 'YukPlanning — Partner Pernikahan Digital';
     }
@@ -251,34 +262,34 @@ export default function App() {
     };
   }, [refreshLandingSession]);
 
-  const handleOpenModal = (waitingMode = false) => {
-    if (systemStatus.maintenance_mode) {
-      setMaintenanceMinimized(false);
-      return;
-    }
-    setPreferWaitingView(waitingMode);
-    setIsModalOpen(true);
-  };
+  const handleGoToCheckout = useCallback(
+    (options?: { waiting?: boolean; planName?: string }) => {
+      if (systemStatus.maintenance_mode) {
+        setMaintenanceMinimized(false);
+        return;
+      }
+      const params = new URLSearchParams();
+      if (options?.waiting) params.set('waiting', '1');
+      if (options?.planName) params.set('paket', options.planName);
+      const query = params.toString();
+      navigateTo(query ? `${AUTH_ROUTES.checkout}?${query}` : AUTH_ROUTES.checkout);
+    },
+    [systemStatus.maintenance_mode]
+  );
 
-  const handleOpenModalWithTarget = (target: number) => {
-    if (systemStatus.maintenance_mode) {
-      setMaintenanceMinimized(false);
-      return;
-    }
-    setModalInitialTarget(target);
-    setPreferWaitingView(false);
-    setIsModalOpen(true);
-  };
+  const handleOpenModalWithTarget = useCallback(
+    (_target: number) => {
+      handleGoToCheckout();
+    },
+    [handleGoToCheckout]
+  );
 
-  const handleSelectPlan = (planName: string) => {
-    if (systemStatus.maintenance_mode) {
-      setMaintenanceMinimized(false);
-      return;
-    }
-    setModalInitialPlan(planName);
-    setPreferWaitingView(false);
-    setIsModalOpen(true);
-  };
+  const handleSelectPlan = useCallback(
+    (planName: string) => {
+      handleGoToCheckout({ planName });
+    },
+    [handleGoToCheckout]
+  );
 
   const handleOpenDashboard = useCallback(async () => {
     setIsOpeningDashboard(true);
@@ -291,10 +302,10 @@ export default function App() {
 
   const handlePayNowDirect = useCallback(async () => {
     if (!pendingOrder) {
-      handleOpenModal(false);
+      handleGoToCheckout();
       return;
     }
-    handleOpenModal(true);
+    handleGoToCheckout({ waiting: true });
     await launchMidtransPaymentUrl(
       {
         payment_url: pendingOrder.payment_url,
@@ -305,7 +316,7 @@ export default function App() {
         void refreshLandingSession();
       }
     );
-  }, [pendingOrder, refreshLandingSession]);
+  }, [pendingOrder, handleGoToCheckout, refreshLandingSession]);
 
   const handleDismissFloatingCard = () => {
     setFloatingCardDismissed(true);
@@ -344,15 +355,18 @@ export default function App() {
     }
   }, [storedSession]);
 
+  const isStandaloneAuthRoute = route.page === 'login' || route.page === 'checkout';
+
   const showRecoveryBanner =
+    !isStandaloneAuthRoute &&
     !systemStatus.maintenance_mode &&
     (sessionStatus === 'pending_payment' ||
       sessionStatus === 'unverified' ||
       (sessionStatus === 'active' && !activeBannerDismissed));
 
   const showPendingFloatingCard =
+    !isStandaloneAuthRoute &&
     !systemStatus.maintenance_mode &&
-    !isModalOpen &&
     !floatingCardDismissed &&
     sessionStatus === 'pending_payment' &&
     Boolean(pendingOrder);
@@ -361,10 +375,12 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FAF6F1] text-[#2C1E21] flex flex-col font-sans selection:bg-[#E8C5C8] selection:text-[#4A1721]">
       {/* Mobile Top-of-Page Snap Anchor (y = 0, Idle Navbar + Framed Hero) */}
-      <div aria-hidden="true" className="lg:hidden snap-start h-0 pointer-events-none" />
+      {!isStandaloneAuthRoute && (
+        <div aria-hidden="true" className="lg:hidden snap-start h-0 pointer-events-none" />
+      )}
 
-      {/* Full-Screen Creative Interactive Maintenance Overlay */}
-      {systemStatus.maintenance_mode && !maintenanceMinimized && (
+      {/* Full-Screen Creative Interactive Maintenance Overlay (except /masuk so active users can still log in) */}
+      {systemStatus.maintenance_mode && !maintenanceMinimized && route.page !== 'login' && (
         <MaintenanceExperience
           message={systemStatus.maintenance_message}
           supportWhatsapp={systemStatus.support_whatsapp}
@@ -375,7 +391,7 @@ export default function App() {
       )}
 
       {/* Compact Sticky Banner during maintenance browse */}
-      {systemStatus.maintenance_mode && maintenanceMinimized && (
+      {systemStatus.maintenance_mode && maintenanceMinimized && !isStandaloneAuthRoute && (
         <div className="sticky top-0 z-[60] bg-gradient-to-r from-[#4A1721] via-[#6A2330] to-[#4A1721] text-white px-4 py-2.5 text-xs flex flex-wrap items-center justify-center gap-3 shadow-md">
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <Wrench className="w-3.5 h-3.5 text-[#F8DFB4]" />
@@ -393,123 +409,142 @@ export default function App() {
         </div>
       )}
 
-      {/* 0. Smart Recovery Sticky Bar */}
-      {showRecoveryBanner && (
-        <SessionRecoveryBanner
-          status={sessionStatus}
-          user={storedSession?.user ?? null}
-          pendingOrder={pendingOrder}
-          isOpeningDashboard={isOpeningDashboard}
-          onPayNowDirect={() => void handlePayNowDirect()}
-          onOpenModal={() => handleOpenModal(false)}
-          onOpenDashboard={() => void handleOpenDashboard()}
+      {/* Standalone Dedicated Full-Page Routes: /masuk & /checkout */}
+      {route.page === 'login' ? (
+        <LoginPage
+          initialEmail={route.initialEmail}
+          sessionStatus={sessionStatus}
+          storedSession={storedSession}
+          paidDashboardUrl={paidDashboardUrl}
           onLogout={handleLogoutLandingSession}
-          onDismissBanner={sessionStatus === 'active' ? handleDismissActiveBanner : undefined}
         />
-      )}
+      ) : route.page === 'checkout' ? (
+        <CheckoutPage
+          basePrice={systemStatus.lifetime_price_idr}
+          originalPrice={systemStatus.original_price_idr}
+          planName={route.planName}
+          preferWaitingView={route.preferWaiting}
+          maintenanceMode={systemStatus.maintenance_mode}
+          supportWhatsapp={systemStatus.support_whatsapp}
+          onLogout={handleLogoutLandingSession}
+        />
+      ) : (
+        <>
+          {/* 0. Smart Recovery Sticky Bar */}
+          {showRecoveryBanner && (
+            <SessionRecoveryBanner
+              status={sessionStatus}
+              user={storedSession?.user ?? null}
+              pendingOrder={pendingOrder}
+              isOpeningDashboard={isOpeningDashboard}
+              onPayNowDirect={() => void handlePayNowDirect()}
+              onOpenModal={() =>
+                handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
+              }
+              onOpenDashboard={() => void handleOpenDashboard()}
+              onLogout={handleLogoutLandingSession}
+              onDismissBanner={sessionStatus === 'active' ? handleDismissActiveBanner : undefined}
+            />
+          )}
 
-      {/* 0. Editorial Sticky Navbar with Services Mega-Dropdown */}
-      <Navbar
-        onOpenModal={() => handleOpenModal(false)}
-        sessionStatus={sessionStatus}
-        basePrice={systemStatus.lifetime_price_idr}
-        hideAnnouncementRibbon={showRecoveryBanner}
-        isOpeningDashboard={isOpeningDashboard}
-        onOpenDashboard={() => void handleOpenDashboard()}
-        onLogout={handleLogoutLandingSession}
-      />
-
-      {/* Main Content: Streamlined Homepage OR Dedicated Service Detail Page */}
-      <main className="flex-1">
-        {route.page === 'service' ? (
-          <ServiceDetailPage
-            slug={route.slug}
-            basePrice={systemStatus.lifetime_price_idr}
+          {/* 0. Editorial Sticky Navbar with Services Mega-Dropdown */}
+          <Navbar
+            onOpenModal={() =>
+              handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
+            }
             sessionStatus={sessionStatus}
-            supportWhatsapp={systemStatus.support_whatsapp}
-            onOpenModal={() => handleOpenModal(false)}
-            onOpenModalWithTarget={handleOpenModalWithTarget}
+            basePrice={systemStatus.lifetime_price_idr}
+            hideAnnouncementRibbon={showRecoveryBanner}
+            isOpeningDashboard={isOpeningDashboard}
+            onOpenDashboard={() => void handleOpenDashboard()}
+            onLogout={handleLogoutLandingSession}
+          />
+
+          {/* Main Content: Streamlined Homepage OR Dedicated Service Detail Page */}
+          <main className="flex-1">
+            {route.page === 'service' ? (
+              <ServiceDetailPage
+                slug={route.slug}
+                basePrice={systemStatus.lifetime_price_idr}
+                sessionStatus={sessionStatus}
+                supportWhatsapp={systemStatus.support_whatsapp}
+                onOpenModal={() => handleGoToCheckout()}
+                onOpenModalWithTarget={handleOpenModalWithTarget}
+                onOpenDashboard={() => void handleOpenDashboard()}
+              />
+            ) : (
+              <>
+                {/* 1. Clean Gallery-Grade Editorial Hero */}
+                <Hero
+                  onOpenModal={() =>
+                    handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
+                  }
+                  basePrice={systemStatus.lifetime_price_idr}
+                  sessionStatus={sessionStatus}
+                  onOpenDashboard={() => void handleOpenDashboard()}
+                />
+
+                {/* 2. Band Pain Points + 3 Blok Pengenalan Sekilas Berwarna */}
+                <ServiceProblemStories />
+
+                {/* 3. Kenapa Memilih YukPlanning (4 Kartu Simpel & To the Point) */}
+                <ComparisonTable />
+
+                {/* 4. Flexible Pricing: All-in-One vs Layanan Satuan */}
+                <Pricing
+                  onSelectPlan={handleSelectPlan}
+                  maintenanceMode={systemStatus.maintenance_mode}
+                  supportWhatsapp={systemStatus.support_whatsapp}
+                />
+
+                {/* 6. Kisah Pasangan & Testimoni */}
+                <Testimonials />
+
+                {/* 7. Kami Siap Membantumu (WA Support + Kalkulator) & FAQ */}
+                <FaqSection supportWhatsapp={systemStatus.support_whatsapp} />
+
+                {/* 8. Editorial Closing CTA */}
+                <CtaBanner
+                  onOpenModal={() =>
+                    handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
+                  }
+                  basePrice={systemStatus.lifetime_price_idr}
+                  sessionStatus={sessionStatus}
+                  onOpenDashboard={() => void handleOpenDashboard()}
+                />
+              </>
+            )}
+          </main>
+
+          {/* Editorial Footer */}
+          <Footer supportWhatsapp={systemStatus.support_whatsapp} />
+
+          {/* Anti-Overlap Floating Helpers */}
+          <StickyBottomCta
+            onOpenModal={() =>
+              handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
+            }
+            hidden={showPendingFloatingCard}
+            sessionStatus={sessionStatus}
+            basePrice={systemStatus.lifetime_price_idr}
             onOpenDashboard={() => void handleOpenDashboard()}
           />
-        ) : (
-          <>
-            {/* 1. Clean Gallery-Grade Editorial Hero */}
-            <Hero
-              onOpenModal={() => handleOpenModal(false)}
-              basePrice={systemStatus.lifetime_price_idr}
-              sessionStatus={sessionStatus}
-              onOpenDashboard={() => void handleOpenDashboard()}
-            />
 
-            {/* 2. Band Pain Points + 3 Blok Pengenalan Sekilas Berwarna */}
-            <ServiceProblemStories />
+          <FloatingWhatsAppButton
+            supportWhatsapp={systemStatus.support_whatsapp}
+            hidden={showPendingFloatingCard || systemStatus.maintenance_mode}
+          />
 
-            {/* 3. Kenapa Memilih YukPlanning (4 Kartu Simpel & To the Point) */}
-            <ComparisonTable />
-
-            {/* 4. Flexible Pricing: All-in-One vs Layanan Satuan */}
-            <Pricing
-              onSelectPlan={handleSelectPlan}
-              maintenanceMode={systemStatus.maintenance_mode}
-              supportWhatsapp={systemStatus.support_whatsapp}
-            />
-
-            {/* 6. Kisah Pasangan & Testimoni */}
-            <Testimonials />
-
-            {/* 7. Kami Siap Membantumu (WA Support + Kalkulator) & FAQ */}
-            <FaqSection supportWhatsapp={systemStatus.support_whatsapp} />
-
-            {/* 8. Editorial Closing CTA */}
-            <CtaBanner
-              onOpenModal={() => handleOpenModal(false)}
-              basePrice={systemStatus.lifetime_price_idr}
-              sessionStatus={sessionStatus}
-              onOpenDashboard={() => void handleOpenDashboard()}
-            />
-          </>
-        )}
-      </main>
-
-      {/* Editorial Footer */}
-      <Footer supportWhatsapp={systemStatus.support_whatsapp} />
-
-      {/* Anti-Overlap Floating Helpers */}
-      <StickyBottomCta
-        onOpenModal={() => handleOpenModal(false)}
-        hidden={showPendingFloatingCard || isModalOpen}
-        sessionStatus={sessionStatus}
-        basePrice={systemStatus.lifetime_price_idr}
-        onOpenDashboard={() => void handleOpenDashboard()}
-      />
-
-      <FloatingWhatsAppButton
-        supportWhatsapp={systemStatus.support_whatsapp}
-        hidden={showPendingFloatingCard || isModalOpen || systemStatus.maintenance_mode}
-      />
-
-      <PendingInvoiceFloatingCard
-        visible={showPendingFloatingCard}
-        user={storedSession?.user ?? null}
-        pendingOrder={pendingOrder}
-        onPayNowDirect={() => void handlePayNowDirect()}
-        onOpenDetailModal={() => handleOpenModal(false)}
-        onDismiss={handleDismissFloatingCard}
-      />
-
-      {/* Account-First + Email OTP + Midtrans Activation Modal */}
-      <OnboardingModal
-        isOpen={isModalOpen && !systemStatus.maintenance_mode}
-        onClose={() => {
-          setIsModalOpen(false);
-          setPreferWaitingView(false);
-          void refreshLandingSession();
-        }}
-        initialTarget={modalInitialTarget}
-        initialPlan={modalInitialPlan}
-        supportWhatsapp={systemStatus.support_whatsapp}
-        preferWaitingView={preferWaitingView}
-      />
+          <PendingInvoiceFloatingCard
+            visible={showPendingFloatingCard}
+            user={storedSession?.user ?? null}
+            pendingOrder={pendingOrder}
+            onPayNowDirect={() => void handlePayNowDirect()}
+            onOpenDetailModal={() => handleGoToCheckout({ waiting: true })}
+            onDismiss={handleDismissFloatingCard}
+          />
+        </>
+      )}
       </div>
     </MotionConfig>
   );

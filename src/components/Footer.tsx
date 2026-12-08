@@ -1,7 +1,7 @@
 import React from 'react';
-import { Mail, Phone, ExternalLink } from 'lucide-react';
-import { LOGIN_URL, SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '../config/env';
-import { navigateTo, SERVICE_ROUTES } from '../utils/navigation';
+import { Mail, Phone } from 'lucide-react';
+import { SUPPORT_EMAIL, SUPPORT_WHATSAPP } from '../config/env';
+import { AUTH_ROUTES, navigateTo, SERVICE_ROUTES } from '../utils/navigation';
 import { YukPlanningLogo } from './YukPlanningLogo';
 
 interface FooterProps {
@@ -95,11 +95,14 @@ export const Footer: React.FC<FooterProps> = ({ supportWhatsapp }) => {
             <ul className="space-y-2.5 text-xs text-[#DFC5CA]">
               <li>
                 <a
-                  href={LOGIN_URL}
+                  href={AUTH_ROUTES.login}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(AUTH_ROUTES.login);
+                  }}
                   className="inline-flex items-center gap-1.5 text-[#F8DFB4] hover:text-white font-semibold"
                 >
                   <span>Masuk ke Dashboard YukPlanning</span>
-                  <ExternalLink className="w-3 h-3" />
                 </a>
               </li>
               <li>
