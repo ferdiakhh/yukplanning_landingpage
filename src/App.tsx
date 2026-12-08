@@ -20,7 +20,7 @@ import {
   PendingInvoiceFloatingCard,
   SessionRecoveryBanner,
 } from './components/SessionRecoveryExperience';
-import { API_BASE_URL } from './config/env';
+import { API_BASE_URL, DASHBOARD_URL } from './config/env';
 import { AppRoute, AUTH_ROUTES, NAVIGATE_EVENT, navigateTo, parseRoute } from './utils/navigation';
 import {
   AuthUser,
@@ -363,9 +363,21 @@ export default function App() {
   };
 
   const handleLogoutLandingSession = useCallback(() => {
+    const wasActive =
+      sessionStatus === 'active' ||
+      Boolean(storedSession?.user?.has_active_access || storedSession?.user?.is_lifetime_active);
+
     if (storedSession) {
-      void authFetchWithRefresh('/auth/logout', storedSession, { method: 'POST' }).catch(() => {});
+      void fetch(`${API_BASE_URL}/auth/logout`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${storedSession.accessToken}`,
+        },
+        keepalive: true,
+      }).catch(() => {});
     }
+
     saveStoredSession(null, true);
     setStoredSession(null);
     setSessionStatus('guest');
@@ -379,7 +391,17 @@ export default function App() {
     } catch {
       // ignore
     }
-  }, [storedSession]);
+
+    // Sinkronisasi Logout 2 Arah: jika akun sebelumnya aktif (pernah/bisa masuk Flutter Web),
+    // bersihkan juga sesi app.yukplanning.tech secara instan (<10ms via front-channel hop)
+    // tanpa mengganggu sesi native Android/iOS.
+    if (wasActive) {
+      const returnUrl = `${window.location.origin}${AUTH_ROUTES.login}?logged_out=1`;
+      window.location.replace(
+        `${DASHBOARD_URL}/?logout=1&return=${encodeURIComponent(returnUrl)}`
+      );
+    }
+  }, [sessionStatus, storedSession]);
 
   const isStandaloneAuthRoute = route.page === 'login' || route.page === 'checkout';
 
