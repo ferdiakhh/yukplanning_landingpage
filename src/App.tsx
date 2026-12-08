@@ -69,6 +69,10 @@ export default function App() {
   const [pendingOrder, setPendingOrder] = useState<OrderStatusData | null>(null);
   const [paidDashboardUrl, setPaidDashboardUrl] = useState<string | undefined>(undefined);
   const [isOpeningDashboard, setIsOpeningDashboard] = useState(false);
+  const [loggedOutNotice, setLoggedOutNotice] = useState<boolean>(() => {
+    const initial = parseRoute(window.location.pathname, window.location.search);
+    return initial.page === 'login' && Boolean(initial.loggedOut);
+  });
   const [floatingCardDismissed, setFloatingCardDismissed] = useState<boolean>(() => {
     try {
       return window.sessionStorage.getItem(FLOATING_CARD_DISMISSED_KEY) === '1';
@@ -242,6 +246,28 @@ export default function App() {
 
   useEffect(() => {
     void checkSystemStatus();
+    // Jika datang dari redirect logout Flutter Web (?logged_out=1), bersihkan sesi lokal dulu
+    // sebelum refreshLandingSession berjalan agar localStorage landing page 100% sinkron.
+    const current = parseRoute(window.location.pathname, window.location.search);
+    if (current.page === 'login' && current.loggedOut) {
+      saveStoredSession(null, false);
+      setStoredSession(null);
+      setSessionStatus('guest');
+      setPendingOrder(null);
+      setPaidDashboardUrl(undefined);
+      setFloatingCardDismissed(false);
+      setActiveBannerDismissed(false);
+      setLoggedOutNotice(true);
+      try {
+        window.sessionStorage.removeItem(FLOATING_CARD_DISMISSED_KEY);
+        window.sessionStorage.removeItem(ACTIVE_BANNER_DISMISSED_KEY);
+      } catch {
+        // ignore
+      }
+      // Bersihkan `?logged_out=1` dari address bar agar refresh tidak terus menampilkan banner logout
+      window.history.replaceState({}, '', AUTH_ROUTES.login);
+      return;
+    }
     void refreshLandingSession();
   }, [checkSystemStatus, refreshLandingSession]);
 
@@ -413,6 +439,7 @@ export default function App() {
       {route.page === 'login' ? (
         <LoginPage
           initialEmail={route.initialEmail}
+          loggedOutNotice={loggedOutNotice}
           sessionStatus={sessionStatus}
           storedSession={storedSession}
           paidDashboardUrl={paidDashboardUrl}

@@ -35,6 +35,7 @@ import { YukPlanningLogo } from './YukPlanningLogo';
 
 interface LoginPageProps {
   initialEmail?: string;
+  loggedOutNotice?: boolean;
   sessionStatus: LandingSessionStatus;
   storedSession: StoredSession | null;
   paidDashboardUrl?: string;
@@ -63,6 +64,7 @@ const SHOWCASE_PILLARS = [
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   initialEmail = '',
+  loggedOutNotice = false,
   sessionStatus,
   storedSession,
   paidDashboardUrl,
@@ -89,7 +91,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [isRedirectingDashboard, setIsRedirectingDashboard] = useState(false);
   const [rateLimitSeconds, setRateLimitSeconds] = useState(0);
   const [errorMessage, setErrorMessage] = useState('');
-  const [infoMessage, setInfoMessage] = useState('');
+  const [infoMessage, setInfoMessage] = useState(
+    loggedOutNotice ? 'Anda telah keluar dari akun YukPlanning.' : ''
+  );
+
+  useEffect(() => {
+    if (loggedOutNotice) {
+      setInfoMessage('Anda telah keluar dari akun YukPlanning.');
+    }
+  }, [loggedOutNotice]);
 
   // If user is already logged in with incomplete onboarding/payment, route smoothly to /checkout
   useEffect(() => {

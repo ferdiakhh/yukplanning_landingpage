@@ -3,7 +3,7 @@ export type ServiceSlug = 'wedding-planner' | 'undangan-digital' | 'moment-camer
 export type AppRoute =
   | { page: 'home' }
   | { page: 'service'; slug: ServiceSlug }
-  | { page: 'login'; initialEmail?: string }
+  | { page: 'login'; initialEmail?: string; loggedOut?: boolean }
   | { page: 'checkout'; preferWaiting?: boolean; planName?: string };
 
 export const NAVIGATE_EVENT = 'yp:navigate';
@@ -25,7 +25,8 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
 
   if (normalized === '/masuk' || normalized === '/login') {
     const email = params.get('email')?.trim() || undefined;
-    return { page: 'login', initialEmail: email };
+    const loggedOut = params.get('logged_out') === '1';
+    return { page: 'login', initialEmail: email, loggedOut };
   }
 
   if (normalized === '/checkout' || normalized === '/daftar' || normalized === '/register') {
