@@ -1,7 +1,8 @@
 param(
     [string]$TemplatePath = "scripts\templates\macbook_pro_silver_front.jpg",
     [string]$InputDir = "public\images\screenshoot\web",
-    [string]$OutputDir = "public\images\mockups\web"
+    [string]$OutputDir = "public\images\mockups\web",
+    [switch]$SkipExisting
 )
 
 $ErrorActionPreference = "Stop"
@@ -631,13 +632,19 @@ public static class LaptopMockupCompositor
 Add-Type -TypeDefinition $csharpCode -ReferencedAssemblies System.Drawing
 
 $jobs = @(
-    @{ Input = "beranda.png";           Output = "mockup-web-beranda.png";      Url = "app.yukplanning.tech" },
-    @{ Input = "tabungan.png";          Output = "mockup-web-tabungan.png";     Url = "app.yukplanning.tech/tabungan" },
-    @{ Input = "anggaran.png";          Output = "mockup-web-anggaran.png";     Url = "app.yukplanning.tech/anggaran" },
-    @{ Input = "todo.png";              Output = "mockup-web-todo.png";         Url = "app.yukplanning.tech/todo-list" },
-    @{ Input = "milestone.png";         Output = "mockup-web-milestone.png";    Url = "app.yukplanning.tech/milestone" },
-    @{ Input = "fitur daftar tamu.png"; Output = "mockup-web-daftar-tamu.png";  Url = "app.yukplanning.tech/daftar-tamu" },
-    @{ Input = "vendorhub.png";         Output = "mockup-web-vendor-hub.png";   Url = "app.yukplanning.tech/vendor-hub" }
+    @{ Input = "beranda.png";           Output = "mockup-web-beranda.png";           Url = "app.yukplanning.tech" },
+    @{ Input = "tabungan.png";          Output = "mockup-web-tabungan.png";          Url = "app.yukplanning.tech/tabungan" },
+    @{ Input = "anggaran.png";          Output = "mockup-web-anggaran.png";          Url = "app.yukplanning.tech/anggaran" },
+    @{ Input = "todo.png";              Output = "mockup-web-todo.png";              Url = "app.yukplanning.tech/todo-list" },
+    @{ Input = "milestone.png";         Output = "mockup-web-milestone.png";         Url = "app.yukplanning.tech/milestone" },
+    @{ Input = "fitur daftar tamu.png"; Output = "mockup-web-daftar-tamu.png";       Url = "app.yukplanning.tech/daftar-tamu" },
+    @{ Input = "vendorhub.png";         Output = "mockup-web-vendor-hub.png";        Url = "app.yukplanning.tech/vendor-hub" },
+    @{ Input = "katalog seserahan.png"; Output = "mockup-web-katalog-seserahan.png"; Url = "app.yukplanning.tech/katalog-seserahan" },
+    @{ Input = "task seserahan.png";    Output = "mockup-web-task-seserahan.png";    Url = "app.yukplanning.tech/seserahan" },
+    @{ Input = "masterplan.png";        Output = "mockup-web-master-plan.png";       Url = "app.yukplanning.tech/master-plan" },
+    @{ Input = "whatsapp.png";          Output = "mockup-web-template-wa.png";       Url = "app.yukplanning.tech/template-whatsapp" },
+    @{ Input = "tim.png";               Output = "mockup-web-tim.png";               Url = "app.yukplanning.tech/tim-panitia" },
+    @{ Input = "notifikasi.png";        Output = "mockup-web-notifikasi.png";        Url = "app.yukplanning.tech/notifikasi" }
 )
 
 $absTemplate = (Resolve-Path $TemplatePath).Path
@@ -648,6 +655,9 @@ $absOutputDir = (Resolve-Path $OutputDir).Path
 foreach ($job in $jobs) {
     $inFile = Join-Path $absInputDir $job.Input
     $outFile = Join-Path $absOutputDir $job.Output
+    if ($SkipExisting -and (Test-Path $outFile)) {
+        continue
+    }
     if (-not (Test-Path $inFile)) {
         Write-Warning "Skipping missing file: $inFile"
         continue

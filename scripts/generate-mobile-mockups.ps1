@@ -1,6 +1,7 @@
 param(
     [string]$InputDir = "public\images\screenshoot\mobile",
-    [string]$OutputDir = "public\images\mockups\mobile"
+    [string]$OutputDir = "public\images\mockups\mobile",
+    [switch]$SkipExisting
 )
 
 $ErrorActionPreference = "Stop"
@@ -482,7 +483,13 @@ $jobs = @(
     @{ Input = "Screenshot_20261209_213842.jpg.jpeg"; Output = "mockup-mobile-daftar-tamu.png" },
     @{ Input = "Screenshot_20261209_213846.jpg.jpeg"; Output = "mockup-mobile-vendor-hub.png" },
     @{ Input = "Screenshot_20261209_213857.jpg.jpeg"; Output = "mockup-mobile-catat-setoran.png" },
-    @{ Input = "Screenshot_20261209_213909.jpg.jpeg"; Output = "mockup-mobile-cicilan-vendor.png" }
+    @{ Input = "Screenshot_20261209_213909.jpg.jpeg"; Output = "mockup-mobile-cicilan-vendor.png" },
+    @{ Input = "Screenshot_20261210_194812.jpg.jpeg"; Output = "mockup-mobile-notifikasi.png" },
+    @{ Input = "Screenshot_20261210_194836.jpg.jpeg"; Output = "mockup-mobile-katalog-seserahan.png" },
+    @{ Input = "Screenshot_20261210_194858.jpg.jpeg"; Output = "mockup-mobile-task-seserahan.png" },
+    @{ Input = "Screenshot_20261210_194915.jpg.jpeg"; Output = "mockup-mobile-tim.png" },
+    @{ Input = "Screenshot_20261210_194927.jpg.jpeg"; Output = "mockup-mobile-template-wa.png" },
+    @{ Input = "Screenshot_20261210_194944.jpg.jpeg"; Output = "mockup-mobile-master-plan.png" }
 )
 
 $absInputDir = (Resolve-Path $InputDir).Path
@@ -492,6 +499,9 @@ $absOutputDir = (Resolve-Path $OutputDir).Path
 foreach ($job in $jobs) {
     $inFile = Join-Path $absInputDir $job.Input
     $outFile = Join-Path $absOutputDir $job.Output
+    if ($SkipExisting -and (Test-Path $outFile)) {
+        continue
+    }
     if (-not (Test-Path $inFile)) {
         Write-Warning "Skipping missing file: $inFile"
         continue

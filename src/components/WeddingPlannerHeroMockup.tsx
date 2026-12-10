@@ -12,36 +12,43 @@ interface DeckCard {
 
 const MOBILE_DECK_CARDS: DeckCard[] = [
   {
-    id: 'tabungan',
+    id: 'beranda',
     number: '01',
+    label: 'Beranda & Countdown Hari-H',
+    src: '/images/mockups/mobile/mockup-mobile-beranda.png',
+    alt: 'Layar Mobile Beranda dan Countdown Hari-H YukPlanning',
+  },
+  {
+    id: 'tabungan',
+    number: '02',
     label: 'Tabungan Komitmen Bersama',
     src: '/images/mockups/mobile/mockup-mobile-tabungan.png',
     alt: 'Layar Mobile Tabungan Komitmen Bersama YukPlanning',
   },
   {
     id: 'anggaran',
-    number: '02',
+    number: '03',
     label: 'Alokasi Anggaran',
     src: '/images/mockups/mobile/mockup-mobile-anggaran.png',
     alt: 'Layar Mobile Alokasi Anggaran YukPlanning',
   },
   {
     id: 'todo',
-    number: '03',
+    number: '04',
     label: 'Todo List',
     src: '/images/mockups/mobile/mockup-mobile-todo.png',
     alt: 'Layar Mobile Todo List YukPlanning',
   },
   {
     id: 'vendor',
-    number: '04',
+    number: '05',
     label: 'Direktori Vendor Hub',
     src: '/images/mockups/mobile/mockup-mobile-vendor-hub.png',
     alt: 'Layar Mobile Vendor Hub YukPlanning',
   },
   {
     id: 'tamu',
-    number: '05',
+    number: '06',
     label: 'Daftar Tamu & Porsi Katering',
     src: '/images/mockups/mobile/mockup-mobile-daftar-tamu.png',
     alt: 'Layar Mobile Daftar Tamu dan Kuota Katering YukPlanning',
