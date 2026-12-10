@@ -427,72 +427,168 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
 
       {slug === 'moment-camera' && <PillarDisposableCamera supportWhatsapp={supportWhatsapp} />}
 
-      {/* Cross-Link to Other Services */}
-      <section
-        className={`py-16 sm:py-20 border-t border-[#EFE3D8] ${
-          slug === 'wedding-planner' ? 'bg-white' : 'bg-[#FAF6F1]'
-        }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A6E4A] mb-1.5">
-                Lengkapi Hari Bahagiamu
-              </p>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#341118]">
-                Layanan YukPlanning Lainnya
-              </h2>
-            </div>
+      {/* 1. PEAK-INTENT CLOSING PRICING & CTA (Right after final feature chapter) */}
+      {slug === 'wedding-planner' ? (
+        <section className="py-16 sm:py-20 lg:py-24 bg-[#FAF6F1] border-t border-[#EFE3D8] snap-start">
+          <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+            <Reveal
+              y={22}
+              className="relative rounded-[28px] bg-gradient-to-br from-[#4D1823] via-[#3A111A] to-[#270A11] text-white border border-[#C89B54]/35 shadow-[0_28px_68px_-24px_rgba(45,14,22,0.48)] overflow-hidden"
+            >
+              {/* Soft Ambient Champagne Radial Glow */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 65% 60% at 85% 0%, rgba(229, 193, 133, 0.16) 0%, transparent 68%)',
+                }}
+              />
+
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center p-7 sm:p-10 lg:p-14">
+                {/* Left: Editorial Closing Pitch */}
+                <div className="lg:col-span-7 space-y-5">
+                  <h2 className="text-[26px] sm:text-4xl lg:text-[42px] font-serif font-bold tracking-tight leading-[1.14]">
+                    Mulai Rencanakan Hari Bahagiamu,{' '}
+                    <span className="font-editorial italic font-semibold text-[#F4D399] block">
+                      Lebih Tenang dari Sekarang.
+                    </span>
+                  </h2>
+
+                  <ul className="space-y-2.5 text-[13.5px] sm:text-[15px] text-[#EAD3D8]">
+                    {[
+                      'Akses seluruh 12 fitur Wedding Planner kolaboratif (Web & Android)',
+                      'Sudah termasuk Undangan Digital & Buku Tamu QR tanpa biaya tambahan',
+                      'Sekali bayar selamanya — bebas biaya langganan bulanan',
+                    ].map((point) => (
+                      <li key={point} className="flex items-start gap-2.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#E5C185] shrink-0 mt-2" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Right: Clean Transparent Lifetime Pricing Panel */}
+                <div className="lg:col-span-5 bg-white/[0.06] backdrop-blur-xs rounded-[22px] border border-[#E5C185]/25 p-6 sm:p-7">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E7C893]">
+                    Paket All-in-One Lifetime
+                  </p>
+
+                  <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
+                    <span className="text-3xl sm:text-4xl font-serif font-bold text-[#F9E3B8]">
+                      {formattedPrice}
+                    </span>
+                    {originalPrice > basePrice && (
+                      <span className="text-sm text-[#CFAEB6] line-through">
+                        {formatRupiah(originalPrice)}
+                      </span>
+                    )}
+                    <span className="text-xs text-[#DFC5CB]">/ sekali bayar</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handlePrimaryCta}
+                    className="mt-5 w-full animate-shimmer px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E7C893] via-[#F4DDB0] to-[#DFB97A] hover:brightness-105 text-[#341118] text-sm font-extrabold shadow-xl transition-all inline-flex items-center justify-center cursor-pointer active:scale-98"
+                  >
+                    <span>
+                      {sessionStatus === 'active'
+                        ? 'Masuk ke Dashboard'
+                        : sessionStatus === 'pending_payment'
+                          ? 'Lanjutkan Pembayaran'
+                          : `Mulai Sekarang — ${formattedPrice}`}
+                    </span>
+                  </button>
+
+                  <div className="mt-4 flex items-center justify-center gap-3 sm:gap-4 text-[11.5px] sm:text-xs text-[#E4C7CD] whitespace-nowrap">
+                    <a
+                      href="/#harga"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo('/#harga');
+                      }}
+                      className="border-b border-[#E5C185]/50 hover:border-white hover:text-white pb-0.5 transition-colors"
+                    >
+                      Lihat Semua Paket
+                    </a>
+                    <span className="text-[#9E7881]">·</span>
+                    <a
+                      href={waHref}
+                      target={cleanPhone ? '_blank' : undefined}
+                      rel={cleanPhone ? 'noopener noreferrer' : undefined}
+                      onClick={
+                        !cleanPhone
+                          ? (e) => {
+                              e.preventDefault();
+                              navigateTo('/#harga');
+                            }
+                          : undefined
+                      }
+                      className="border-b border-[#E5C185]/50 hover:border-white hover:text-white pb-0.5 transition-colors"
+                    >
+                      Tanya Layanan Satuan
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+      ) : (
+        <CtaBanner
+          onOpenModal={onOpenModal}
+          basePrice={basePrice}
+          sessionStatus={sessionStatus}
+          onOpenDashboard={onOpenDashboard}
+        />
+      )}
+
+      {/* 2. ULTRA-MINIMAL EDITORIAL CROSS-LINK STRIP (Calm Exit Ramp Before Footer) */}
+      <section className="py-12 sm:py-14 bg-white border-t border-[#EFE3D8]">
+        <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="flex items-baseline justify-between gap-4 mb-5">
+            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#341118]">
+              Layanan YukPlanning Lainnya
+            </h2>
             <a
               href="/#harga"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo('/#harga');
               }}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors shrink-0"
             >
-              <span className="border-b border-[#C89B54]/70 pb-0.5">Lihat Semua Paket</span>
+              <span className="border-b border-[#C89B54]/70 pb-0.5">Semua Paket</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {otherServices.map((other) => {
               const isComingSoon = other.slug === 'moment-camera';
               if (isComingSoon) {
                 return (
                   <div
                     key={other.slug}
-                    className={`${
-                      slug === 'wedding-planner' ? 'bg-[#FAF6F1]/85' : 'bg-white/75'
-                    } rounded-2xl border border-[#EAE0D5] overflow-hidden flex flex-col sm:flex-row opacity-85 select-none`}
+                    className="bg-[#FAF6F1]/55 rounded-[18px] border border-[#EDE3DA] px-5 py-4 flex items-center justify-between gap-4 opacity-80 select-none"
                   >
-                    <div className="sm:w-48 aspect-[16/10] sm:aspect-auto shrink-0 overflow-hidden bg-[#261217]">
-                      <img
-                        src={other.photoPreview}
-                        alt={other.title}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="p-5 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1.5">
-                          <span className="text-xs font-serif italic font-bold text-[#9A6E4A]">
-                            {other.number}
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F5EFEA] text-[#8A6D55] border border-[#E5D7C8]">
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <span className="font-serif italic font-bold text-xs text-[#A68060] pt-1 shrink-0">
+                        {other.number}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h3 className="text-[15px] font-serif font-bold text-[#341118]">
+                            {other.title}
+                          </h3>
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-[#8A6D55] border border-[#E5D7C8]">
                             Coming Soon
                           </span>
                         </div>
-                        <h3 className="text-lg font-serif font-bold text-[#341118]">
-                          {other.title}
-                        </h3>
-                        <p className="text-xs text-[#6B5057] mt-1 leading-relaxed">
+                        <p className="text-xs text-[#7A5E65] mt-0.5 leading-relaxed">
                           {other.shortSummary}
                         </p>
-                      </div>
-                      <div className="mt-4 text-xs font-semibold text-[#9A7E85]">
-                        Segera Hadir di YukPlanning
                       </div>
                     </div>
                   </div>
@@ -507,53 +603,28 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                     e.preventDefault();
                     navigateTo(SERVICE_ROUTES[other.slug]);
                   }}
-                  className={`group ${
-                    slug === 'wedding-planner' ? 'bg-[#FAF6F1]' : 'bg-white'
-                  } rounded-2xl border border-[#EAE0D5] hover:border-[#C89B54] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row`}
+                  className="group bg-[#FAF6F1]/85 hover:bg-[#FAF6F1] rounded-[18px] border border-[#EAE0D5] hover:border-[#C89B54] px-5 py-4 flex items-center justify-between gap-4 transition-all"
                 >
-                  <div className="sm:w-48 aspect-[16/10] sm:aspect-auto shrink-0 overflow-hidden bg-[#261217]">
-                    <img
-                      src={other.photoPreview}
-                      alt={other.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                  </div>
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center gap-2 mb-1.5">
-                        <span className="text-xs font-serif italic font-bold text-[#7A2838]">
-                          {other.number}
-                        </span>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A6E4A]">
-                          {other.status}
-                        </span>
-                      </div>
-                      <h3 className="text-lg font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span className="font-serif italic font-bold text-xs text-[#8C3442] pt-1 shrink-0">
+                      {other.number}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
                         {other.title} {other.titleItalic}
                       </h3>
-                      <p className="text-xs text-[#6B5057] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#6B5057] mt-0.5 leading-relaxed">
                         {other.shortSummary}
                       </p>
                     </div>
-                    <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#4A1721]">
-                      <span>Pelajari Layanan</span>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#9A6E4A] group-hover:translate-x-1 transition-transform" />
-                    </div>
                   </div>
+                  <ArrowRight className="w-4 h-4 text-[#B7947A] group-hover:text-[#5C1F2B] group-hover:translate-x-1 transition-all shrink-0" />
                 </a>
               );
             })}
           </div>
         </div>
       </section>
-
-      {/* Editorial Closing CTA */}
-      <CtaBanner
-        onOpenModal={onOpenModal}
-        basePrice={basePrice}
-        sessionStatus={sessionStatus}
-        onOpenDashboard={onOpenDashboard}
-      />
     </div>
   );
 };

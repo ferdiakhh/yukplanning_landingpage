@@ -21,16 +21,16 @@ const MOBILE_DECK_CARDS: DeckCard[] = [
   {
     id: 'anggaran',
     number: '02',
-    label: 'Alokasi Anggaran & Cicilan DP',
+    label: 'Alokasi Anggaran',
     src: '/images/mockups/mobile/mockup-mobile-anggaran.png',
-    alt: 'Layar Mobile Alokasi Anggaran dan DP YukPlanning',
+    alt: 'Layar Mobile Alokasi Anggaran YukPlanning',
   },
   {
     id: 'todo',
     number: '03',
-    label: '10 Milestone & 112 Checklist',
+    label: 'Todo List',
     src: '/images/mockups/mobile/mockup-mobile-todo.png',
-    alt: 'Layar Mobile 10 Milestone dan 112 Checklist YukPlanning',
+    alt: 'Layar Mobile Todo List YukPlanning',
   },
   {
     id: 'vendor',

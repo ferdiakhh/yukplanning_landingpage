@@ -2,13 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  FileText,
+  ArrowRight,
   Laptop,
   Minus,
   Plus,
-  QrCode,
   Smartphone,
-  Users,
   X,
 } from 'lucide-react';
 import { EDITORIAL_EASE, Reveal, StaggerGroup, StaggerItem } from './MotionReveal';
@@ -39,13 +37,11 @@ interface ChapterItem {
   mobileSummary: string;
   description: string;
   points: string[];
-  mode: 'dual-device' | 'dual-phone';
   webSrc?: string;
   webAlt?: string;
-  mobileSrc: string;
-  mobileAlt: string;
-  secondPhoneSrc?: string;
-  secondPhoneAlt?: string;
+  mobileSrc?: string;
+  mobileAlt?: string;
+  hasPalettePreview?: boolean;
 }
 
 interface EditorialChapter {
@@ -72,15 +68,61 @@ const APP_THEME_PALETTES = [
 
 const EDITORIAL_CHAPTERS: EditorialChapter[] = [
   {
-    id: 'babak-finansial',
+    id: 'babak-beranda',
     number: '01',
+    eyebrow: 'Pusat Kendali & Pengingat',
+    headline: 'Pantau kesiapan hari-H,',
+    headlineItalic: 'rapi dalam satu pandangan.',
+    bandBg: 'bg-[#FAF6F1]',
+    bandHex: '#FAF6F1',
+    haloColor: 'rgba(236, 208, 214, 0.50)',
+    reverse: false,
+    items: [
+      {
+        id: 'beranda',
+        indexLabel: '01',
+        title: 'Beranda & Countdown Hari-H',
+        mobileTabLabel: 'Beranda',
+        mobileSummary:
+          'Lihat hitung mundur akad, progres tabungan, fokus tugas minggu ini, hingga ringkasan tamu di satu layar.',
+        description:
+          'Buka ruang persiapan kalian dengan hitung mundur langsung menuju hari bahagia, ringkasan saldo tabungan, daftar fokus minggu ini, dan pintasan cepat ke setiap modul.',
+        points: [
+          'Hitung mundur live Hari · Jam · Menit · Detik menuju tanggal akad',
+          'Ringkasan progres tabungan, checklist, vendor & tamu dalam satu layar',
+        ],
+        webSrc: '/images/mockups/web/mockup-web-beranda.png',
+        webAlt: 'Tampilan Web Beranda & Countdown YukPlanning',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-beranda.png',
+        mobileAlt: 'Tampilan Mobile Beranda & Countdown YukPlanning',
+      },
+      {
+        id: 'notifikasi',
+        indexLabel: '02',
+        title: 'Notifikasi Pengingat Cerdas',
+        mobileTabLabel: 'Pengingat Cerdas',
+        mobileSummary:
+          'Pengingat otomatis untuk jadwal nabung rutin dan tenggat milestone penting agar tak ada yang terlewat.',
+        description:
+          'Atur pengingat otomatis secara terpisah untuk tenggat tugas milestone maupun rutinitas menabung berdua, lengkap dengan panduan tur interaktif di setiap halaman.',
+        points: [
+          'Sakelar pengingat terpisah untuk jadwal milestone & tabungan bersama',
+          'Aktivitas pasangan tercatat rapi di pusat notifikasi real-time',
+        ],
+        // Mockup segera diisi: mockup-web-notifikasi.png & mockup-mobile-notifikasi.png
+      },
+    ],
+  },
+  {
+    id: 'babak-finansial',
+    number: '02',
     eyebrow: 'Finansial Berdua',
     headline: 'Atur dana nikah berdua,',
     headlineItalic: 'tenang tanpa selisih paham.',
     bandBg: 'bg-white',
     bandHex: '#FFFFFF',
     haloColor: 'rgba(238, 209, 204, 0.52)',
-    reverse: false,
+    reverse: true,
     items: [
       {
         id: 'tabungan',
@@ -95,7 +137,6 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Porsi kontribusi Pria & Wanita selalu terbuka di satu layar',
           'Rekomendasi setoran bulanan menyesuaikan sisa waktu menuju hari-H',
         ],
-        mode: 'dual-device',
         webSrc: '/images/mockups/web/mockup-web-tabungan.png',
         webAlt: 'Tampilan Web Tabungan Bersama YukPlanning',
         mobileSrc: '/images/mockups/mobile/mockup-mobile-tabungan.png',
@@ -104,8 +145,8 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
       {
         id: 'anggaran',
         indexLabel: '02',
-        title: 'Alokasi Anggaran & Cicilan DP',
-        mobileTabLabel: 'Anggaran & DP',
+        title: 'Alokasi Anggaran',
+        mobileTabLabel: 'Alokasi Anggaran',
         mobileSummary:
           'Pantau 8 pos biaya utama, riwayat DP vendor, dan sisa tagihan secara otomatis tanpa rumus Excel.',
         description:
@@ -114,7 +155,6 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Lacak termin DP (10%, 30%, 50%) hingga lunas per vendor',
           'Sinkron otomatis 2-arah dengan daftar Vendor Hub',
         ],
-        mode: 'dual-device',
         webSrc: '/images/mockups/web/mockup-web-anggaran.png',
         webAlt: 'Tampilan Web Alokasi Anggaran YukPlanning',
         mobileSrc: '/images/mockups/mobile/mockup-mobile-anggaran.png',
@@ -124,37 +164,64 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
   },
   {
     id: 'babak-rencana',
-    number: '02',
-    eyebrow: 'Rencana & Vendor',
-    headline: 'Persiapan & daftar vendor,',
+    number: '03',
+    eyebrow: 'Rencana & Seserahan',
+    headline: 'Checklist & seserahan,',
     headlineItalic: 'terjadwal mengikuti waktumu.',
     bandBg: 'bg-[#FAF6F1]',
     bandHex: '#FAF6F1',
     haloColor: 'rgba(235, 214, 198, 0.54)',
-    reverse: true,
+    reverse: false,
     items: [
       {
         id: 'checklist',
         indexLabel: '01',
-        title: '10 Fase Milestone & 112 Checklist Adaptif',
-        mobileTabLabel: '10 Milestone',
+        title: 'Todo List',
+        mobileTabLabel: 'Todo List',
         mobileSummary:
           'Jatuh tempo 112 tugas dari urus KUA hingga gladi resik otomatis menyesuaikan tanggal acaramu.',
         description:
-          'Persiapan masih setahun lagi atau tinggal 4 bulan? Jatuh tempo seluruh tugas dari urus KUA, seserahan, hingga gladi resik otomatis menyesuaikan tanggal acaramu.',
+          'Persiapan masih setahun lagi atau tinggal 4 bulan? Jatuh tempo seluruh tugas dari urus KUA, fitting busana, hingga gladi resik otomatis menyesuaikan tanggal acaramu.',
         points: [
           'Fokus Minggu Ini menyorot prioritas terdekat yang perlu dibereskan',
           'Lengkap dengan panduan praktis persiapan pernikahan Indonesia',
         ],
-        mode: 'dual-device',
         webSrc: '/images/mockups/web/mockup-web-todo.png',
-        webAlt: 'Tampilan Web 10 Milestone & Todo List YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-milestone.png',
-        mobileAlt: 'Tampilan Mobile Rincian Milestone YukPlanning',
+        webAlt: 'Tampilan Web Todo List YukPlanning',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-todo.png',
+        mobileAlt: 'Tampilan Mobile Todo List YukPlanning',
       },
       {
-        id: 'vendor',
+        id: 'seserahan',
         indexLabel: '02',
+        title: 'Katalog & Perencana Seserahan',
+        mobileTabLabel: 'Seserahan',
+        mobileSummary:
+          'Jelajahi kurasi perlengkapan seserahan per kategori lengkap dengan estimasi harga & checklist belanja.',
+        description:
+          'Tidak perlu bingung menyusun daftar hantaran dari nol. Temukan kurasi barang seserahan—dari perlengkapan ibadah, skincare, hingga perhiasan—lengkap dengan estimasi harga dan checklist belanja.',
+        points: [
+          'Filter kategori seserahan lengkap beserta pencarian barang cepat',
+          'Tautkan pilihan produk langsung ke checklist & rencana belanja kalian',
+        ],
+        // Mockup segera diisi: mockup-web-seserahan.png & mockup-mobile-seserahan.png
+      },
+    ],
+  },
+  {
+    id: 'babak-vendor',
+    number: '04',
+    eyebrow: 'Vendor & Tim Acara',
+    headline: 'Vendor, pasangan & panitia,',
+    headlineItalic: 'selaras di satu ruang.',
+    bandBg: 'bg-white',
+    bandHex: '#FFFFFF',
+    haloColor: 'rgba(238, 212, 206, 0.50)',
+    reverse: true,
+    items: [
+      {
+        id: 'vendor',
+        indexLabel: '01',
         title: 'Direktori & Negosiasi Vendor Hub',
         mobileTabLabel: 'Vendor Hub',
         mobileSummary:
@@ -165,29 +232,43 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Harga kontrak vendor Deal otomatis masuk ke pos anggaran',
           'Praktis dibuka di HP saat survei lokasi, lega ditinjau di laptop',
         ],
-        mode: 'dual-device',
         webSrc: '/images/mockups/web/mockup-web-vendor-hub.png',
         webAlt: 'Tampilan Web Vendor Hub YukPlanning',
         mobileSrc: '/images/mockups/mobile/mockup-mobile-vendor-hub.png',
         mobileAlt: 'Tampilan Mobile Vendor Hub YukPlanning',
       },
+      {
+        id: 'tim',
+        indexLabel: '02',
+        title: 'Tim Pasangan & Privasi Akun Panitia',
+        mobileTabLabel: 'Tim & Panitia',
+        mobileSummary:
+          'Undang pasangan kolaborasi real-time & buat akun khusus panitia hari-H tanpa membuka data tabungan pribadi.',
+        description:
+          'Kelola persiapan berdua bersama pasangan dalam ruang yang sama, lalu buat akun login khusus untuk panitia atau pager ayu di hari resepsi dengan hak akses terbatas.',
+        points: [
+          'Hak akses terpisah: panitia bisa bantu acara & scan QR tanpa melihat tabungan',
+          'Pantau seluruh anggota tim dan cabut akses kapan saja dalam 1 klik',
+        ],
+        // Mockup segera diisi: mockup-web-tim.png & mockup-mobile-tim.png
+      },
     ],
   },
   {
     id: 'babak-tamu',
-    number: '03',
-    eyebrow: 'Tamu & Personalisasi',
-    headline: 'Dari daftar tamu hingga',
-    headlineItalic: 'suasana aplikasi milikmu.',
-    bandBg: 'bg-white',
-    bandHex: '#FFFFFF',
+    number: '05',
+    eyebrow: 'Tamu & Undangan WA',
+    headline: 'Kelola tamu & sebar',
+    headlineItalic: 'undangan lebih rapi.',
+    bandBg: 'bg-[#FAF6F1]',
+    bandHex: '#FAF6F1',
     haloColor: 'rgba(236, 208, 214, 0.48)',
     reverse: false,
     items: [
       {
         id: 'tamu',
         indexLabel: '01',
-        title: 'Kuota Tamu 2 Keluarga & Porsi Katering',
+        title: 'Daftar Tamu & Porsi Katering',
         mobileTabLabel: 'Daftar Tamu',
         mobileSummary:
           'Pisahkan kuota tamu 2 keluarga, hitung porsi katering otomatis, lalu sambungkan ke Undangan & QR.',
@@ -197,80 +278,143 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Kalkulasi porsi katering otomatis dari total tamu terkonfirmasi',
           'Satu daftar tamu siap dipakai sampai meja registrasi hari-H',
         ],
-        mode: 'dual-device',
         webSrc: '/images/mockups/web/mockup-web-daftar-tamu.png',
         webAlt: 'Tampilan Web Buku Tamu & Kuota YukPlanning',
         mobileSrc: '/images/mockups/mobile/mockup-mobile-daftar-tamu.png',
         mobileAlt: 'Tampilan Mobile Buku Tamu & Kuota YukPlanning',
       },
       {
-        id: 'tema',
+        id: 'template-wa',
         indexLabel: '02',
-        title: '6 Palet Tema Eksklusif & Master Plan PDF',
-        mobileTabLabel: 'Tema & PDF',
+        title: 'Template Pesan Undangan WhatsApp',
+        mobileTabLabel: 'Template WA',
         mobileSummary:
-          'Pilih 6 palet warna editorial (terang & gelap) dan ekspor buku Master Plan PDF siap cetak untuk keluarga.',
+          'Siapkan 3 gaya teks undangan WA (Formal, Sahabat, Pengingat H-1) dengan nama tamu terisi otomatis.',
         description:
-          'Jadikan ruang persiapan terasa benar-benar milik kalian berdua dengan 6 palet warna terang & gelap, buku Master Plan PDF siap cetak, dan template teks WA.',
+          'Tak perlu ketik ulang pesan satu per satu. Tersedia 3 gaya bahasa—Formal & Keluarga, Sahabat & Teman, hingga Pengingat H-1/H-3—yang otomatis mengisi nama tamu, tanggal, dan lokasi acara.',
         points: [
-          'Ekspor buku Master Plan PDF rapi untuk diskusi bersama orang tua & WO',
-          '6 pilihan palet warna editorial + mode gelap yang nyaman di mata',
+          '3 gaya pesan siap pakai dan bebas disesuaikan dengan gaya bahasamu',
+          'Langsung kirim personal ke masing-masing tamu dari daftar tamu',
         ],
-        mode: 'dual-phone',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-profil.png',
-        mobileAlt: 'Tampilan Profil, Ekspor PDF, dan Template WA YukPlanning',
-        secondPhoneSrc: '/images/mockups/mobile/mockup-mobile-tema.png',
-        secondPhoneAlt: 'Tampilan 6 Palet Tema Warna YukPlanning',
+        // Mockup segera diisi: mockup-web-template-wa.png & mockup-mobile-template-wa.png
+      },
+    ],
+  },
+  {
+    id: 'babak-dokumen',
+    number: '06',
+    eyebrow: 'Personalisasi & Dokumen',
+    headline: 'Suasana aplikasi personal,',
+    headlineItalic: 'hingga cetak Master Plan.',
+    bandBg: 'bg-white',
+    bandHex: '#FFFFFF',
+    haloColor: 'rgba(232, 204, 210, 0.50)',
+    reverse: true,
+    items: [
+      {
+        id: 'tema',
+        indexLabel: '01',
+        title: '6 Palet Tema & Mode Gelap',
+        mobileTabLabel: '6 Palet Tema',
+        mobileSummary:
+          'Sesuaikan suasana aplikasi dengan 6 palet warna editorial pilihan serta mode terang & gelap yang nyaman.',
+        description:
+          'Jadikan ruang persiapan terasa benar-benar milik kalian berdua dengan 6 palet warna editorial eksklusif beserta mode terang dan mode gelap yang nyaman di mata.',
+        points: [
+          '6 pilihan palet warna editorial yang lembut dan mewah',
+          'Mendukung mode terang & mode gelap di seluruh halaman aplikasi',
+        ],
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-tema.png',
+        mobileAlt: 'Tampilan 6 Palet Tema Warna YukPlanning',
+        hasPalettePreview: true,
+        // Mockup web segera diisi: mockup-web-tema.png
+      },
+      {
+        id: 'master-plan',
+        indexLabel: '02',
+        title: 'Ekspor Buku Master Plan PDF',
+        mobileTabLabel: 'Master Plan PDF',
+        mobileSummary:
+          'Cetak buku rencana pernikahan PDF siap bawa untuk rapat bersama orang tua, keluarga, atau WO.',
+        description:
+          'Gabungkan ringkasan keuangan, daftar vendor, progres checklist, dan rekap tamu ke dalam dokumen PDF profesional yang rapi — lengkap dengan catatan khusus hari-H.',
+        points: [
+          'Bebas pilih bagian mana saja yang ingin disertakan di dokumen PDF',
+          'Siap cetak atau kirim lewat WhatsApp untuk koordinasi keluarga & WO',
+        ],
+        // Mockup segera diisi: mockup-web-master-plan.png & mockup-mobile-master-plan.png
       },
     ],
   },
 ];
 
-const CORE_HIGHLIGHTS = [
+interface FeatureIndexItem {
+  number: string;
+  title: string;
+  chapterId: string;
+  itemIdx: number;
+}
+
+const FEATURE_OVERVIEW_LIST: FeatureIndexItem[] = [
+  { number: '01', title: 'Beranda & Pengingat Cerdas', chapterId: 'babak-beranda', itemIdx: 0 },
+  { number: '02', title: 'Tabungan & Alokasi Anggaran', chapterId: 'babak-finansial', itemIdx: 0 },
+  { number: '03', title: 'Todo List & Katalog Seserahan', chapterId: 'babak-rencana', itemIdx: 0 },
+  { number: '04', title: 'Vendor Hub & Tim Panitia', chapterId: 'babak-vendor', itemIdx: 0 },
+  { number: '05', title: 'Daftar Tamu & Template WA', chapterId: 'babak-tamu', itemIdx: 0 },
+  { number: '06', title: 'Tema Aplikasi & Master Plan PDF', chapterId: 'babak-dokumen', itemIdx: 0 },
+];
+
+const ADVANTAGE_CARDS = [
   {
     number: '01',
-    icon: Laptop,
-    title: 'Sinkron Web & Android',
-    desc: 'Lega merapikan anggaran di laptop, cepat mencatat setoran atau cek vendor dari HP saat survei.',
+    image: '/images/advantages/adv-integrated.jpg',
+    alt: 'Integrasi Wedding Planner dengan Undangan Digital dan Buku Tamu QR',
+    statement: 'Terintegrasi otomatis dengan Undangan Digital & Buku Tamu QR.',
   },
   {
     number: '02',
-    icon: Users,
-    title: 'Pasangan & Panitia',
-    desc: 'Undang pasangan ke ruang yang sama, plus buat akun khusus panitia saat hari resepsi tiba.',
+    image: '/images/advantages/adv-responsive.jpg',
+    alt: 'Tampilan responsif di HP, tablet, dan desktop',
+    statement: 'Responsif & sinkron real-time di HP, tablet, hingga desktop.',
   },
   {
     number: '03',
-    icon: FileText,
-    title: 'Ekspor Master Plan PDF',
-    desc: 'Cetak seluruh ringkasan bujet, vendor, dan checklist menjadi dokumen rapi untuk keluarga atau WO.',
+    image: '/images/advantages/adv-clean-ux.jpg',
+    alt: 'Desain antarmuka bersih dan mudah dipahami',
+    statement: 'Tampilan bersih, tenang, dan langsung paham tanpa rumus rumit.',
   },
   {
     number: '04',
-    icon: QrCode,
-    title: 'Nyambung ke Undangan & QR',
-    desc: 'Daftar tamu yang sudah kamu susun otomatis terhubung ke Undangan Digital dan Kios Buku Tamu QR.',
+    image: '/images/advantages/adv-collaboration.jpg',
+    alt: 'Kolaborasi pasangan dan panitia dengan akses selamanya',
+    statement: 'Kolaborasi pasangan & panitia — cukup sekali bayar selamanya.',
   },
 ];
 
 interface ChapterSectionProps {
   chapter: EditorialChapter;
+  activeIdx: number;
+  onSelectItem: (idx: number) => void;
   onZoom: (payload: LightboxPayload) => void;
 }
 
-const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoom }) => {
-  const [activeIdx, setActiveIdx] = useState(0);
+const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
+  chapter,
+  activeIdx,
+  onSelectItem,
+  onZoom,
+}) => {
   const [mobileShowWeb, setMobileShowWeb] = useState(false);
   const [paletteIdx, setPaletteIdx] = useState(0);
 
   const activeItem = chapter.items[activeIdx] ?? chapter.items[0];
-  const isThemeActive = activeItem.mode === 'dual-phone';
+  const isThemeActive = Boolean(activeItem.hasPalettePreview);
   const haloBg = isThemeActive ? APP_THEME_PALETTES[paletteIdx].halo : chapter.haloColor;
 
   return (
     <section
       id={chapter.id}
-      className={`mobile-hero-stage snap-start flex flex-col pt-7 pb-0 lg:block lg:h-auto lg:py-24 border-t border-[#EFE3D8] relative overflow-hidden ${chapter.bandBg}`}
+      className={`mobile-hero-stage snap-start lg:scroll-mt-20 flex flex-col pt-7 pb-0 lg:block lg:h-auto lg:py-24 border-t border-[#EFE3D8] relative overflow-hidden ${chapter.bandBg}`}
     >
       {/* =================================================================== */}
       {/* MOBILE (< lg): Full 1-Screen Editorial Chapter + HP/Laptop Toggle   */}
@@ -312,8 +456,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => {
-                    setActiveIdx(idx);
-                    if (item.mode === 'dual-phone') setMobileShowWeb(false);
+                    onSelectItem(idx);
+                    if (!item.webSrc) setMobileShowWeb(false);
                   }}
                   className={`relative pb-2.5 pt-1 text-[13px] font-semibold transition-colors cursor-pointer flex items-baseline justify-center gap-1.5 ${
                     isSelected ? 'text-[#341118]' : 'text-[#8B6F76]'
@@ -375,7 +519,9 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
           {/* Stacked Items for Zero-Blink Crossfade */}
           {chapter.items.map((item, idx) => {
             const isActive = idx === activeIdx;
-            const showLaptop = isActive && item.mode === 'dual-device' && item.webSrc && mobileShowWeb;
+            const hasWeb = Boolean(item.webSrc);
+            const hasMobile = Boolean(item.mobileSrc);
+            const showLaptop = isActive && hasWeb && mobileShowWeb;
 
             return (
               <motion.div
@@ -391,141 +537,104 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                   isActive ? 'z-10 pointer-events-auto' : 'z-0 pointer-events-none'
                 }`}
               >
-                {item.mode === 'dual-device' && item.webSrc ? (
+                {hasMobile || hasWeb ? (
                   <>
-                    {/* HP Mode: Macro Near-Full-Width Half-Peek iPhone (Life-Size App Preview) */}
-                    <motion.div
-                      initial={false}
-                      animate={{
-                        opacity: showLaptop ? 0 : 1,
-                        y: showLaptop ? 16 : 0,
-                        scale: showLaptop ? 0.96 : 1,
-                      }}
-                      transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-                      className={`absolute inset-0 ${
-                        showLaptop ? 'pointer-events-none' : 'pointer-events-auto'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        tabIndex={isActive && !showLaptop ? 0 : -1}
-                        onClick={() =>
-                          onZoom({
-                            src: item.mobileSrc,
-                            alt: item.mobileAlt,
-                            caption: `${chapter.eyebrow} — ${item.title} (Mobile)`,
-                            device: 'mobile',
-                          })
-                        }
-                        className="absolute left-1/2 -translate-x-1/2 top-1.5 w-[98%] max-w-[398px] cursor-zoom-in focus:outline-none"
-                      >
-                        <img
-                          src={item.mobileSrc}
-                          alt={item.mobileAlt}
-                          className="w-full h-auto drop-shadow-[0_26px_42px_rgba(38,11,18,0.28)]"
-                        />
-                      </button>
-
-                      {/* Silky Bottom Mist Matching Exact Section Background */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -inset-x-8 bottom-0 h-28 z-20"
-                        style={{
-                          background: `linear-gradient(to top, ${chapter.bandHex} 0%, ${chapter.bandHex} 22%, transparent 100%)`,
+                    {/* HP Mode: Macro Near-Full-Width Half-Peek iPhone */}
+                    {hasMobile && (
+                      <motion.div
+                        initial={false}
+                        animate={{
+                          opacity: showLaptop ? 0 : 1,
+                          y: showLaptop ? 16 : 0,
+                          scale: showLaptop ? 0.96 : 1,
                         }}
-                      />
-                    </motion.div>
-
-                    {/* Laptop Mode: Bold Macro MacBook Pro Bleed Centered in Stage */}
-                    <motion.div
-                      initial={false}
-                      animate={{
-                        opacity: showLaptop ? 1 : 0,
-                        y: showLaptop ? 0 : 14,
-                        scale: showLaptop ? 1 : 0.96,
-                      }}
-                      transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
-                      className={`absolute inset-0 flex flex-col items-center justify-center pb-18 ${
-                        showLaptop ? 'pointer-events-auto' : 'pointer-events-none'
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        tabIndex={isActive && showLaptop ? 0 : -1}
-                        onClick={() =>
-                          onZoom({
-                            src: item.webSrc!,
-                            alt: item.webAlt!,
-                            caption: `${chapter.eyebrow} — ${item.title} (Desktop)`,
-                            device: 'web',
-                          })
-                        }
-                        className="w-[144%] max-w-[600px] shrink-0 cursor-zoom-in focus:outline-none"
+                        transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+                        className={`absolute inset-0 ${
+                          showLaptop ? 'pointer-events-none' : 'pointer-events-auto'
+                        }`}
                       >
-                        <img
-                          src={item.webSrc}
-                          alt={item.webAlt}
-                          className="w-full h-auto drop-shadow-[0_26px_42px_rgba(38,11,18,0.24)]"
-                        />
-                      </button>
-                      <p className="mt-5 text-[11.5px] font-medium text-[#8B6F76]">
-                        Ketuk layar untuk perbesar HD
-                      </p>
-                    </motion.div>
-                  </>
-                ) : (
-                  /* Dual-Phone Mode (Chapter 03 Tema & PDF): Macro Full-Width Half-Peek */
-                  <div className="absolute inset-0">
-                    <div className="absolute -inset-x-2 top-3 flex items-start justify-center">
-                      <button
-                        type="button"
-                        tabIndex={isActive ? 0 : -1}
-                        onClick={() =>
-                          onZoom({
-                            src: item.mobileSrc,
-                            alt: item.mobileAlt,
-                            caption: 'Profil Acara, Master Plan PDF & Template WA',
-                            device: 'mobile',
-                          })
-                        }
-                        className="w-[58%] max-w-[238px] -mr-3 -rotate-2 cursor-zoom-in focus:outline-none relative z-10"
-                      >
-                        <img
-                          src={item.mobileSrc}
-                          alt={item.mobileAlt}
-                          className="w-full h-auto drop-shadow-[0_22px_34px_rgba(38,11,18,0.28)]"
-                        />
-                      </button>
-                      {item.secondPhoneSrc && (
                         <button
                           type="button"
-                          tabIndex={isActive ? 0 : -1}
+                          tabIndex={isActive && !showLaptop ? 0 : -1}
                           onClick={() =>
                             onZoom({
-                              src: item.secondPhoneSrc!,
-                              alt: item.secondPhoneAlt!,
-                              caption: 'Pengaturan 6 Palet Tema Eksklusif',
+                              src: item.mobileSrc!,
+                              alt: item.mobileAlt ?? item.title,
+                              caption: `${chapter.eyebrow} — ${item.title} (Mobile)`,
                               device: 'mobile',
                             })
                           }
-                          className="w-[58%] max-w-[238px] -ml-3 translate-y-5 rotate-2 cursor-zoom-in focus:outline-none relative z-0"
+                          className="absolute left-1/2 -translate-x-1/2 top-1.5 w-[98%] max-w-[398px] cursor-zoom-in focus:outline-none"
                         >
                           <img
-                            src={item.secondPhoneSrc}
-                            alt={item.secondPhoneAlt}
-                            className="w-full h-auto drop-shadow-[0_20px_32px_rgba(38,11,18,0.24)]"
+                            src={item.mobileSrc}
+                            alt={item.mobileAlt ?? item.title}
+                            className="w-full h-auto drop-shadow-[0_26px_42px_rgba(38,11,18,0.28)]"
                           />
                         </button>
-                      )}
-                    </div>
 
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-x-8 bottom-0 h-28 z-20"
-                      style={{
-                        background: `linear-gradient(to top, ${chapter.bandHex} 0%, ${chapter.bandHex} 22%, transparent 100%)`,
-                      }}
-                    />
+                        {/* Silky Bottom Mist Matching Exact Section Background */}
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -inset-x-8 bottom-0 h-28 z-20"
+                          style={{
+                            background: `linear-gradient(to top, ${chapter.bandHex} 0%, ${chapter.bandHex} 22%, transparent 100%)`,
+                          }}
+                        />
+                      </motion.div>
+                    )}
+
+                    {/* Laptop Mode: Bold Macro MacBook Pro Bleed Centered in Stage */}
+                    {hasWeb && (
+                      <motion.div
+                        initial={false}
+                        animate={{
+                          opacity: showLaptop ? 1 : 0,
+                          y: showLaptop ? 0 : 14,
+                          scale: showLaptop ? 1 : 0.96,
+                        }}
+                        transition={{ duration: 0.42, ease: EDITORIAL_EASE }}
+                        className={`absolute inset-0 flex flex-col items-center justify-center pb-18 ${
+                          showLaptop ? 'pointer-events-auto' : 'pointer-events-none'
+                        }`}
+                      >
+                        <button
+                          type="button"
+                          tabIndex={isActive && showLaptop ? 0 : -1}
+                          onClick={() =>
+                            onZoom({
+                              src: item.webSrc!,
+                              alt: item.webAlt ?? item.title,
+                              caption: `${chapter.eyebrow} — ${item.title} (Desktop)`,
+                              device: 'web',
+                            })
+                          }
+                          className="w-[144%] max-w-[600px] shrink-0 cursor-zoom-in focus:outline-none"
+                        >
+                          <img
+                            src={item.webSrc}
+                            alt={item.webAlt ?? item.title}
+                            className="w-full h-auto drop-shadow-[0_26px_42px_rgba(38,11,18,0.24)]"
+                          />
+                        </button>
+                        <p className="mt-5 text-[11.5px] font-medium text-[#8B6F76]">
+                          Ketuk layar untuk perbesar HD
+                        </p>
+                      </motion.div>
+                    )}
+                  </>
+                ) : (
+                  /* Clean Temporary Empty Mockup Placeholder (Ready for Upcoming Assets) */
+                  <div className="absolute inset-0 flex items-center justify-center pb-10">
+                    <div className="w-[82%] max-w-[310px] aspect-[9/14] rounded-[34px] border border-dashed border-[#D8C2AE] bg-white/55 backdrop-blur-xs flex flex-col items-center justify-center px-6 text-center">
+                      <div className="w-11 h-11 rounded-2xl bg-[#FAF0EC] border border-[#EBD5CC] text-[#8C3442] flex items-center justify-center mb-3">
+                        <Smartphone className="w-5 h-5" />
+                      </div>
+                      <p className="text-sm font-serif font-bold text-[#341118]">{item.title}</p>
+                      <p className="mt-1 text-[11.5px] text-[#8B6F76]">
+                        Pratinjau visual segera ditambahkan
+                      </p>
+                    </div>
                   </div>
                 )}
               </motion.div>
@@ -533,83 +642,85 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
           })}
 
           {/* Floating Bottom Control Dock: Mobile | Desktop Switcher OR 6-Dot Theme Swatch */}
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 pb-[calc(1.15rem+env(safe-area-inset-bottom,0px))] flex justify-center z-30">
-            {activeItem.mode === 'dual-device' && activeItem.webSrc ? (
-              <div
-                className="pointer-events-auto inline-flex items-center p-1 rounded-full bg-white/92 backdrop-blur-md border border-[#E5D5C8] shadow-[0_12px_30px_-8px_rgba(52,17,24,0.22)]"
-                role="group"
-                aria-label="Pilih pratinjau perangkat"
-              >
-                <button
-                  type="button"
-                  onClick={() => setMobileShowWeb(false)}
-                  aria-pressed={!mobileShowWeb}
-                  className={`relative px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    !mobileShowWeb ? 'text-white' : 'text-[#6A4C53]'
-                  }`}
-                >
-                  {!mobileShowWeb && (
-                    <motion.span
-                      layoutId={`m-device-pill-${chapter.id}`}
-                      transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-                      className="absolute inset-0 rounded-full bg-[#5C1F2B] shadow-2xs"
-                    />
-                  )}
-                  <Smartphone className="w-3.5 h-3.5 relative z-10" />
-                  <span className="relative z-10">Mobile</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMobileShowWeb(true)}
-                  aria-pressed={mobileShowWeb}
-                  className={`relative px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
-                    mobileShowWeb ? 'text-white' : 'text-[#6A4C53]'
-                  }`}
-                >
-                  {mobileShowWeb && (
-                    <motion.span
-                      layoutId={`m-device-pill-${chapter.id}`}
-                      transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
-                      className="absolute inset-0 rounded-full bg-[#5C1F2B] shadow-2xs"
-                    />
-                  )}
-                  <Laptop className="w-3.5 h-3.5 relative z-10" />
-                  <span className="relative z-10">Desktop</span>
-                </button>
-              </div>
-            ) : (
-              <div className="pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/92 backdrop-blur-md border border-[#E5D5C8] shadow-[0_12px_30px_-8px_rgba(52,17,24,0.22)]">
+          {(activeItem.webSrc && activeItem.mobileSrc) || activeItem.hasPalettePreview ? (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 pb-[calc(1.15rem+env(safe-area-inset-bottom,0px))] flex justify-center z-30">
+              {activeItem.webSrc && activeItem.mobileSrc ? (
                 <div
-                  className="flex items-center gap-2"
-                  role="radiogroup"
-                  aria-label="Pilih palet warna"
+                  className="pointer-events-auto inline-flex items-center p-1 rounded-full bg-white/92 backdrop-blur-md border border-[#E5D5C8] shadow-[0_12px_30px_-8px_rgba(52,17,24,0.22)]"
+                  role="group"
+                  aria-label="Pilih pratinjau perangkat"
                 >
-                  {APP_THEME_PALETTES.map((pal, pIdx) => {
-                    const palActive = pIdx === paletteIdx;
-                    return (
-                      <button
-                        key={`m-pal-${pal.name}`}
-                        type="button"
-                        role="radio"
-                        aria-checked={palActive}
-                        aria-label={pal.name}
-                        onClick={() => setPaletteIdx(pIdx)}
-                        className={`w-4.5 h-4.5 rounded-full transition-all cursor-pointer ${
-                          palActive
-                            ? 'ring-2 ring-offset-2 ring-[#5C1F2B] scale-110'
-                            : 'opacity-75'
-                        }`}
-                        style={{ backgroundColor: pal.dot }}
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowWeb(false)}
+                    aria-pressed={!mobileShowWeb}
+                    className={`relative px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      !mobileShowWeb ? 'text-white' : 'text-[#6A4C53]'
+                    }`}
+                  >
+                    {!mobileShowWeb && (
+                      <motion.span
+                        layoutId={`m-device-pill-${chapter.id}`}
+                        transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+                        className="absolute inset-0 rounded-full bg-[#5C1F2B] shadow-2xs"
                       />
-                    );
-                  })}
+                    )}
+                    <Smartphone className="w-3.5 h-3.5 relative z-10" />
+                    <span className="relative z-10">Mobile</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowWeb(true)}
+                    aria-pressed={mobileShowWeb}
+                    className={`relative px-4 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                      mobileShowWeb ? 'text-white' : 'text-[#6A4C53]'
+                    }`}
+                  >
+                    {mobileShowWeb && (
+                      <motion.span
+                        layoutId={`m-device-pill-${chapter.id}`}
+                        transition={{ duration: 0.3, ease: EDITORIAL_EASE }}
+                        className="absolute inset-0 rounded-full bg-[#5C1F2B] shadow-2xs"
+                      />
+                    )}
+                    <Laptop className="w-3.5 h-3.5 relative z-10" />
+                    <span className="relative z-10">Desktop</span>
+                  </button>
                 </div>
-                <span className="text-[11.5px] font-editorial italic font-semibold text-[#6A4C53]">
-                  {APP_THEME_PALETTES[paletteIdx].name}
-                </span>
-              </div>
-            )}
-          </div>
+              ) : (
+                <div className="pointer-events-auto inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-white/92 backdrop-blur-md border border-[#E5D5C8] shadow-[0_12px_30px_-8px_rgba(52,17,24,0.22)]">
+                  <div
+                    className="flex items-center gap-2"
+                    role="radiogroup"
+                    aria-label="Pilih palet warna"
+                  >
+                    {APP_THEME_PALETTES.map((pal, pIdx) => {
+                      const palActive = pIdx === paletteIdx;
+                      return (
+                        <button
+                          key={`m-pal-${pal.name}`}
+                          type="button"
+                          role="radio"
+                          aria-checked={palActive}
+                          aria-label={pal.name}
+                          onClick={() => setPaletteIdx(pIdx)}
+                          className={`w-4.5 h-4.5 rounded-full transition-all cursor-pointer ${
+                            palActive
+                              ? 'ring-2 ring-offset-2 ring-[#5C1F2B] scale-110'
+                              : 'opacity-75'
+                          }`}
+                          style={{ backgroundColor: pal.dot }}
+                        />
+                      );
+                    })}
+                  </div>
+                  <span className="text-[11.5px] font-editorial italic font-semibold text-[#6A4C53]">
+                    {APP_THEME_PALETTES[paletteIdx].name}
+                  </span>
+                </div>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -651,7 +762,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                         isActive ? 'z-10 pointer-events-auto' : 'z-0 pointer-events-none'
                       }`}
                     >
-                      {item.mode === 'dual-device' && item.webSrc ? (
+                      {item.webSrc && item.mobileSrc ? (
                         <div className="relative w-full pb-4">
                           <button
                             type="button"
@@ -659,8 +770,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                             onClick={() =>
                               onZoom({
                                 src: item.webSrc!,
-                                alt: item.webAlt!,
-                                caption: `${chapter.eyebrow} — ${item.title} (Web)`,
+                                alt: item.webAlt ?? item.title,
+                                caption: `${chapter.eyebrow} — ${item.title} (Desktop)`,
                                 device: 'web',
                               })
                             }
@@ -670,7 +781,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                           >
                             <img
                               src={item.webSrc}
-                              alt={item.webAlt}
+                              alt={item.webAlt ?? item.title}
                               className="w-full h-auto transition-transform duration-500 ease-out group-hover:scale-[1.015]"
                             />
                           </button>
@@ -680,8 +791,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                             tabIndex={isActive ? 0 : -1}
                             onClick={() =>
                               onZoom({
-                                src: item.mobileSrc,
-                                alt: item.mobileAlt,
+                                src: item.mobileSrc!,
+                                alt: item.mobileAlt ?? item.title,
                                 caption: `${chapter.eyebrow} — ${item.title} (Mobile)`,
                                 device: 'mobile',
                               })
@@ -692,54 +803,50 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                           >
                             <img
                               src={item.mobileSrc}
-                              alt={item.mobileAlt}
+                              alt={item.mobileAlt ?? item.title}
                               className="w-full h-auto drop-shadow-[0_22px_32px_rgba(38,12,18,0.25)]"
                             />
                           </button>
                         </div>
-                      ) : (
-                        <div className="w-full flex items-center justify-center gap-4 sm:gap-8 py-2">
+                      ) : item.mobileSrc ? (
+                        <div className="w-full flex items-center justify-center py-2">
                           <button
                             type="button"
                             tabIndex={isActive ? 0 : -1}
                             onClick={() =>
                               onZoom({
-                                src: item.mobileSrc,
-                                alt: item.mobileAlt,
-                                caption: 'Profil Acara, Master Plan PDF & Template WA',
+                                src: item.mobileSrc!,
+                                alt: item.mobileAlt ?? item.title,
+                                caption: `${chapter.eyebrow} — ${item.title} (Mobile)`,
                                 device: 'mobile',
                               })
                             }
-                            className="w-[46%] max-w-[232px] -rotate-2 hover:rotate-0 hover:-translate-y-1.5 transition-all duration-500 cursor-zoom-in focus:outline-none"
+                            className="w-[46%] max-w-[244px] hover:-translate-y-1.5 transition-all duration-500 cursor-zoom-in focus:outline-none"
                           >
                             <img
                               src={item.mobileSrc}
-                              alt={item.mobileAlt}
-                              className="w-full h-auto drop-shadow-[0_22px_34px_rgba(38,12,18,0.24)]"
+                              alt={item.mobileAlt ?? item.title}
+                              className="w-full h-auto drop-shadow-[0_24px_36px_rgba(38,12,18,0.26)]"
                             />
                           </button>
-
-                          {item.secondPhoneSrc && (
-                            <button
-                              type="button"
-                              tabIndex={isActive ? 0 : -1}
-                              onClick={() =>
-                                onZoom({
-                                  src: item.secondPhoneSrc!,
-                                  alt: item.secondPhoneAlt!,
-                                  caption: 'Pengaturan 6 Palet Tema Eksklusif',
-                                  device: 'mobile',
-                                })
-                              }
-                              className="w-[46%] max-w-[232px] translate-y-4 rotate-2 hover:rotate-0 hover:translate-y-2 transition-all duration-500 cursor-zoom-in focus:outline-none"
-                            >
-                              <img
-                                src={item.secondPhoneSrc}
-                                alt={item.secondPhoneAlt}
-                                className="w-full h-auto drop-shadow-[0_22px_34px_rgba(38,12,18,0.24)]"
-                              />
-                            </button>
-                          )}
+                        </div>
+                      ) : (
+                        /* Clean Editorial Placeholder While Mockup Assets Are Being Prepared */
+                        <div className="w-full aspect-[16/10] rounded-[28px] border border-dashed border-[#D8C2AE] bg-white/55 backdrop-blur-xs flex flex-col items-center justify-center px-8 text-center">
+                          <div className="flex items-center gap-2.5 mb-4">
+                            <span className="w-10 h-10 rounded-2xl bg-[#FAF0EC] border border-[#EBD5CC] text-[#8C3442] flex items-center justify-center">
+                              <Laptop className="w-5 h-5" />
+                            </span>
+                            <span className="w-10 h-10 rounded-2xl bg-[#FAF0EC] border border-[#EBD5CC] text-[#8C3442] flex items-center justify-center">
+                              <Smartphone className="w-5 h-5" />
+                            </span>
+                          </div>
+                          <p className="text-lg font-serif font-bold text-[#341118]">
+                            {item.title}
+                          </p>
+                          <p className="mt-1.5 text-xs text-[#8B6F76] max-w-xs">
+                            Pratinjau mockup Desktop &amp; Mobile segera ditambahkan.
+                          </p>
                         </div>
                       )}
                     </motion.div>
@@ -795,7 +902,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => {
-                        setActiveIdx(idx);
+                        onSelectItem(idx);
                         setMobileShowWeb(false);
                       }}
                       className={`w-full text-left py-4.5 flex items-center justify-between gap-4 transition-all cursor-pointer ${
@@ -863,7 +970,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
                             </ul>
 
                             {/* Minimal 6-Dot Color Swatch Previewer (only on Theme item) */}
-                            {item.mode === 'dual-phone' && (
+                            {item.hasPalettePreview && (
                               <div className="pt-1.5 flex items-center gap-3">
                                 <div
                                   className="flex items-center gap-2"
@@ -913,6 +1020,37 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({ chapter, onZoo
 
 export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () => {
   const [lightbox, setLightbox] = useState<LightboxPayload | null>(null);
+  const [chapterTabs, setChapterTabs] = useState<Record<string, number>>({
+    'babak-beranda': 0,
+    'babak-finansial': 0,
+    'babak-rencana': 0,
+    'babak-vendor': 0,
+    'babak-tamu': 0,
+    'babak-dokumen': 0,
+  });
+
+  const handleSelectFeatureTab = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    chapterId: string,
+    itemIdx: number
+  ) => {
+    e.preventDefault();
+    setChapterTabs((prev) => ({ ...prev, [chapterId]: itemIdx }));
+    window.history.replaceState(null, '', `${window.location.pathname}#${chapterId}`);
+    window.setTimeout(() => {
+      const target = document.getElementById(chapterId);
+      if (!target) return;
+      const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
+      const headerOffset = isDesktop
+        ? parseInt(
+            getComputedStyle(document.documentElement).getPropertyValue('--yp-header-h') || '76',
+            10
+          ) || 76
+        : 0;
+      const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }, 80);
+  };
 
   useEffect(() => {
     if (!lightbox) return;
@@ -930,57 +1068,113 @@ export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () 
 
   return (
     <div id="pilar-planner">
-      {/* 1. 3 CLEAN EDITORIAL FEATURE CHAPTERS (Hairline Accordion + Seamless Crossfade) */}
-      {EDITORIAL_CHAPTERS.map((chapter) => (
-        <EditorialChapterSection key={chapter.id} chapter={chapter} onZoom={setLightbox} />
-      ))}
-
-      {/* 2. QUIET 4-CARD CORE STRENGTHS STRIP */}
-      <section className="py-16 sm:py-20 bg-[#FAF6F1] border-t border-[#EFE3D8]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal y={18} className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-snug">
-              Nyaman Dipakai Berdua{' '}
-              <span className="font-editorial italic font-semibold text-[#7A2838]">
-                Hingga Hari-H
+      {/* =================================================================== */}
+      {/* 1. UNIFIED SECTION: RINGKASAN 10 FITUR + 4 KEUNGGULAN VISUAL 3D     */}
+      {/* =================================================================== */}
+      <section className="py-14 sm:py-18 lg:py-22 bg-white border-t border-[#EFE3D8] snap-start">
+        <div className="w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
+          {/* Editorial Header */}
+          <Reveal y={18} className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
+            <h2 className="text-[26px] min-[390px]:text-[29px] sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-[1.15]">
+              Semua Fitur Persiapan,{' '}
+              <span className="font-editorial italic font-semibold text-[#7A2838] block sm:inline">
+                dalam Satu Ruang
               </span>
             </h2>
           </Reveal>
 
-          <StaggerGroup
-            stagger={0.08}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
-          >
-            {CORE_HIGHLIGHTS.map((card) => {
-              const Icon = card.icon;
-              return (
+          {/* Part A: Clean Title-Only 12-Feature Directory (6 Balanced Domain Pairs, Native Smooth Anchor Links) */}
+          <Reveal y={16}>
+            <div className="bg-[#FAF6F1]/80 rounded-[24px] border border-[#EAE0D5] px-5 sm:px-8 lg:px-10 py-2 sm:py-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 md:gap-x-12 divide-y divide-[#EAE0D5] md:divide-y-0">
+                {FEATURE_OVERVIEW_LIST.map((feat, idx) => (
+                  <a
+                    key={feat.number}
+                    href={`#${feat.chapterId}`}
+                    onClick={(e) => handleSelectFeatureTab(e, feat.chapterId, feat.itemIdx)}
+                    className={`w-full py-3.5 sm:py-4 flex items-center justify-between gap-3 text-left transition-colors group cursor-pointer ${
+                      idx < FEATURE_OVERVIEW_LIST.length - 2
+                        ? 'md:border-b md:border-[#EAE0D5]'
+                        : ''
+                    }`}
+                  >
+                    <span className="flex items-baseline gap-3.5 min-w-0">
+                      <span className="font-serif italic font-bold text-xs text-[#8C3442] shrink-0 w-5">
+                        {feat.number}
+                      </span>
+                      <span className="text-[14px] sm:text-[15.5px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors leading-snug">
+                        {feat.title}
+                      </span>
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-[#C2A48B] group-hover:text-[#5C1F2B] group-hover:translate-x-1 shrink-0 transition-all" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Part B: Unified 4 Luxury Visual Advantage Cards (1 Crisp Sentence Each, Zero Sub-Description) */}
+          <div className="mt-12 sm:mt-14 lg:mt-16">
+            <Reveal y={14} className="text-center mb-6 sm:mb-8">
+              <h3 className="text-[22px] sm:text-2xl lg:text-[28px] font-serif font-bold text-[#341118] tracking-tight leading-[1.2]">
+                Lebih dari Sekadar Planner,{' '}
+                <span className="font-editorial italic font-semibold text-[#7A2838] block sm:inline">
+                  Dirancang untuk Ketenanganmu
+                </span>
+              </h3>
+            </Reveal>
+
+            <StaggerGroup
+              stagger={0.07}
+              className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+            >
+              {ADVANTAGE_CARDS.map((card) => (
                 <StaggerItem
                   key={card.number}
-                  y={20}
-                  className="bg-white rounded-[22px] border border-[#EAE0D5] p-6 shadow-[0_14px_34px_-24px_rgba(52,17,24,0.20)] flex flex-col justify-between"
+                  y={18}
+                  className="group bg-[#3B111B] rounded-[20px] sm:rounded-[26px] border border-[#C89B54]/30 overflow-hidden shadow-[0_20px_42px_-24px_rgba(44,12,20,0.48)] flex flex-col"
                 >
-                  <div>
-                    <div className="flex items-center justify-between mb-5">
-                      <span className="w-10 h-10 rounded-xl bg-[#FAF0EC] border border-[#EBD5CC] text-[#6A2330] flex items-center justify-center">
-                        <Icon className="w-[18px] h-[18px]" />
-                      </span>
-                      <span className="font-serif italic font-bold text-sm text-[#8C3442]">
-                        {card.number}
-                      </span>
-                    </div>
-                    <h3 className="text-base sm:text-lg font-serif font-bold text-[#341118] leading-snug mb-2">
-                      {card.title}
-                    </h3>
-                    <p className="text-xs sm:text-[13.5px] text-[#664D53] leading-relaxed">
-                      {card.desc}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#3B111B]">
+                    <img
+                      src={card.image}
+                      alt={card.alt}
+                      loading="lazy"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#3B111B] via-[#3B111B]/45 to-transparent"
+                    />
+                  </div>
+                  <div className="px-3.5 sm:px-5 pt-1 pb-4 sm:pb-6 flex-1 flex items-center justify-center text-center">
+                    <p className="text-[12px] sm:text-[14px] lg:text-[15px] font-serif font-semibold text-[#FAF3EB] leading-snug">
+                      {card.statement}
                     </p>
                   </div>
                 </StaggerItem>
-              );
-            })}
-          </StaggerGroup>
+              ))}
+            </StaggerGroup>
+          </div>
         </div>
       </section>
+
+      {/* =================================================================== */}
+      {/* 2. 3 CLEAN EDITORIAL FEATURE CHAPTERS (Mockup Deep-Dive)            */}
+      {/* =================================================================== */}
+      {EDITORIAL_CHAPTERS.map((chapter) => (
+        <EditorialChapterSection
+          key={chapter.id}
+          chapter={chapter}
+          activeIdx={chapterTabs[chapter.id] ?? 0}
+          onSelectItem={(idx) =>
+            setChapterTabs((prev) => ({
+              ...prev,
+              [chapter.id]: idx,
+            }))
+          }
+          onZoom={setLightbox}
+        />
+      ))}
 
       {/* FULL-SCREEN HD LIGHTBOX (Portaled to document.body to escape any ancestor transform/stacking context) */}
       {typeof document !== 'undefined' &&
