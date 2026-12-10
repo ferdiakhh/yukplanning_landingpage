@@ -6,11 +6,12 @@ import {
   MessageCircle,
   Sparkles,
 } from 'lucide-react';
-import { PillarWeddingPlanner } from './PillarWeddingPlanner';
-import { BudgetCalculator } from './BudgetCalculator';
+import { WeddingPlannerShowcase } from './WeddingPlannerShowcase';
+import { WeddingPlannerHeroMockup } from './WeddingPlannerHeroMockup';
 import { PillarInvitationQr } from './PillarInvitationQr';
 import { PillarDisposableCamera } from './PillarDisposableCamera';
 import { CtaBanner } from './CtaBanner';
+import { Reveal } from './MotionReveal';
 import { SUPPORT_WHATSAPP } from '../config/env';
 import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
 import { navigateTo, SERVICE_ROUTES, ServiceSlug } from '../utils/navigation';
@@ -18,10 +19,10 @@ import { navigateTo, SERVICE_ROUTES, ServiceSlug } from '../utils/navigation';
 interface ServiceDetailPageProps {
   slug: ServiceSlug;
   basePrice: number;
+  originalPrice?: number;
   sessionStatus: LandingSessionStatus;
   supportWhatsapp?: string;
   onOpenModal: () => void;
-  onOpenModalWithTarget: (target: number) => void;
   onOpenDashboard: () => void;
 }
 
@@ -120,10 +121,10 @@ const SERVICE_META: Record<ServiceSlug, ServiceMeta> = {
 export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   slug,
   basePrice,
+  originalPrice = 149000,
   sessionStatus,
   supportWhatsapp,
   onOpenModal,
-  onOpenModalWithTarget,
   onOpenDashboard,
 }) => {
   const meta = SERVICE_META[slug];
@@ -157,72 +158,86 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
     <div className="animate-fade-in">
       {/* Dedicated Service Hero */}
       <section
-        className={`pt-6 sm:pt-10 pb-14 sm:pb-20 border-b ${
+        className={`relative border-b ${
+          slug === 'wedding-planner'
+            ? 'mobile-hero-stage pt-7 sm:pt-9 pb-0 overflow-hidden flex flex-col snap-start lg:h-auto lg:min-h-[calc(100svh-var(--yp-header-h,80px))] lg:py-6 lg:overflow-visible lg:flex-row lg:items-center'
+            : 'pt-6 sm:pt-9 lg:pt-11 pb-12 sm:pb-16 lg:pb-18'
+        } ${
           meta.isDarkTheme
             ? 'film-grain-bg text-[#FAF3EB] border-[#E5A95C]/20'
             : 'bg-[#FAF6F1] text-[#341118] border-[#EFE3D8]'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Breadcrumb & Back Link */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
-            <a
-              href="/"
-              onClick={(e) => {
-                e.preventDefault();
-                navigateTo('/');
-              }}
-              className={`inline-flex items-center gap-2 text-xs font-semibold transition-colors ${
-                meta.isDarkTheme
-                  ? 'text-[#DECBC0] hover:text-white'
-                  : 'text-[#6A4E55] hover:text-[#341118]'
-              }`}
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Kembali ke Beranda</span>
-            </a>
-
+        <div
+          className={`w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 ${
+            slug === 'wedding-planner' ? 'flex-1 flex flex-col lg:block' : ''
+          }`}
+        >
+          <div
+            className={`${
+              slug === 'wedding-planner'
+                ? 'flex-1 flex flex-col justify-between gap-6 sm:gap-7 lg:grid lg:grid-cols-12 lg:items-center lg:gap-8 xl:gap-10'
+                : 'grid grid-cols-1 lg:grid-cols-12 items-center gap-9 lg:gap-12'
+            }`}
+          >
+            {/* Left Copy — Ultra-Clean 3-Element Mobile Hero, Editorial Left-Aligned Desktop */}
             <div
-              className={`text-[11px] font-medium flex items-center gap-2 ${
-                meta.isDarkTheme ? 'text-[#BCA497]' : 'text-[#8C6D73]'
+              className={`${
+                slug === 'wedding-planner'
+                  ? 'lg:col-span-5 text-center lg:text-left flex flex-col items-center lg:items-start space-y-3.5 sm:space-y-4 lg:space-y-6 pt-1 lg:pt-0 shrink-0'
+                  : 'lg:col-span-6 space-y-5'
               }`}
             >
-              <span>Beranda</span>
-              <span>/</span>
-              <span>Layanan</span>
-              <span>/</span>
-              <span className={meta.isDarkTheme ? 'text-[#F5CB86] font-semibold' : 'text-[#4A1721] font-semibold'}>
-                {meta.shortName}
-              </span>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-5">
-              <div className="flex flex-wrap items-center gap-2.5">
+              {/* Single Quiet Unified Breadcrumb + Service Index (Desktop only on Wedding Planner to keep Mobile ultra-clean) */}
+              <div
+                className={`items-center gap-2.5 text-xs ${
+                  slug === 'wedding-planner' ? 'hidden lg:flex' : 'flex'
+                }`}
+              >
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/');
+                  }}
+                  className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${
+                    meta.isDarkTheme
+                      ? 'text-[#DECBC0] hover:text-white'
+                      : 'text-[#7A5B62] hover:text-[#341118]'
+                  }`}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Beranda</span>
+                </a>
+                <span className={meta.isDarkTheme ? 'text-[#7C6369]' : 'text-[#D8C3B5]'}>/</span>
+                <span
+                  className={`font-serif italic font-bold ${
+                    meta.isDarkTheme ? 'text-[#E5A95C]' : 'text-[#8C3442]'
+                  }`}
+                >
+                  {meta.number}
+                </span>
                 <span
                   className={`text-[11px] font-bold uppercase tracking-[0.18em] ${
                     meta.isDarkTheme ? 'text-[#E5A95C]' : 'text-[#9A6E4A]'
                   }`}
                 >
-                  {meta.eyebrow}
-                </span>
-                <span
-                  className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${meta.statusClass}`}
-                >
-                  {meta.status}
+                  {slug === 'wedding-planner' ? 'Wedding Planner' : meta.shortName}
                 </span>
               </div>
 
               <h1
-                className={`text-3xl sm:text-5xl font-serif font-bold tracking-tight leading-[1.12] ${
+                className={`${
+                  slug === 'wedding-planner'
+                    ? 'text-[34px] min-[390px]:text-[37px] sm:text-[44px] lg:text-[46px] xl:text-[52px] leading-[1.08] lg:leading-[1.12]'
+                    : 'text-3xl sm:text-[44px] lg:text-[48px] leading-[1.12]'
+                } font-serif font-bold tracking-tight ${
                   meta.isDarkTheme ? 'text-white' : 'text-[#341118]'
                 }`}
               >
                 {meta.title}{' '}
                 <span
-                  className={`font-editorial italic font-semibold block sm:inline ${
+                  className={`font-editorial italic font-semibold block ${
                     meta.isDarkTheme ? 'text-[#F2C379]' : 'text-[#7A2838]'
                   }`}
                 >
@@ -230,38 +245,59 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 </span>
               </h1>
 
-              <p
-                className={`text-sm sm:text-base leading-relaxed max-w-xl ${
-                  meta.isDarkTheme ? 'text-[#DCCBC2]' : 'text-[#63484F]'
+              {slug === 'wedding-planner' ? (
+                <>
+                  <p className="lg:hidden text-[13.5px] sm:text-[15px] leading-relaxed max-w-[310px] sm:max-w-md text-[#664C53]">
+                    Atur tabungan, anggaran vendor, hingga 112 checklist pernikahan dalam satu
+                    ruang.
+                  </p>
+                  <p className="hidden lg:block text-base leading-relaxed max-w-lg text-[#664C53]">
+                    {meta.description}
+                  </p>
+                </>
+              ) : (
+                <p
+                  className={`text-sm sm:text-base leading-relaxed max-w-lg ${
+                    meta.isDarkTheme ? 'text-[#DCCBC2]' : 'text-[#664C53]'
+                  }`}
+                >
+                  {meta.description}
+                </p>
+              )}
+
+              {/* Show highlights only on non-wedding-planner services until they get their own clean redesign */}
+              {slug !== 'wedding-planner' && (
+                <ul className="space-y-2 pt-1">
+                  {meta.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className={`flex items-start gap-2.5 text-xs sm:text-sm ${
+                        meta.isDarkTheme ? 'text-[#EFE1D8]' : 'text-[#4C3238]'
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`w-4 h-4 shrink-0 mt-0.5 ${
+                          meta.isDarkTheme ? 'text-[#E5A95C]' : 'text-[#3D6E4A]'
+                        }`}
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {/* Service Hero CTAs — Matching Homepage Pill + Underlined Text Link */}
+              <div
+                className={`flex flex-wrap items-center gap-x-7 gap-y-3 pt-1.5 ${
+                  slug === 'wedding-planner' ? 'w-full justify-center lg:justify-start' : ''
                 }`}
               >
-                {meta.description}
-              </p>
-
-              <ul className="space-y-2 pt-1">
-                {meta.highlights.map((item) => (
-                  <li
-                    key={item}
-                    className={`flex items-start gap-2.5 text-xs sm:text-sm ${
-                      meta.isDarkTheme ? 'text-[#EFE1D8]' : 'text-[#4C3238]'
-                    }`}
-                  >
-                    <CheckCircle2
-                      className={`w-4 h-4 shrink-0 mt-0.5 ${
-                        meta.isDarkTheme ? 'text-[#E5A95C]' : 'text-[#3D6E4A]'
-                      }`}
-                    />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Service Hero CTAs */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={handlePrimaryCta}
-                  className={`px-6 py-3.5 text-sm font-bold rounded-xl shadow-lg transition-all flex items-center gap-2 cursor-pointer ${
+                  className={`${
+                    slug === 'wedding-planner' ? 'w-full max-w-[310px] lg:w-auto lg:max-w-none ' : ''
+                  }px-7 py-3.5 text-sm font-bold rounded-full shadow-[0_14px_30px_-10px_rgba(92,31,43,0.4)] transition-all inline-flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
                     meta.isDarkTheme
                       ? 'bg-gradient-to-r from-[#E5A95C] to-[#F3CA83] hover:from-[#F3CA83] hover:to-[#FCE1AE] text-[#24130C]'
                       : sessionStatus === 'active'
@@ -275,18 +311,24 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                       <span>Daftar Early Access via WhatsApp</span>
                     </>
                   ) : (
-                    <>
-                      <span>
-                        {sessionStatus === 'active'
-                          ? 'Masuk ke Dashboard Anda'
-                          : `Mulai All-in-One — ${formattedPrice}`}
-                      </span>
-                      <ArrowRight className="w-4 h-4" />
-                    </>
+                    <span>
+                      {sessionStatus === 'active'
+                        ? 'Masuk ke Dashboard'
+                        : `Mulai Sekarang — ${formattedPrice}`}
+                    </span>
                   )}
                 </button>
 
-                {slug !== 'moment-camera' ? (
+                {slug === 'wedding-planner' ? (
+                  <a
+                    href="#pilar-planner"
+                    className="hidden lg:inline-flex items-center text-sm font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors py-2"
+                  >
+                    <span className="border-b border-[#C89B54]/70 hover:border-[#5C1F2B] pb-0.5 transition-colors">
+                      Lihat Fitur Lengkap
+                    </span>
+                  </a>
+                ) : slug !== 'moment-camera' ? (
                   <a
                     href={waHref}
                     target={cleanPhone ? '_blank' : undefined}
@@ -299,7 +341,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                           }
                         : undefined
                     }
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-xl text-sm font-semibold text-[#4A1721] bg-white hover:bg-[#F6EBE4] border border-[#DFC4A6] transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-sm font-semibold text-[#4A1721] bg-white hover:bg-[#F6EBE4] border border-[#DFC4A6] transition-colors"
                   >
                     <MessageCircle className="w-4 h-4 text-[#208A47]" />
                     <span>Tanya Harga Satuan</span>
@@ -311,32 +353,58 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                       e.preventDefault();
                       navigateTo('/#harga');
                     }}
-                    className="inline-flex items-center gap-1.5 px-5 py-3.5 rounded-xl text-sm font-semibold text-[#F5E7DD] bg-white/10 hover:bg-white/15 border border-white/15 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#F5E7DD] hover:text-white transition-colors"
                   >
-                    <span>Lihat Paket All-in-One</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span className="border-b border-[#E5A95C]/60 pb-0.5">
+                      Lihat Paket All-in-One
+                    </span>
                   </a>
                 )}
               </div>
+
+              {/* Quiet Single-Line Micro-Assurance (Desktop only — Mobile stays ultra-clean 3-element stack) */}
+              {slug === 'wedding-planner' && (
+                <p className="hidden lg:block text-xs text-[#7B5F66] pt-1">
+                  Tersedia di <strong className="text-[#341118]">Web &amp; Android</strong> · Sekali
+                  bayar selamanya, tanpa biaya bulanan
+                </p>
+              )}
             </div>
 
-            {/* Right Clean Studio Mockup Visual */}
-            <div className="lg:col-span-6">
-              <div className="relative">
-                <div
-                  aria-hidden="true"
-                  className={`hidden sm:block absolute -inset-2 rounded-[30px] border pointer-events-none ${
-                    meta.isDarkTheme ? 'border-[#E5A95C]/30' : 'border-[#E5D2BE]/80'
-                  }`}
-                />
-                <div className="relative rounded-[24px] overflow-hidden shadow-[0_28px_64px_-24px_rgba(30,10,16,0.42)] aspect-[4/3] bg-[#221015]">
-                  <img
-                    src={meta.mockupImage}
-                    alt={meta.mockupAlt}
-                    className="w-full h-full object-cover"
+            {/* Right Visual: Mobile Half-Peek Zoomed 3D iPhone Deck / Desktop MacBook + 3D Deck */}
+            <div
+              className={
+                slug === 'wedding-planner'
+                  ? 'flex-1 min-h-0 flex flex-col justify-end lg:block lg:col-span-7'
+                  : 'lg:col-span-6'
+              }
+            >
+              {slug === 'wedding-planner' ? (
+                <Reveal
+                  immediate
+                  y={18}
+                  duration={0.75}
+                  className="flex-1 flex flex-col justify-end lg:block"
+                >
+                  <WeddingPlannerHeroMockup />
+                </Reveal>
+              ) : (
+                <div className="relative">
+                  <div
+                    aria-hidden="true"
+                    className={`hidden sm:block absolute -inset-2 rounded-[30px] border pointer-events-none ${
+                      meta.isDarkTheme ? 'border-[#E5A95C]/30' : 'border-[#E5D2BE]/80'
+                    }`}
                   />
+                  <div className="relative rounded-[24px] overflow-hidden shadow-[0_28px_64px_-24px_rgba(30,10,16,0.42)] aspect-[4/3] bg-[#221015]">
+                    <img
+                      src={meta.mockupImage}
+                      alt={meta.mockupAlt}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
@@ -344,26 +412,35 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
 
       {/* Interactive Deep-Dive Showcase per Service */}
       {slug === 'wedding-planner' && (
-        <>
-          <PillarWeddingPlanner onOpenModal={onOpenModal} />
-          <BudgetCalculator onOpenModalWithTarget={onOpenModalWithTarget} />
-        </>
+        <WeddingPlannerShowcase
+          basePrice={basePrice}
+          originalPrice={originalPrice}
+          sessionStatus={sessionStatus}
+          waHref={waHref}
+          cleanPhone={cleanPhone}
+          onOpenModal={onOpenModal}
+          onOpenDashboard={onOpenDashboard}
+        />
       )}
 
       {slug === 'undangan-digital' && <PillarInvitationQr onOpenModal={onOpenModal} />}
 
       {slug === 'moment-camera' && <PillarDisposableCamera supportWhatsapp={supportWhatsapp} />}
 
-      {/* Cross-Link to Other Services in YukPlanning Ecosystem */}
-      <section className="py-16 sm:py-20 bg-[#FAF6F1] border-t border-[#EFE3D8]">
+      {/* Cross-Link to Other Services */}
+      <section
+        className={`py-16 sm:py-20 border-t border-[#EFE3D8] ${
+          slug === 'wedding-planner' ? 'bg-white' : 'bg-[#FAF6F1]'
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A6E4A] mb-1.5">
-                Lengkapi Ekosistem Pernikahanmu
+                Lengkapi Hari Bahagiamu
               </p>
               <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#341118]">
-                Jelajahi Layanan YukPlanning Lainnya
+                Layanan YukPlanning Lainnya
               </h2>
             </div>
             <a
@@ -372,55 +449,100 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 e.preventDefault();
                 navigateTo('/#harga');
               }}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#5C1F2B] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors"
             >
-              <span>Bandingkan Paket All-in-One &amp; Satuan</span>
-              <ArrowRight className="w-4 h-4" />
+              <span className="border-b border-[#C89B54]/70 pb-0.5">Lihat Semua Paket</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {otherServices.map((other) => (
-              <a
-                key={other.slug}
-                href={SERVICE_ROUTES[other.slug]}
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo(SERVICE_ROUTES[other.slug]);
-                }}
-                className="group bg-white rounded-2xl border border-[#EAE0D5] hover:border-[#C89B54] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row"
-              >
-                <div className="sm:w-48 aspect-[16/10] sm:aspect-auto shrink-0 overflow-hidden bg-[#261217]">
-                  <img
-                    src={other.photoPreview}
-                    alt={other.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-xs font-serif italic font-bold text-[#7A2838]">
-                        {other.number}
-                      </span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A6E4A]">
-                        {other.status}
-                      </span>
+            {otherServices.map((other) => {
+              const isComingSoon = other.slug === 'moment-camera';
+              if (isComingSoon) {
+                return (
+                  <div
+                    key={other.slug}
+                    className={`${
+                      slug === 'wedding-planner' ? 'bg-[#FAF6F1]/85' : 'bg-white/75'
+                    } rounded-2xl border border-[#EAE0D5] overflow-hidden flex flex-col sm:flex-row opacity-85 select-none`}
+                  >
+                    <div className="sm:w-48 aspect-[16/10] sm:aspect-auto shrink-0 overflow-hidden bg-[#261217]">
+                      <img
+                        src={other.photoPreview}
+                        alt={other.title}
+                        className="w-full h-full object-cover"
+                      />
                     </div>
-                    <h3 className="text-lg font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
-                      {other.title} {other.titleItalic}
-                    </h3>
-                    <p className="text-xs text-[#6B5057] mt-1 leading-relaxed">
-                      {other.shortSummary}
-                    </p>
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <span className="text-xs font-serif italic font-bold text-[#9A6E4A]">
+                            {other.number}
+                          </span>
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#F5EFEA] text-[#8A6D55] border border-[#E5D7C8]">
+                            Coming Soon
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-serif font-bold text-[#341118]">
+                          {other.title}
+                        </h3>
+                        <p className="text-xs text-[#6B5057] mt-1 leading-relaxed">
+                          {other.shortSummary}
+                        </p>
+                      </div>
+                      <div className="mt-4 text-xs font-semibold text-[#9A7E85]">
+                        Segera Hadir di YukPlanning
+                      </div>
+                    </div>
                   </div>
-                  <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#4A1721]">
-                    <span>Buka Halaman Layanan</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#9A6E4A] group-hover:translate-x-1 transition-transform" />
+                );
+              }
+
+              return (
+                <a
+                  key={other.slug}
+                  href={SERVICE_ROUTES[other.slug]}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(SERVICE_ROUTES[other.slug]);
+                  }}
+                  className={`group ${
+                    slug === 'wedding-planner' ? 'bg-[#FAF6F1]' : 'bg-white'
+                  } rounded-2xl border border-[#EAE0D5] hover:border-[#C89B54] overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row`}
+                >
+                  <div className="sm:w-48 aspect-[16/10] sm:aspect-auto shrink-0 overflow-hidden bg-[#261217]">
+                    <img
+                      src={other.photoPreview}
+                      alt={other.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
                   </div>
-                </div>
-              </a>
-            ))}
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="text-xs font-serif italic font-bold text-[#7A2838]">
+                          {other.number}
+                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A6E4A]">
+                          {other.status}
+                        </span>
+                      </div>
+                      <h3 className="text-lg font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
+                        {other.title} {other.titleItalic}
+                      </h3>
+                      <p className="text-xs text-[#6B5057] mt-1 leading-relaxed">
+                        {other.shortSummary}
+                      </p>
+                    </div>
+                    <div className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#4A1721]">
+                      <span>Pelajari Layanan</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#9A6E4A] group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>

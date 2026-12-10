@@ -303,13 +303,6 @@ export default function App() {
     [systemStatus.maintenance_mode]
   );
 
-  const handleOpenModalWithTarget = useCallback(
-    (_target: number) => {
-      handleGoToCheckout();
-    },
-    [handleGoToCheckout]
-  );
-
   const handleSelectPlan = useCallback(
     (planName: string) => {
       handleGoToCheckout({ planName });
@@ -515,10 +508,10 @@ export default function App() {
               <ServiceDetailPage
                 slug={route.slug}
                 basePrice={systemStatus.lifetime_price_idr}
+                originalPrice={systemStatus.original_price_idr}
                 sessionStatus={sessionStatus}
                 supportWhatsapp={systemStatus.support_whatsapp}
                 onOpenModal={() => handleGoToCheckout()}
-                onOpenModalWithTarget={handleOpenModalWithTarget}
                 onOpenDashboard={() => void handleOpenDashboard()}
               />
             ) : (
@@ -569,15 +562,21 @@ export default function App() {
           <Footer supportWhatsapp={systemStatus.support_whatsapp} />
 
           {/* Anti-Overlap Floating Helpers */}
-          <StickyBottomCta
-            onOpenModal={() =>
-              handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
+          <div
+            className={
+              route.page === 'service' && route.slug === 'wedding-planner' ? 'hidden lg:block' : ''
             }
-            hidden={showPendingFloatingCard}
-            sessionStatus={sessionStatus}
-            basePrice={systemStatus.lifetime_price_idr}
-            onOpenDashboard={() => void handleOpenDashboard()}
-          />
+          >
+            <StickyBottomCta
+              onOpenModal={() =>
+                handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
+              }
+              hidden={showPendingFloatingCard}
+              sessionStatus={sessionStatus}
+              basePrice={systemStatus.lifetime_price_idr}
+              onOpenDashboard={() => void handleOpenDashboard()}
+            />
+          </div>
 
           <FloatingWhatsAppButton
             supportWhatsapp={systemStatus.support_whatsapp}

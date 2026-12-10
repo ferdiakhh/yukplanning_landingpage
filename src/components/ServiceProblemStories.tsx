@@ -190,6 +190,52 @@ export const ServiceProblemStories: React.FC = () => {
     navigateTo(SERVICE_ROUTES[slug]);
   };
 
+  /**
+   * Bespoke Studio Trio Composition for Band 01 (Wedding Planner):
+   * Center Silver MacBook Pro (Beranda) flanked by 2 delicately angled iPhones
+   * (Left: 112 Checklist / Todo, Right: Tabungan Bersama) representing couple sync.
+   */
+  const renderWeddingPlannerStudioStage = () => (
+    <div
+      className="relative w-full h-full overflow-hidden flex items-center justify-center"
+      style={{
+        background:
+          'radial-gradient(ellipse 75% 65% at 22% 18%, rgba(255, 250, 244, 0.92) 0%, rgba(255, 250, 244, 0) 62%), radial-gradient(ellipse 70% 60% at 85% 88%, rgba(226, 188, 182, 0.45) 0%, transparent 65%), linear-gradient(145deg, #FDF8F5 0%, #F6E9E4 54%, #EEDBD5 100%)',
+      }}
+    >
+      {/* Subtle Champagne Editorial Arch Accent in Backdrop */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-[14%] top-[8%] bottom-[-18%] rounded-t-full border border-[#D4B39A]/45 pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-[10%] inset-x-[12%] h-7 rounded-full blur-2xl bg-[#3D141E]/18 pointer-events-none"
+      />
+
+      {/* Center Midground: Silver MacBook Pro (Beranda Dashboard) */}
+      <img
+        src="/images/mockups/web/mockup-web-beranda.png"
+        alt="Tampilan Web Beranda Wedding Planner YukPlanning"
+        className="relative z-10 w-[85%] sm:w-[86%] h-auto -translate-y-[5%] drop-shadow-[0_18px_28px_rgba(46,16,23,0.22)] transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+      />
+
+      {/* Left Foreground: Partner's iPhone (10 Milestone & 112 Checklist) */}
+      <img
+        src="/images/mockups/mobile/mockup-mobile-todo.png"
+        alt="Tampilan Mobile 10 Milestone dan 112 Checklist YukPlanning"
+        className="absolute z-20 left-[3.5%] sm:left-[4%] bottom-[4%] w-[24.5%] sm:w-[25%] h-auto -rotate-[4deg] drop-shadow-[0_18px_26px_rgba(42,13,20,0.28)] transition-transform duration-700 ease-out group-hover:-rotate-[2deg] group-hover:-translate-y-1.5"
+      />
+
+      {/* Right Foreground: Couple's iPhone (Tabungan Komitmen Bersama) */}
+      <img
+        src="/images/mockups/mobile/mockup-mobile-tabungan.png"
+        alt="Tampilan Mobile Tabungan Bersama YukPlanning"
+        className="absolute z-30 right-[3.5%] sm:right-[4%] bottom-[2.5%] w-[27%] sm:w-[27.5%] h-auto rotate-[3.5deg] drop-shadow-[0_22px_32px_rgba(42,13,20,0.32)] transition-transform duration-700 ease-out group-hover:rotate-[1.5deg] group-hover:-translate-y-2"
+      />
+    </div>
+  );
+
   return (
     <div id="pengenalan-layanan">
       {/* Dedicated Standalone Editorial Chapter Opener with Vertical Rotating Pain Points */}
@@ -396,11 +442,15 @@ export const ServiceProblemStories: React.FC = () => {
                       onClick={(e) => handleOpenService(e, story.slug)}
                       className={`group block relative rounded-[22px] lg:rounded-[24px] overflow-hidden border shadow-[0_24px_56px_-24px_rgba(24,10,14,0.28)] aspect-[16/11] sm:aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
                     >
-                      <img
-                        src={story.image}
-                        alt={story.imageAlt}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
-                      />
+                      {story.slug === 'wedding-planner' ? (
+                        renderWeddingPlannerStudioStage()
+                      ) : (
+                        <img
+                          src={story.image}
+                          alt={story.imageAlt}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
+                        />
+                      )}
                     </a>
                   )}
                 </ParallaxFrame>

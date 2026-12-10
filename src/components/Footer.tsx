@@ -72,18 +72,6 @@ export const Footer: React.FC<FooterProps> = ({ supportWhatsapp }) => {
                   YukMoment (Coming Soon)
                 </span>
               </li>
-              <li>
-                <a
-                  href={`${SERVICE_ROUTES['wedding-planner']}#simulasi`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    navigateTo(`${SERVICE_ROUTES['wedding-planner']}#simulasi`);
-                  }}
-                  className="hover:text-white transition-colors"
-                >
-                  Kalkulator Bujet Nikah
-                </a>
-              </li>
             </ul>
           </div>
 
