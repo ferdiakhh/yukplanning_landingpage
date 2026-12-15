@@ -158,6 +158,42 @@
   animation: soft-float 4.6s ease-in-out infinite;
 }
 
+/* Editorial cascading gold double-chevron scroll cue */
+@keyframes scroll-chevron-cascade {
+  0% {
+    opacity: 0.25;
+    transform: translateY(-2px);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(1.5px);
+  }
+  80% {
+    opacity: 0.3;
+    transform: translateY(3.5px);
+  }
+  100% {
+    opacity: 0.25;
+    transform: translateY(-2px);
+  }
+}
+
+.animate-scroll-chevron-1 {
+  animation: scroll-chevron-cascade 1.85s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.animate-scroll-chevron-2 {
+  animation: scroll-chevron-cascade 1.85s cubic-bezier(0.45, 0, 0.55, 1) 0.26s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-scroll-chevron-1,
+  .animate-scroll-chevron-2 {
+    animation: none;
+    opacity: 0.9;
+  }
+}
+
 /* Hide horizontal scrollbar on clean quick-nav pill ribbons */
 .no-scrollbar::-webkit-scrollbar {
   display: none;

@@ -6,7 +6,6 @@ import {
   CreditCard,
   ExternalLink,
   Loader2,
-  LogOut,
   Mail,
   ShieldCheck,
   Sparkles,
@@ -28,13 +27,13 @@ interface SessionRecoveryBannerProps {
   onPayNowDirect: () => void;
   onOpenModal: () => void;
   onOpenDashboard: () => void;
-  onLogout: () => void;
   onDismissBanner?: () => void;
 }
 
 /**
- * Sticky Top Recovery Bar: tampil ramping dan tidak mengganggu di bagian paling atas halaman
- * ketika pengunjung memiliki sesi tertunda (OTP / Invoice Pending) atau sudah aktif (Lifetime).
+ * Slim 1-Line Editorial Status Ribbon: dirender menyatu di dalam <header> (slot yang sama
+ * dengan promo ribbon) sehingga tingginya ikut terukur oleh --yp-header-h dan tidak pernah
+ * memotong Hero Mobile maupun merusak animasi Smart Header.
  */
 export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
   status,
@@ -44,7 +43,6 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
   onPayNowDirect,
   onOpenModal,
   onOpenDashboard,
-  onLogout,
   onDismissBanner,
 }) => {
   const [countdownLabel, setCountdownLabel] = useState<string | null>(() =>
@@ -64,90 +62,55 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
     return () => clearInterval(t);
   }, [status, pendingOrder?.expires_at]);
 
-  if (!user || status === 'guest' || status === 'unpaid') return null;
+  if (!user || status === 'guest') return null;
 
-  // 1. Invoice PENDING Aktif
+  // 1. Invoice PENDING Aktif — 1 baris ramping & tenang (tanpa invoice kepotong & tanpa tombol dobel)
   if (status === 'pending_payment' && pendingOrder) {
     return (
-      <div className="sticky top-0 z-[55] bg-gradient-to-r from-[#4A1721] via-[#6A2330] to-[#4A1721] text-white border-b border-[#E8C5A0]/25 shadow-sm">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div className="bg-gradient-to-r from-[#3B121B] via-[#5A1D2A] to-[#3B121B] text-[#FAF3EC] border-b border-[#C89B54]/25">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F7DF94] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[#F7DF94]" />
+            <span className="relative flex h-1.5 w-1.5 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F4DDB0] opacity-75" />
+              <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#F4DDB0]" />
             </span>
-            <span className="truncate">
-              <strong className="text-[#FCE9B8]">Pembayaran Tertunda:</strong>{' '}
-              <span className="font-mono text-[11px] opacity-95">{pendingOrder.invoice_number}</span>{' '}
-              <span className="hidden sm:inline opacity-90">
-                ({formatRupiah(pendingOrder.amount)})
-              </span>
+
+            {/* Mobile concise copy */}
+            <span className="sm:hidden truncate font-medium text-[#FAF3EC]">
+              Tagihan aktif · <strong className="text-[#F4DDB0]">{formatRupiah(pendingOrder.amount)}</strong>
             </span>
+
+            {/* Desktop fuller editorial copy */}
+            <span className="hidden sm:inline truncate text-[#FAF3EC]/95">
+              <strong className="text-[#F4DDB0]">Pembayaran tertunda:</strong>{' '}
+              <span className="font-mono text-[11px] text-[#FAF3EC]/85">
+                {pendingOrder.invoice_number}
+              </span>{' '}
+              · <strong>{formatRupiah(pendingOrder.amount)}</strong>
+            </span>
+
             {countdownLabel && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 text-[#FCE9B8] font-mono text-[10.5px] font-bold shrink-0">
-                <Clock className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/10 border border-[#E7C893]/25 text-[#F4DDB0] font-mono text-[10px] font-bold shrink-0">
+                <Clock className="w-2.5 h-2.5" />
                 <span>{countdownLabel}</span>
               </span>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <button
               type="button"
               onClick={onOpenModal}
-              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#FDE8EC] hover:bg-white/10 transition-colors cursor-pointer"
+              className="hidden sm:inline text-[11px] font-medium text-[#F4E3D7]/85 hover:text-white transition-colors cursor-pointer"
             >
               Detail
             </button>
             <button
               type="button"
               onClick={onPayNowDirect}
-              className="px-3 py-1 rounded-lg bg-[#FCE9B8] hover:bg-white text-[#4A1721] text-[11px] font-extrabold transition-colors inline-flex items-center gap-1 shadow-xs cursor-pointer"
+              className="inline-flex items-center gap-1 font-bold text-[#F4DDB0] hover:text-white underline decoration-[#C89B54]/75 underline-offset-4 transition-colors cursor-pointer whitespace-nowrap"
             >
-              <span>Bayar Sekarang</span>
-              <ExternalLink className="w-3 h-3" />
-            </button>
-            <button
-              type="button"
-              onClick={onLogout}
-              title="Keluar / Ganti Akun"
-              aria-label="Keluar / Ganti Akun"
-              className="p-1 rounded-lg text-[#FDE8EC]/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // 2. Belum Verifikasi OTP Email
-  if (status === 'unverified') {
-    return (
-      <div className="sticky top-0 z-[55] bg-[#FFF5F6] text-[#5C222D] border-b border-[#F2CFD5]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2 min-w-0">
-            <Mail className="w-3.5 h-3.5 text-[#9E5564] shrink-0" />
-            <span className="truncate">
-              Akun <strong>{user.email}</strong> menunggu verifikasi kode OTP 6 digit.
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
-            <button
-              type="button"
-              onClick={onLogout}
-              className="px-2 py-1 rounded-lg text-[11px] font-semibold text-[#8C5E68] hover:text-[#3B151C] hover:bg-[#F5E4E7] inline-flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3 h-3" />
-              <span className="hidden sm:inline">Ganti Akun</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenModal}
-              className="px-3 py-1 rounded-lg bg-[#6A2330] hover:bg-[#521A24] text-white text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <span>Masukkan OTP</span>
+              <span>Bayar</span>
               <ArrowRight className="w-3 h-3" />
             </button>
           </div>
@@ -156,38 +119,85 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
     );
   }
 
-  // 3. Sudah Lunas / Aktif Selamanya
-  if (status === 'active') {
+  // 2. Belum Verifikasi OTP Email — 1 baris ramping
+  if (status === 'unverified') {
     return (
-      <div className="sticky top-0 z-[55] bg-[#EDF7EE] text-[#1E5631] border-b border-[#C6E4C9]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-2 text-xs">
+      <div className="bg-[#4A1721] text-[#FAF3EC] border-b border-[#C89B54]/25">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
           <div className="flex items-center gap-2 min-w-0">
-            <CheckCircle2 className="w-3.5 h-3.5 text-[#2A7545] shrink-0" />
-            <span className="truncate">
-              Halo <strong>{user.display_name}</strong>! Akses Lifetime ({user.email}) sudah{' '}
-              <strong>Aktif Selamanya</strong>.
+            <Mail className="w-3.5 h-3.5 text-[#E7C893] shrink-0" />
+            <span className="sm:hidden truncate font-medium">Email belum diverifikasi OTP</span>
+            <span className="hidden sm:inline truncate">
+              Akun <strong className="text-[#F4DDB0]">{user.email}</strong> menunggu verifikasi kode
+              OTP 6 digit.
             </span>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={onLogout}
-              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#1E5631]/80 hover:text-[#1E5631] hover:bg-[#2A7545]/10 inline-flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <LogOut className="w-3 h-3" />
-              <span>Ganti Akun</span>
-            </button>
+          <button
+            type="button"
+            onClick={onOpenModal}
+            className="inline-flex items-center gap-1 font-bold text-[#F4DDB0] hover:text-white underline decoration-[#C89B54]/75 underline-offset-4 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <span>Verifikasi</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 2b. Akun Terverifikasi OTP, Belum Memilih Layanan / Paket — 1 baris ramping
+  if (status === 'unpaid') {
+    return (
+      <div className="bg-gradient-to-r from-[#3B121B] via-[#531926] to-[#3B121B] text-[#FAF3EC] border-b border-[#C89B54]/25">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-3.5 h-3.5 text-[#E7C893] shrink-0" />
+            <span className="sm:hidden truncate font-medium">
+              Akun aktif · Belum pilih layanan
+            </span>
+            <span className="hidden sm:inline truncate">
+              Akun <strong className="text-[#F4DDB0]">{user.display_name}</strong> sudah
+              terverifikasi — pilih layanan untuk mulai.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenModal}
+            className="inline-flex items-center gap-1 font-bold text-[#F4DDB0] hover:text-white underline decoration-[#C89B54]/75 underline-offset-4 transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+          >
+            <span>Pilih Layanan</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 3. Sudah Lunas / Aktif Selamanya — 1 baris ramping
+  if (status === 'active') {
+    return (
+      <div className="bg-[#1F4E30] text-[#EFF8F2] border-b border-[#86C79A]/25">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <CheckCircle2 className="w-3.5 h-3.5 text-[#A7E6BA] shrink-0" />
+            <span className="sm:hidden truncate font-medium">Paket All-in-One sudah aktif</span>
+            <span className="hidden sm:inline truncate">
+              Halo <strong>{user.display_name}</strong> · Paket All-in-One Lifetime sudah{' '}
+              <strong className="text-[#B8F0C9]">Aktif Selamanya</strong>.
+            </span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               disabled={isOpeningDashboard}
               onClick={onOpenDashboard}
-              className="px-3 py-1 rounded-lg bg-[#2A7545] hover:bg-[#215E37] disabled:opacity-60 text-white text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1 font-bold text-[#C6F6D5] hover:text-white underline decoration-[#86C79A]/70 underline-offset-4 transition-colors cursor-pointer disabled:opacity-60 whitespace-nowrap"
             >
               {isOpeningDashboard ? (
                 <Loader2 className="w-3 h-3 animate-spin" />
               ) : (
                 <>
-                  <span>Masuk Dashboard</span>
+                  <span>Buka App</span>
                   <ArrowRight className="w-3 h-3" />
                 </>
               )}
@@ -197,7 +207,7 @@ export const SessionRecoveryBanner: React.FC<SessionRecoveryBannerProps> = ({
                 type="button"
                 onClick={onDismissBanner}
                 aria-label="Tutup banner"
-                className="p-1 rounded-md text-[#2A7545]/70 hover:text-[#1E5631] hover:bg-[#2A7545]/10 cursor-pointer"
+                className="p-0.5 rounded text-[#C6F6D5]/75 hover:text-white cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

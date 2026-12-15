@@ -30,12 +30,15 @@ import {
   openDashboardWithHandoff,
   saveStoredSession,
 } from '../utils/onboardingSession';
-import { AUTH_ROUTES, navigateTo } from '../utils/navigation';
+import { ServicePlanCode } from '../config/catalog';
+import { AUTH_ROUTES, buildAuthRoute, navigateTo } from '../utils/navigation';
 import { YukPlanningLogo } from './YukPlanningLogo';
 
 interface LoginPageProps {
   initialEmail?: string;
   loggedOutNotice?: boolean;
+  nextPath?: string;
+  planCode?: ServicePlanCode;
   sessionStatus: LandingSessionStatus;
   storedSession: StoredSession | null;
   paidDashboardUrl?: string;
@@ -65,6 +68,8 @@ const SHOWCASE_PILLARS = [
 export const LoginPage: React.FC<LoginPageProps> = ({
   initialEmail = '',
   loggedOutNotice = false,
+  nextPath,
+  planCode,
   sessionStatus,
   storedSession,
   paidDashboardUrl,
@@ -101,14 +106,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     }
   }, [loggedOutNotice]);
 
-  // If user is already logged in with incomplete onboarding/payment, route smoothly to /checkout
+  const resolvePostLoginUnpaidTarget = () => {
+    if (nextPath && nextPath.startsWith(AUTH_ROUTES.checkout)) {
+      return buildAuthRoute(AUTH_ROUTES.checkout, { planCode });
+    }
+    return buildAuthRoute(AUTH_ROUTES.selectService, { planCode });
+  };
+
+  // If user is already logged in with incomplete onboarding/payment, route smoothly
   useEffect(() => {
     if (!storedSession) return;
-    if (sessionStatus === 'unverified' || sessionStatus === 'unpaid') {
-      navigateTo(AUTH_ROUTES.checkout);
+    if (sessionStatus === 'unverified') {
+      navigateTo(buildAuthRoute(AUTH_ROUTES.register, { nextPath, planCode }));
+    } else if (sessionStatus === 'unpaid') {
+      navigateTo(resolvePostLoginUnpaidTarget());
     } else if (sessionStatus === 'pending_payment') {
-      navigateTo(`${AUTH_ROUTES.checkout}?waiting=1`);
+      navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true, planCode }));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionStatus, storedSession]);
 
   // Countdown for login rate-limit (HTTP 429)
@@ -199,9 +214,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       };
       saveStoredSession(loggedSession, true);
 
-      // 1. Belum verifikasi OTP email -> langsung ke Step 2 di /checkout
+      // 1. Belum verifikasi OTP email -> langsung ke Step 2 di /daftar
       if (!loggedSession.user.is_email_verified) {
-        navigateTo(AUTH_ROUTES.checkout);
+        navigateTo(buildAuthRoute(AUTH_ROUTES.register, { nextPath, planCode }));
         return;
       }
 
@@ -238,15 +253,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           }
           const latest = orderData?.active_order;
           if (latest && latest.status === 'PENDING' && getRemainingCountdown(latest.expires_at)) {
-            navigateTo(`${AUTH_ROUTES.checkout}?waiting=1`);
+            navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true, planCode }));
             return;
           }
         }
       } catch {
-        // Fallback aman ke halaman aktivasi /checkout
+        // Fallback aman ke halaman pilih layanan / checkout
       }
 
-      navigateTo(AUTH_ROUTES.checkout);
+      navigateTo(resolvePostLoginUnpaidTarget());
     } catch {
       setErrorMessage('Tidak dapat terhubung ke server YukPlanning saat ini.');
     } finally {
@@ -701,25 +716,35 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </button>
         </form>
 
-        {/* Honest Unified Footer CTA -> /checkout */}
+        {/* Clean Footer CTA -> /daftar (Account-first registration without price wall) */}
         <div className="pt-1 space-y-3">
           <div className="flex items-center gap-3">
             <span className="flex-1 h-px bg-gradient-to-r from-transparent to-[#E6D6CE]" />
             <span className="text-[11.5px] font-medium text-[#8A6D74] shrink-0">
-              Belum punya akses YukPlanning?
+              Belum punya akun YukPlanning?
             </span>
             <span className="flex-1 h-px bg-gradient-to-l from-transparent to-[#E6D6CE]" />
           </div>
 
           <a
-            href={AUTH_ROUTES.checkout}
+            href={buildAuthRoute(AUTH_ROUTES.register, {
+              email: email.trim() || undefined,
+              nextPath,
+              planCode,
+            })}
             onClick={(e) => {
               e.preventDefault();
-              navigateTo(AUTH_ROUTES.checkout);
+              navigateTo(
+                buildAuthRoute(AUTH_ROUTES.register, {
+                  email: email.trim() || undefined,
+                  nextPath,
+                  planCode,
+                })
+              );
             }}
             className="w-full py-3 px-4 rounded-xl bg-[#FAF1ED] hover:bg-[#F4E4DD] border border-[#E5C9C0] text-xs sm:text-[13px] font-bold text-[#6A2330] transition-colors flex items-center justify-center gap-1.5"
           >
-            <span>Pilih Paket &amp; Aktivasi</span>
+            <span>Daftar Akun Baru</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>

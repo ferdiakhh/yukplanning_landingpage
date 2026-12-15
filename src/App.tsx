@@ -12,16 +12,27 @@ import { FaqSection } from './components/FaqSection';
 import { CtaBanner } from './components/CtaBanner';
 import { Footer } from './components/Footer';
 import { LoginPage } from './components/LoginPage';
+import { RegisterPage } from './components/RegisterPage';
+import { SelectServicePage } from './components/SelectServicePage';
 import { CheckoutPage } from './components/CheckoutPage';
 import { StickyBottomCta } from './components/StickyBottomCta';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { MaintenanceExperience } from './components/MaintenanceExperience';
+import { LogoutConfirmModal } from './components/LogoutConfirmModal';
 import {
   PendingInvoiceFloatingCard,
   SessionRecoveryBanner,
 } from './components/SessionRecoveryExperience';
 import { API_BASE_URL, DASHBOARD_URL } from './config/env';
-import { AppRoute, AUTH_ROUTES, NAVIGATE_EVENT, navigateTo, parseRoute } from './utils/navigation';
+import { DEFAULT_PLAN_CODE, resolveAvailablePlanCode } from './config/catalog';
+import {
+  AppRoute,
+  AUTH_ROUTES,
+  buildAuthRoute,
+  NAVIGATE_EVENT,
+  navigateTo,
+  parseRoute,
+} from './utils/navigation';
 import {
   AuthUser,
   authFetchWithRefresh,
@@ -69,6 +80,7 @@ export default function App() {
   const [pendingOrder, setPendingOrder] = useState<OrderStatusData | null>(null);
   const [paidDashboardUrl, setPaidDashboardUrl] = useState<string | undefined>(undefined);
   const [isOpeningDashboard, setIsOpeningDashboard] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loggedOutNotice, setLoggedOutNotice] = useState<boolean>(() => {
     const initial = parseRoute(window.location.pathname, window.location.search);
     return initial.page === 'login' && Boolean(initial.loggedOut);
@@ -217,10 +229,14 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const syncRoute = () =>
-      setRoute(parseRoute(window.location.pathname, window.location.search));
+    const syncRoute = () => {
+      const next = parseRoute(window.location.pathname, window.location.search);
+      setRoute((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
+    };
     window.addEventListener('popstate', syncRoute);
     window.addEventListener(NAVIGATE_EVENT, syncRoute);
+    // Catch any child-mount guard redirect (e.g. cold load /checkout -> /daftar) that fired before parent effect attached listeners
+    syncRoute();
     return () => {
       window.removeEventListener('popstate', syncRoute);
       window.removeEventListener(NAVIGATE_EVENT, syncRoute);
@@ -237,8 +253,12 @@ export default function App() {
       document.title = titles[route.slug];
     } else if (route.page === 'login') {
       document.title = 'Masuk — YukPlanning';
+    } else if (route.page === 'register') {
+      document.title = 'Daftar Akun — YukPlanning';
+    } else if (route.page === 'select_service') {
+      document.title = 'Pilih Layanan — YukPlanning';
     } else if (route.page === 'checkout') {
-      document.title = 'Aktivasi & Pembayaran — YukPlanning';
+      document.title = 'Pembayaran — YukPlanning';
     } else {
       document.title = 'YukPlanning — Partner Pernikahan Digital';
     }
@@ -288,24 +308,69 @@ export default function App() {
     };
   }, [refreshLandingSession]);
 
+  /**
+   * Smart primary CTA router:
+   * - Guest -> /daftar (Account + OTP first -> /pilih-layanan -> /checkout)
+   * - Unverified -> /daftar (Step 2 OTP)
+   * - Unpaid -> /pilih-layanan
+   * - Pending payment -> /checkout?waiting=1
+   */
+  const handleStartOnboarding = useCallback(() => {
+    if (systemStatus.maintenance_mode) {
+      setMaintenanceMinimized(false);
+      return;
+    }
+    if (sessionStatus === 'pending_payment') {
+      navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true }));
+      return;
+    }
+    if (sessionStatus === 'unpaid') {
+      navigateTo(AUTH_ROUTES.selectService);
+      return;
+    }
+    navigateTo(AUTH_ROUTES.register);
+  }, [systemStatus.maintenance_mode, sessionStatus]);
+
+  /**
+   * Direct plan-intent CTA (e.g., Pricing "Aktifkan All-in-One" / Service closing CTA):
+   * - Guest / Unverified -> /daftar?next=/checkout&plan=all_in_one
+   * - Unpaid -> /checkout?plan=all_in_one
+   * - Pending -> /checkout?waiting=1
+   */
   const handleGoToCheckout = useCallback(
-    (options?: { waiting?: boolean; planName?: string }) => {
+    (options?: { waiting?: boolean; planName?: string; planCode?: string }) => {
       if (systemStatus.maintenance_mode) {
         setMaintenanceMinimized(false);
         return;
       }
+      const planCode = resolveAvailablePlanCode(options?.planCode || DEFAULT_PLAN_CODE);
+
+      if (options?.waiting || sessionStatus === 'pending_payment') {
+        navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true, planCode }));
+        return;
+      }
+
+      if (sessionStatus === 'guest' || sessionStatus === 'unverified') {
+        navigateTo(
+          buildAuthRoute(AUTH_ROUTES.register, {
+            nextPath: AUTH_ROUTES.checkout,
+            planCode,
+          })
+        );
+        return;
+      }
+
       const params = new URLSearchParams();
-      if (options?.waiting) params.set('waiting', '1');
+      params.set('plan', planCode);
       if (options?.planName) params.set('paket', options.planName);
-      const query = params.toString();
-      navigateTo(query ? `${AUTH_ROUTES.checkout}?${query}` : AUTH_ROUTES.checkout);
+      navigateTo(`${AUTH_ROUTES.checkout}?${params.toString()}`);
     },
-    [systemStatus.maintenance_mode]
+    [systemStatus.maintenance_mode, sessionStatus]
   );
 
   const handleSelectPlan = useCallback(
     (planName: string) => {
-      handleGoToCheckout({ planName });
+      handleGoToCheckout({ planName, planCode: DEFAULT_PLAN_CODE });
     },
     [handleGoToCheckout]
   );
@@ -355,7 +420,8 @@ export default function App() {
     }
   };
 
-  const handleLogoutLandingSession = useCallback(() => {
+  const executeLogoutLandingSession = useCallback(() => {
+    setShowLogoutConfirm(false);
     const wasActive =
       sessionStatus === 'active' ||
       Boolean(storedSession?.user?.has_active_access || storedSession?.user?.is_lifetime_active);
@@ -393,16 +459,31 @@ export default function App() {
       window.location.replace(
         `${DASHBOARD_URL}/?logout=1&return=${encodeURIComponent(returnUrl)}`
       );
+      return;
+    }
+
+    // Jika sedang di /checkout (khusus user login), arahkan mulus ke /masuk setelah keluar
+    if (window.location.pathname.replace(/\/+$/, '') === AUTH_ROUTES.checkout) {
+      navigateTo(AUTH_ROUTES.login);
     }
   }, [sessionStatus, storedSession]);
 
-  const isStandaloneAuthRoute = route.page === 'login' || route.page === 'checkout';
+  const handleRequestLogout = useCallback(() => {
+    setShowLogoutConfirm(true);
+  }, []);
+
+  const isStandaloneAuthRoute =
+    route.page === 'login' ||
+    route.page === 'register' ||
+    route.page === 'select_service' ||
+    route.page === 'checkout';
 
   const showRecoveryBanner =
     !isStandaloneAuthRoute &&
     !systemStatus.maintenance_mode &&
     (sessionStatus === 'pending_payment' ||
       sessionStatus === 'unverified' ||
+      sessionStatus === 'unpaid' ||
       (sessionStatus === 'active' && !activeBannerDismissed));
 
   const showPendingFloatingCard =
@@ -450,56 +531,81 @@ export default function App() {
         </div>
       )}
 
-      {/* Standalone Dedicated Full-Page Routes: /masuk & /checkout */}
+      {/* Standalone Dedicated Full-Page Routes: /masuk, /daftar, /pilih-layanan & /checkout */}
       {route.page === 'login' ? (
         <LoginPage
           initialEmail={route.initialEmail}
           loggedOutNotice={loggedOutNotice}
+          nextPath={route.nextPath}
+          planCode={route.planCode}
           sessionStatus={sessionStatus}
           storedSession={storedSession}
           paidDashboardUrl={paidDashboardUrl}
-          onLogout={handleLogoutLandingSession}
+          onLogout={handleRequestLogout}
+        />
+      ) : route.page === 'register' ? (
+        <RegisterPage
+          initialEmail={route.initialEmail}
+          nextPath={route.nextPath}
+          planCode={route.planCode}
+          sessionStatus={sessionStatus}
+          storedSession={storedSession}
+          paidDashboardUrl={paidDashboardUrl}
+          onLogout={handleRequestLogout}
+          onSessionExpired={executeLogoutLandingSession}
+        />
+      ) : route.page === 'select_service' ? (
+        <SelectServicePage
+          initialPlanCode={route.planCode}
+          basePrice={systemStatus.lifetime_price_idr}
+          originalPrice={systemStatus.original_price_idr}
+          sessionStatus={sessionStatus}
+          storedSession={storedSession}
+          pendingOrder={pendingOrder}
+          paidDashboardUrl={paidDashboardUrl}
+          supportWhatsapp={systemStatus.support_whatsapp}
+          onLogout={handleRequestLogout}
         />
       ) : route.page === 'checkout' ? (
         <CheckoutPage
           basePrice={systemStatus.lifetime_price_idr}
           originalPrice={systemStatus.original_price_idr}
+          planCode={route.planCode}
           planName={route.planName}
           preferWaitingView={route.preferWaiting}
           maintenanceMode={systemStatus.maintenance_mode}
           supportWhatsapp={systemStatus.support_whatsapp}
-          onLogout={handleLogoutLandingSession}
+          onLogout={handleRequestLogout}
+          onSessionExpired={executeLogoutLandingSession}
         />
       ) : (
         <>
-          {/* 0. Smart Recovery Sticky Bar */}
-          {showRecoveryBanner && (
-            <SessionRecoveryBanner
-              status={sessionStatus}
-              user={storedSession?.user ?? null}
-              pendingOrder={pendingOrder}
-              isOpeningDashboard={isOpeningDashboard}
-              onPayNowDirect={() => void handlePayNowDirect()}
-              onOpenModal={() =>
-                handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
-              }
-              onOpenDashboard={() => void handleOpenDashboard()}
-              onLogout={handleLogoutLandingSession}
-              onDismissBanner={sessionStatus === 'active' ? handleDismissActiveBanner : undefined}
-            />
-          )}
-
-          {/* 0. Editorial Sticky Navbar with Services Mega-Dropdown */}
+          {/* 0. Editorial Sticky Navbar with Integrated Slim Status Ribbon, Services & Account Menu */}
           <Navbar
-            onOpenModal={() =>
-              handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
-            }
+            onOpenModal={handleStartOnboarding}
             sessionStatus={sessionStatus}
+            user={storedSession?.user ?? null}
             basePrice={systemStatus.lifetime_price_idr}
             hideAnnouncementRibbon={showRecoveryBanner}
+            topSlot={
+              showRecoveryBanner ? (
+                <SessionRecoveryBanner
+                  status={sessionStatus}
+                  user={storedSession?.user ?? null}
+                  pendingOrder={pendingOrder}
+                  isOpeningDashboard={isOpeningDashboard}
+                  onPayNowDirect={() => void handlePayNowDirect()}
+                  onOpenModal={handleStartOnboarding}
+                  onOpenDashboard={() => void handleOpenDashboard()}
+                  onDismissBanner={
+                    sessionStatus === 'active' ? handleDismissActiveBanner : undefined
+                  }
+                />
+              ) : undefined
+            }
             isOpeningDashboard={isOpeningDashboard}
             onOpenDashboard={() => void handleOpenDashboard()}
-            onLogout={handleLogoutLandingSession}
+            onLogout={handleRequestLogout}
           />
 
           {/* Main Content: Streamlined Homepage OR Dedicated Service Detail Page */}
@@ -511,16 +617,14 @@ export default function App() {
                 originalPrice={systemStatus.original_price_idr}
                 sessionStatus={sessionStatus}
                 supportWhatsapp={systemStatus.support_whatsapp}
-                onOpenModal={() => handleGoToCheckout()}
+                onOpenModal={() => handleGoToCheckout({ planCode: DEFAULT_PLAN_CODE })}
                 onOpenDashboard={() => void handleOpenDashboard()}
               />
             ) : (
               <>
                 {/* 1. Clean Gallery-Grade Editorial Hero */}
                 <Hero
-                  onOpenModal={() =>
-                    handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
-                  }
+                  onOpenModal={handleStartOnboarding}
                   basePrice={systemStatus.lifetime_price_idr}
                   sessionStatus={sessionStatus}
                   onOpenDashboard={() => void handleOpenDashboard()}
@@ -547,9 +651,7 @@ export default function App() {
 
                 {/* 8. Editorial Closing CTA */}
                 <CtaBanner
-                  onOpenModal={() =>
-                    handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
-                  }
+                  onOpenModal={handleStartOnboarding}
                   basePrice={systemStatus.lifetime_price_idr}
                   sessionStatus={sessionStatus}
                   onOpenDashboard={() => void handleOpenDashboard()}
@@ -568,9 +670,7 @@ export default function App() {
             }
           >
             <StickyBottomCta
-              onOpenModal={() =>
-                handleGoToCheckout({ waiting: sessionStatus === 'pending_payment' })
-              }
+              onOpenModal={handleStartOnboarding}
               hidden={showPendingFloatingCard}
               sessionStatus={sessionStatus}
               basePrice={systemStatus.lifetime_price_idr}
@@ -593,6 +693,14 @@ export default function App() {
           />
         </>
       )}
+      {/* Global Editorial Logout Confirmation Dialog (applies to every Logout trigger) */}
+      <LogoutConfirmModal
+        open={showLogoutConfirm}
+        user={storedSession?.user ?? null}
+        sessionStatus={sessionStatus}
+        onCancel={() => setShowLogoutConfirm(false)}
+        onConfirm={executeLogoutLandingSession}
+      />
       </div>
     </MotionConfig>
   );

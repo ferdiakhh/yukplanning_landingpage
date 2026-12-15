@@ -324,8 +324,8 @@ export const Hero: React.FC<HeroProps> = ({
               </div>
             </div>
 
-            {/* BOTTOM OF POSTER: Symmetrical Magazine Typography + Thumb-Zone Action + Social Proof */}
-            <div className="relative z-10 px-5 sm:px-8 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] sm:pb-8 pt-6 text-center space-y-3.5">
+            {/* BOTTOM OF POSTER: Symmetrical Magazine Typography + Thumb-Zone Action + Editorial Scroll Cue */}
+            <div className="relative z-10 px-5 sm:px-8 pb-[calc(1.15rem+env(safe-area-inset-bottom,0px))] sm:pb-7 pt-5 text-center space-y-3">
               <h1 className="text-[28px] sm:text-[36px] font-serif font-bold text-white tracking-tight leading-[1.15] drop-shadow-xs">
                 Rencanakan, Undang,
                 <br />
@@ -342,7 +342,8 @@ export const Hero: React.FC<HeroProps> = ({
                 resepsi yang lebih tenang dan berkesan.
               </p>
 
-              <div className="pt-1 flex flex-col items-center gap-3">
+              {/* Primary CTA + Immediate Quiet Social Proof */}
+              <div className="pt-1 flex flex-col items-center gap-2.5">
                 <button
                   type="button"
                   onClick={handlePrimaryAction}
@@ -355,36 +356,64 @@ export const Hero: React.FC<HeroProps> = ({
                   {primaryLabel}
                 </button>
 
-                <a
-                  href="#pengenalan-layanan"
-                  className="text-xs font-semibold text-[#F6E5D4]/90 hover:text-white border-b border-[#E7C893]/60 pb-0.5 transition-colors"
-                >
-                  Jelajahi Layanan
-                </a>
+                <div className="flex items-center justify-center gap-2">
+                  <div className="flex items-center -space-x-2 shrink-0">
+                    <img
+                      src="/images/hero_wedding_couple.jpg"
+                      alt="Pasangan pengantin YukPlanning"
+                      className="w-5 h-5 rounded-full object-cover border border-[#E7C893]/60"
+                    />
+                    <img
+                      src="/images/wedding_couple_sunset.jpg"
+                      alt="Pasangan pengantin YukPlanning"
+                      className="w-5 h-5 rounded-full object-cover border border-[#E7C893]/60"
+                    />
+                    <img
+                      src="/images/wedding_rings_flatlay.jpg"
+                      alt="Cincin pernikahan"
+                      className="w-5 h-5 rounded-full object-cover border border-[#E7C893]/60"
+                    />
+                  </div>
+                  <p className="text-[11px] text-[#EAD6DA]/90 whitespace-nowrap">
+                    Dipercaya <strong className="text-[#F8E2B8]">1.450+ pasangan</strong> pengantin
+                  </p>
+                </div>
               </div>
 
-              {/* Quiet Social Proof Inside Bottom of Poster Frame */}
-              <div className="pt-3 mt-1 border-t border-white/12 flex items-center justify-center gap-2.5">
-                <div className="flex items-center -space-x-2 shrink-0">
-                  <img
-                    src="/images/hero_wedding_couple.jpg"
-                    alt="Pasangan pengantin YukPlanning"
-                    className="w-6 h-6 rounded-full object-cover border border-[#E7C893]/60"
-                  />
-                  <img
-                    src="/images/wedding_couple_sunset.jpg"
-                    alt="Pasangan pengantin YukPlanning"
-                    className="w-6 h-6 rounded-full object-cover border border-[#E7C893]/60"
-                  />
-                  <img
-                    src="/images/wedding_rings_flatlay.jpg"
-                    alt="Cincin pernikahan"
-                    className="w-6 h-6 rounded-full object-cover border border-[#E7C893]/60"
-                  />
-                </div>
-                <p className="text-[11px] text-[#EAD6DA]/90 whitespace-nowrap">
-                  Dipercaya <strong className="text-[#F8E2B8]">1.450+ pasangan</strong> pengantin
-                </p>
+              {/* Editorial Scroll-Down Cue anchored cleanly at bottom edge */}
+              <div className="pt-2.5 border-t border-white/12 flex justify-center">
+                <a
+                  href="#pengenalan-layanan"
+                  aria-label="Gulir ke bawah untuk menjelajahi layanan YukPlanning"
+                  className="group inline-flex items-center justify-center gap-2 px-4 py-1 text-[#F6E5D4]/90 hover:text-white transition-colors"
+                >
+                  <span className="text-[11.5px] font-medium tracking-[0.06em] text-[#F6E5D4]/90 group-hover:text-white transition-colors">
+                    Jelajahi Layanan
+                  </span>
+                  <svg
+                    viewBox="0 0 24 22"
+                    fill="none"
+                    aria-hidden="true"
+                    className="w-[15px] h-[15px] text-[#E7C893] overflow-visible shrink-0"
+                  >
+                    <path
+                      d="M5.5 5.5L12 11.5L18.5 5.5"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="animate-scroll-chevron-1"
+                    />
+                    <path
+                      d="M5.5 11.5L12 17.5L18.5 11.5"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="animate-scroll-chevron-2"
+                    />
+                  </svg>
+                </a>
               </div>
             </div>
           </div>

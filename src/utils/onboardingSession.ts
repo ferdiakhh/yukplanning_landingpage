@@ -38,6 +38,7 @@ export interface CheckoutData {
   customer_name: string;
   customer_email: string;
   customer_phone: string;
+  plan_code?: string;
   amount: number;
   original_amount?: number;
   discount_amount?: number;
@@ -57,6 +58,7 @@ export interface OrderStatusData {
   customer_name: string;
   customer_email: string;
   customer_phone: string;
+  plan_code?: string;
   amount: number;
   original_amount?: number;
   discount_amount?: number;

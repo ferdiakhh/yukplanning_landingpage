@@ -1,15 +1,40 @@
+import { ServicePlanCode, resolveAvailablePlanCode } from '../config/catalog';
+
 export type ServiceSlug = 'wedding-planner' | 'undangan-digital' | 'moment-camera';
 
 export type AppRoute =
   | { page: 'home' }
   | { page: 'service'; slug: ServiceSlug }
-  | { page: 'login'; initialEmail?: string; loggedOut?: boolean }
-  | { page: 'checkout'; preferWaiting?: boolean; planName?: string };
+  | {
+      page: 'login';
+      initialEmail?: string;
+      loggedOut?: boolean;
+      nextPath?: string;
+      planCode?: ServicePlanCode;
+    }
+  | {
+      page: 'register';
+      initialEmail?: string;
+      nextPath?: string;
+      planCode?: ServicePlanCode;
+    }
+  | {
+      page: 'select_service';
+      planCode?: ServicePlanCode;
+    }
+  | {
+      page: 'checkout';
+      preferWaiting?: boolean;
+      planCode?: ServicePlanCode;
+      planName?: string;
+    };
 
 export const NAVIGATE_EVENT = 'yp:navigate';
 
 export const AUTH_ROUTES = {
   login: '/masuk',
+  register: '/daftar',
+  selectService: '/pilih-layanan',
   checkout: '/checkout',
 } as const;
 
@@ -19,20 +44,65 @@ export const SERVICE_ROUTES: Record<ServiceSlug, string> = {
   'moment-camera': '/layanan/yukmoment',
 };
 
+/** Allow only safe same-origin relative paths (prevents open redirect tampering). */
+export function sanitizeNextPath(raw?: string | null): string | undefined {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('/') || trimmed.startsWith('//') || trimmed.includes('://')) {
+    return undefined;
+  }
+  const allowedPrefixes = ['/pilih-layanan', '/checkout', '/layanan/', '/'];
+  const matches = allowedPrefixes.some((prefix) =>
+    prefix === '/' ? trimmed === '/' : trimmed.startsWith(prefix)
+  );
+  return matches ? trimmed : undefined;
+}
+
+export function buildAuthRoute(
+  base: (typeof AUTH_ROUTES)[keyof typeof AUTH_ROUTES],
+  options?: {
+    email?: string;
+    nextPath?: string;
+    planCode?: ServicePlanCode;
+    waiting?: boolean;
+  }
+): string {
+  const params = new URLSearchParams();
+  if (options?.email) params.set('email', options.email);
+  const safeNext = sanitizeNextPath(options?.nextPath);
+  if (safeNext) params.set('next', safeNext);
+  if (options?.planCode) params.set('plan', options.planCode);
+  if (options?.waiting) params.set('waiting', '1');
+  const query = params.toString();
+  return query ? `${base}?${query}` : base;
+}
+
 export function parseRoute(pathname: string, search = ''): AppRoute {
   const normalized = pathname.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(search);
 
+  const email = params.get('email')?.trim() || undefined;
+  const nextPath = sanitizeNextPath(params.get('next'));
+  const rawPlan = params.get('plan')?.trim() || undefined;
+  const planCode = rawPlan ? resolveAvailablePlanCode(rawPlan) : undefined;
+
   if (normalized === '/masuk' || normalized === '/login') {
-    const email = params.get('email')?.trim() || undefined;
     const loggedOut = params.get('logged_out') === '1';
-    return { page: 'login', initialEmail: email, loggedOut };
+    return { page: 'login', initialEmail: email, loggedOut, nextPath, planCode };
   }
 
-  if (normalized === '/checkout' || normalized === '/daftar' || normalized === '/register') {
+  if (normalized === '/daftar' || normalized === '/register') {
+    return { page: 'register', initialEmail: email, nextPath, planCode };
+  }
+
+  if (normalized === '/pilih-layanan' || normalized === '/paket') {
+    return { page: 'select_service', planCode };
+  }
+
+  if (normalized === '/checkout') {
     const preferWaiting = params.get('waiting') === '1';
     const planName = params.get('paket')?.trim() || undefined;
-    return { page: 'checkout', preferWaiting, planName };
+    return { page: 'checkout', preferWaiting, planCode, planName };
   }
 
   if (normalized === '/layanan/wedding-planner') {
@@ -64,7 +134,6 @@ export function navigateTo(to: string): void {
   }
 
   if (hash) {
-    // Allow page to mount if navigating across routes before scrolling to anchor
     window.setTimeout(() => {
       const target = document.getElementById(hash);
       if (target) {

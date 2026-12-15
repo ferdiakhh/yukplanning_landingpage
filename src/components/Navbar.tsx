@@ -9,9 +9,13 @@ import {
   BookOpen,
   QrCode,
   Camera,
+  ExternalLink,
+  ShoppingBag,
+  Mail,
+  CreditCard,
 } from 'lucide-react';
 import { SUPPORT_WHATSAPP } from '../config/env';
-import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
+import { AuthUser, formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
 import { AUTH_ROUTES, navigateTo, SERVICE_ROUTES } from '../utils/navigation';
 import { YukPlanningLogo } from './YukPlanningLogo';
 import { ScrollProgressBar } from './MotionReveal';
@@ -19,8 +23,10 @@ import { ScrollProgressBar } from './MotionReveal';
 interface NavbarProps {
   onOpenModal: () => void;
   sessionStatus?: LandingSessionStatus;
+  user?: AuthUser | null;
   basePrice?: number;
   hideAnnouncementRibbon?: boolean;
+  topSlot?: React.ReactNode;
   isOpeningDashboard?: boolean;
   onOpenDashboard?: () => void;
   onLogout?: () => void;
@@ -79,14 +85,17 @@ const ANNOUNCEMENT_DISMISSED_KEY = 'yp_announcement_dismissed_v1';
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenModal,
   sessionStatus = 'guest',
+  user = null,
   basePrice = 40000,
   hideAnnouncementRibbon = false,
+  topSlot,
   isOpeningDashboard = false,
   onOpenDashboard,
   onLogout,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [announcementDismissed, setAnnouncementDismissed] = useState<boolean>(() => {
     try {
       return window.sessionStorage.getItem(ANNOUNCEMENT_DISMISSED_KEY) === '1';
@@ -96,6 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   });
   const headerRef = useRef<HTMLElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const accountDropdownRef = useRef<HTMLDivElement>(null);
   const lastScrollYRef = useRef<number>(0);
   const headerHeightRef = useRef<number>(64);
   const isRevealedViaUpScrollRef = useRef<boolean>(false);
@@ -121,7 +131,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       ro.disconnect();
       window.removeEventListener('resize', syncHeight);
     };
-  }, [announcementDismissed, hideAnnouncementRibbon]);
+  }, [announcementDismissed, hideAnnouncementRibbon, Boolean(topSlot)]);
 
   // Mobile-only (< 1024px) 2-phase Smart Header:
   // 1) Near top (0..headerH): glides upward 1:1 glued to the Hero card so the top bar
@@ -141,7 +151,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         return;
       }
 
-      if (mobileMenuOpen || hideAnnouncementRibbon) {
+      if (mobileMenuOpen) {
         el.style.transition = 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)';
         el.style.transform = 'translate3d(0, 0, 0)';
         isRevealedViaUpScrollRef.current = false;
@@ -195,7 +205,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       window.removeEventListener('scroll', applyHeaderPosition);
       mq.removeEventListener('change', applyHeaderPosition);
     };
-  }, [mobileMenuOpen, hideAnnouncementRibbon]);
+  }, [mobileMenuOpen]);
 
   const handleDismissAnnouncement = () => {
     setAnnouncementDismissed(true);
@@ -211,6 +221,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setServicesOpen(false);
       }
+      if (accountDropdownRef.current && !accountDropdownRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
@@ -225,7 +238,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       case 'pending_payment':
         return 'Lanjut Bayar';
       case 'unpaid':
-        return 'Aktifkan Akun';
+        return 'Pilih Layanan';
       case 'active':
         return 'Dashboard';
       default:
@@ -233,9 +246,49 @@ export const Navbar: React.FC<NavbarProps> = ({
     }
   })();
 
+  const accountStatusMeta = (() => {
+    switch (sessionStatus) {
+      case 'unverified':
+        return {
+          badge: 'Belum Verifikasi OTP',
+          badgeClass: 'bg-[#FFF4E5] text-[#9A5510] border-[#F3D7AD]',
+          actionLabel: 'Verifikasi Email OTP',
+          ActionIcon: Mail,
+        };
+      case 'pending_payment':
+        return {
+          badge: 'Menunggu Pembayaran',
+          badgeClass: 'bg-[#FFF4E5] text-[#9A5510] border-[#F3D7AD]',
+          actionLabel: 'Lanjutkan Pembayaran',
+          ActionIcon: CreditCard,
+        };
+      case 'unpaid':
+        return {
+          badge: 'Terverifikasi · Belum Pilih Paket',
+          badgeClass: 'bg-[#FAF1ED] text-[#6A2330] border-[#E7CFC6]',
+          actionLabel: 'Pilih Layanan & Paket',
+          ActionIcon: ShoppingBag,
+        };
+      case 'active':
+        return {
+          badge: 'All-in-One Aktif',
+          badgeClass: 'bg-[#EFF7F1] text-[#1E5631] border-[#C6E4CD]',
+          actionLabel: 'Buka Dashboard App',
+          ActionIcon: ExternalLink,
+        };
+      default:
+        return null;
+    }
+  })();
+
+  const displayName = user?.display_name?.trim() || user?.email?.split('@')[0] || 'Akun Saya';
+  const firstName = displayName.split(/\s+/)[0] || displayName;
+  const userInitial = displayName.charAt(0).toUpperCase();
+
   const handlePrimaryCta = () => {
     setMobileMenuOpen(false);
     setServicesOpen(false);
+    setAccountOpen(false);
     if (sessionStatus === 'active' && onOpenDashboard) {
       onOpenDashboard();
       return;
@@ -245,9 +298,13 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header ref={headerRef} className="sticky top-0 z-50 will-change-transform">
-      {/* Top Luxury Editorial Announcement Ribbon */}
-      {!hideAnnouncementRibbon && !announcementDismissed && (
-        <div className="relative bg-gradient-to-r from-[#3B121B] via-[#5A1D2A] to-[#3B121B] text-[#FAF3EC] py-1.5 pl-3 pr-10 sm:px-12 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 border-b border-[#C89B54]/25">
+      {/* Integrated Slim Status Ribbon (when logged in) OR Editorial Promo Announcement Ribbon */}
+      {topSlot ? (
+        topSlot
+      ) : (
+        !hideAnnouncementRibbon &&
+        !announcementDismissed && (
+          <div className="relative bg-gradient-to-r from-[#3B121B] via-[#5A1D2A] to-[#3B121B] text-[#FAF3EC] py-1.5 pl-3 pr-10 sm:px-12 text-center text-[11px] sm:text-xs font-medium flex items-center justify-center gap-2 border-b border-[#C89B54]/25">
           <span className="truncate">
             <span className="hidden sm:inline">Promo Paket All-in-One mulai </span>
             <span className="sm:hidden">All-in-One mulai </span>
@@ -274,6 +331,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
+        )
       )}
 
       {/* Main Editorial Navigation Bar */}
@@ -439,17 +497,85 @@ export const Navbar: React.FC<NavbarProps> = ({
                 Masuk
               </a>
             ) : (
-              onLogout && (
+              <div ref={accountDropdownRef} className="relative hidden sm:block">
                 <button
                   type="button"
-                  onClick={onLogout}
-                  title="Keluar / Ganti Akun"
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#7A5A62] hover:text-[#3B151C] hover:bg-[#F3E8E2] rounded-full transition-colors cursor-pointer"
+                  onClick={() => {
+                    setAccountOpen((prev) => !prev);
+                    setServicesOpen(false);
+                  }}
+                  aria-expanded={accountOpen}
+                  aria-haspopup="menu"
+                  className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white/90 hover:bg-white border border-[#E6D4C7] hover:border-[#C89B54] transition-all cursor-pointer shadow-2xs"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
-                  <span>Ganti Akun</span>
+                  <span
+                    className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 ${
+                      sessionStatus === 'active'
+                        ? 'bg-[#2A7545] text-white'
+                        : 'bg-[#5C1F2B] text-[#F4DDB0]'
+                    }`}
+                  >
+                    {userInitial}
+                  </span>
+                  <span className="text-xs font-bold text-[#341118] max-w-[96px] truncate">
+                    {firstName}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 text-[#8A6D74] transition-transform duration-200 ${
+                      accountOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
-              )
+
+                {accountOpen && accountStatusMeta && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full mt-2.5 w-[276px] rounded-2xl bg-white border border-[#E7D6C8] shadow-[0_24px_56px_-18px_rgba(45,14,22,0.28)] p-3 z-50 animate-fade-in"
+                  >
+                    <div className="px-2.5 py-2.5 rounded-xl bg-[#FAF6F1] border border-[#EFE2D8] mb-2">
+                      <p className="text-xs font-bold text-[#341118] truncate">{displayName}</p>
+                      {user?.email && (
+                        <p className="text-[11px] text-[#7A5E64] truncate mt-0.5">{user.email}</p>
+                      )}
+                      <span
+                        className={`inline-flex items-center gap-1 mt-2 text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${accountStatusMeta.badgeClass}`}
+                      >
+                        {sessionStatus === 'pending_payment' && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#D97706] animate-pulse" />
+                        )}
+                        <span>{accountStatusMeta.badge}</span>
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={handlePrimaryCta}
+                      className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-[#3B151C] hover:bg-[#FAF1ED] transition-colors cursor-pointer text-left"
+                    >
+                      <accountStatusMeta.ActionIcon className="w-4 h-4 text-[#6A2330] shrink-0" />
+                      <span>{accountStatusMeta.actionLabel}</span>
+                    </button>
+
+                    {onLogout && (
+                      <div className="mt-1.5 pt-1.5 border-t border-[#F1E5DC]">
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setAccountOpen(false);
+                            onLogout();
+                          }}
+                          className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-[#8A5A63] hover:text-[#B91C1C] hover:bg-[#FEF2F2] transition-colors cursor-pointer text-left"
+                        >
+                          <LogOut className="w-4 h-4 shrink-0" />
+                          <span>Keluar dari Akun</span>
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             )}
 
             <button
@@ -488,6 +614,31 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-b border-[#E6D3C5] bg-[#FFFDFB]/98 backdrop-blur-md px-5 py-4 space-y-3 animate-fade-in shadow-xl max-h-[82vh] overflow-y-auto">
+            {sessionStatus !== 'guest' && accountStatusMeta && (
+              <div className="p-3.5 rounded-2xl bg-[#FAF6F1] border border-[#EAE0D7] flex items-center gap-3">
+                <span
+                  className={`w-10 h-10 rounded-full text-sm font-bold flex items-center justify-center shrink-0 ${
+                    sessionStatus === 'active'
+                      ? 'bg-[#2A7545] text-white'
+                      : 'bg-[#5C1F2B] text-[#F4DDB0]'
+                  }`}
+                >
+                  {userInitial}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold text-[#341118] truncate">{displayName}</p>
+                  {user?.email && (
+                    <p className="text-[11px] text-[#7A5E64] truncate">{user.email}</p>
+                  )}
+                  <span
+                    className={`inline-flex items-center mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${accountStatusMeta.badgeClass}`}
+                  >
+                    {accountStatusMeta.badge}
+                  </span>
+                </div>
+              </div>
+            )}
+
             <div>
               <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A6E4A] px-2 mb-1.5">
                 Layanan YukPlanning
@@ -569,17 +720,30 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <div className="pt-3 border-t border-[#EFE0DB] space-y-2.5">
               {sessionStatus === 'guest' ? (
-                <a
-                  href={AUTH_ROUTES.login}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setMobileMenuOpen(false);
-                    navigateTo(AUTH_ROUTES.login);
-                  }}
-                  className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FAF2EC] border border-[#E6CFC5] rounded-full flex items-center justify-center"
-                >
-                  Masuk ke Dashboard
-                </a>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <a
+                    href={AUTH_ROUTES.login}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMobileMenuOpen(false);
+                      navigateTo(AUTH_ROUTES.login);
+                    }}
+                    className="py-2.5 text-xs font-bold text-[#5C222D] bg-[#FAF2EC] border border-[#E6CFC5] rounded-full flex items-center justify-center"
+                  >
+                    Masuk
+                  </a>
+                  <a
+                    href={AUTH_ROUTES.register}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setMobileMenuOpen(false);
+                      navigateTo(AUTH_ROUTES.register);
+                    }}
+                    className="py-2.5 text-xs font-bold text-white bg-[#5C1F2B] rounded-full flex items-center justify-center"
+                  >
+                    Daftar Akun
+                  </a>
+                </div>
               ) : (
                 onLogout && (
                   <button
@@ -588,10 +752,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                       setMobileMenuOpen(false);
                       onLogout();
                     }}
-                    className="w-full py-2.5 text-sm font-semibold text-[#5C222D] bg-[#FAF2EC] border border-[#E6CFC5] rounded-full flex items-center justify-center gap-1.5 cursor-pointer"
+                    className="w-full py-2.5 text-xs font-bold text-[#8A5A63] hover:text-[#B91C1C] bg-[#FAF2EC] border border-[#E6CFC5] rounded-full flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <LogOut className="w-4 h-4" />
-                    <span>Keluar / Ganti Akun</span>
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Keluar dari Akun</span>
                   </button>
                 )
               )}

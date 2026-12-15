@@ -14,9 +14,9 @@ interface EnvelopeDividerProps {
 }
 
 const WAX_SEAL_IMAGES: Record<WaxSealVariant, string> = {
-  burgundy: '/images/wax_seal_burgundy.png',
-  sage: '/images/wax_seal_sage.png',
-  gold: '/images/wax_seal_gold.png',
+  burgundy: '/images/wax_seal_burgundy.png?v=3',
+  sage: '/images/wax_seal_sage.png?v=3',
+  gold: '/images/wax_seal_gold.png?v=3',
 };
 
 /**
