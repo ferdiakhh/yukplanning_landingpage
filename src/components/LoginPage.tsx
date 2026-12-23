@@ -377,7 +377,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             type="button"
             disabled={isRedirectingDashboard}
             onClick={() => void handleOpenActiveDashboard()}
-            className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 text-white text-sm font-bold shadow-[0_12px_26px_-10px_rgba(92,31,43,0.48)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+            className="w-full py-3.5 px-5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 text-white text-sm font-bold shadow-[0_4px_12px_-4px_rgba(92,31,43,0.24)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             {isRedirectingDashboard ? (
               <>
@@ -476,7 +476,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 text-white text-sm font-bold shadow-[0_12px_26px_-10px_rgba(92,31,43,0.45)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 text-white text-sm font-bold shadow-[0_4px_12px_-4px_rgba(92,31,43,0.24)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -570,7 +570,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 text-white text-sm font-bold shadow-[0_12px_26px_-10px_rgba(92,31,43,0.45)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 text-white text-sm font-bold shadow-[0_4px_12px_-4px_rgba(92,31,43,0.24)] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -702,7 +702,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <button
             type="submit"
             disabled={isDisabled}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 active:scale-[0.99] text-white text-sm font-bold shadow-[0_12px_26px_-10px_rgba(92,31,43,0.48)] border border-[#C89B54]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 active:scale-[0.99] text-white text-sm font-bold shadow-[0_4px_12px_-4px_rgba(92,31,43,0.24)] border border-[#C89B54]/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
           >
             {isSubmitting || isRedirectingDashboard ? (
               <>

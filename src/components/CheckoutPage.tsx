@@ -767,7 +767,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     type="button"
                     disabled={isSubmitting || maintenanceMode}
                     onClick={() => void handleCreateCheckout(false)}
-                    className="w-full py-4 px-6 rounded-full bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 active:scale-[0.99] text-white text-sm font-bold shadow-[0_16px_34px_-10px_rgba(92,31,43,0.48)] border border-[#C89B54]/35 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
+                    className="w-full py-4 px-6 rounded-full bg-gradient-to-b from-[#6A2330] to-[#4A1721] hover:brightness-105 active:scale-[0.99] text-white text-sm font-bold shadow-[0_4px_12px_-4px_rgba(92,31,43,0.24)] border border-[#C89B54]/35 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-55"
                   >
                     {isSubmitting ? (
                       <>
@@ -898,7 +898,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     type="button"
                     disabled={isOpeningDashboard}
                     onClick={() => void handleOpenDashboard()}
-                    className="w-full max-w-sm mx-auto py-3.5 px-6 rounded-full bg-gradient-to-b from-[#2E7D4A] to-[#215E37] hover:brightness-105 text-white text-sm font-bold shadow-[0_14px_30px_-10px_rgba(33,94,55,0.45)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="w-full max-w-sm mx-auto py-3.5 px-6 rounded-full bg-gradient-to-b from-[#2E7D4A] to-[#215E37] hover:brightness-105 text-white text-sm font-bold shadow-[0_4px_12px_-4px_rgba(33,94,55,0.24)] flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     {isOpeningDashboard ? (
                       <>
