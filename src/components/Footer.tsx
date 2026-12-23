@@ -90,7 +90,7 @@ export const Footer: React.FC<FooterProps> = ({ supportWhatsapp }) => {
                   }}
                   className="inline-flex items-center gap-1.5 text-[#F8DFB4] hover:text-white font-semibold"
                 >
-                  <span>Masuk ke Dashboard YukPlanning</span>
+                  <span>Masuk Dashboard</span>
                 </a>
               </li>
               <li>

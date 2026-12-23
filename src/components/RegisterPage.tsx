@@ -390,7 +390,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
               </>
             ) : (
               <>
-                <span>Masuk ke Dashboard YukPlanning</span>
+                <span>Masuk Dashboard</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

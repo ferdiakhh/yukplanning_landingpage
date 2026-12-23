@@ -907,7 +907,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                       </>
                     ) : (
                       <>
-                        <span>Masuk ke Dashboard YukPlanning</span>
+                        <span>Masuk Dashboard</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}

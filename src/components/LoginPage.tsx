@@ -366,8 +366,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <CheckCircle2 className="w-5 h-5 text-[#2A7545] shrink-0 mt-0.5" />
             <div className="min-w-0 text-xs sm:text-[13px] text-[#1E5631] leading-relaxed">
               <p className="font-bold text-[#174225]">Sesi Aktif Terdeteksi</p>
-              <p className="mt-0.5 truncate">
-                Masuk sebagai <strong>{storedSession.user.display_name}</strong> ({storedSession.user.email})
+              <p className="mt-0.5 break-words">
+                Masuk sebagai <strong>{storedSession.user.display_name}</strong>{' '}
+                <span className="break-all">({storedSession.user.email})</span>
               </p>
             </div>
           </div>
@@ -385,7 +386,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </>
             ) : (
               <>
-                <span>Masuk ke Dashboard YukPlanning</span>
+                <span>Masuk Dashboard</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -401,7 +402,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             className="w-full py-3 px-4 rounded-xl bg-[#FAF2EE] hover:bg-[#F4E6DF] border border-[#E6CFC5] text-xs font-bold text-[#5C222D] transition-colors flex items-center justify-center gap-2 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
-            <span>Keluar / Masuk dengan Akun Lain</span>
+            <span>Keluar</span>
           </button>
         </div>
       );
