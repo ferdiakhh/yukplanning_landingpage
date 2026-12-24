@@ -1,6 +1,6 @@
 param(
     [string]$TemplatePath = "scripts\templates\macbook_pro_silver_front.jpg",
-    [string]$InputDir = "public\images\screenshoot\web",
+    [string]$InputDir = "scripts\source-screenshots\web",
     [string]$OutputDir = "public\images\mockups\web",
     [switch]$SkipExisting
 )

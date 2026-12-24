@@ -83,7 +83,7 @@ const SERVICE_STORIES: StoryBlock[] = [
     description:
       'Satukan tabungan komitmen, jadwal DP vendor, 10 fase milestone, hingga daftar seserahan dalam satu ruang yang selalu sinkron di HP kamu dan pasangan.',
     ctaLabel: 'Pelajari Wedding Planner',
-    image: '/images/mockup_wedding_planner.jpg',
+    image: '/images/mockup_wedding_planner.webp',
     imageAlt: 'Mockup aplikasi Wedding Planner YukPlanning di laptop dan smartphone',
     reverse: false,
     theme: {
@@ -115,7 +115,7 @@ const SERVICE_STORIES: StoryBlock[] = [
     description:
       'Pilih desain undangan digital yang elegan dan menarik di Studio, kirim personal lewat WhatsApp, lalu biarkan tiap tamu menerima QR Pass otomatis yang langsung terhubung ke meja registrasi hari-H—tanpa input ulang data di dua tempat berbeda.',
     ctaLabel: 'Pelajari Undangan & QR',
-    image: '/images/mockup_invitation_qr.jpg',
+    image: '/images/mockup_invitation_qr.webp',
     imageAlt: 'Mockup Undangan Digital dengan QR Pass dan Dashboard Check-in Buku Tamu YukPlanning',
     reverse: true,
     theme: {
@@ -147,8 +147,8 @@ const SERVICE_STORIES: StoryBlock[] = [
     headlineSolution: 'dari mata para tamu?',
     description:
       'Digital disposable camera untuk hari bahagiamu. Tamu cukup scan QR di meja resepsi tanpa download aplikasi, memotret langsung dari HP dengan jatah jepretan terbatas, dan seluruh momen otomatis masuk ke satu galeri khusus acaramu.',
-    ctaLabel: 'Coming Soon',
-    image: '/images/mockup_moment_camera.jpg',
+    ctaLabel: 'Coming Soon · Early Access',
+    image: '/images/mockup_moment_camera.webp',
     imageAlt: 'Mockup YukMoment web app kamera disposable digital pernikahan YukPlanning',
     reverse: false,
     theme: {
@@ -160,7 +160,7 @@ const SERVICE_STORIES: StoryBlock[] = [
       italicClass: 'text-[#F2C379]',
       bodyClass: 'text-[#D8C5BC]',
       buttonClass:
-        'bg-[#E5A95C]/15 text-[#F2C98A] border border-[#E5A95C]/40 cursor-not-allowed',
+        'bg-[#E5A95C]/15 hover:bg-[#E5A95C]/25 text-[#F2C98A] border border-[#E5A95C]/45',
       frameBorderClass: 'border-[#E5A95C]/30',
       frameBgClass: 'bg-[#160E10]',
       divider: {
@@ -215,22 +215,28 @@ export const ServiceProblemStories: React.FC = () => {
 
       {/* Center Midground: Silver MacBook Pro (Beranda Dashboard) */}
       <img
-        src="/images/mockups/web/mockup-web-beranda.png"
+        src="/images/mockups/web/mockup-web-beranda.webp"
         alt="Tampilan Web Beranda Wedding Planner YukPlanning"
+        loading="lazy"
+        decoding="async"
         className="relative z-10 w-[85%] sm:w-[86%] h-auto -translate-y-[5%] drop-shadow-[0_18px_28px_rgba(46,16,23,0.22)] transition-transform duration-700 ease-out group-hover:scale-[1.025]"
       />
 
       {/* Left Foreground: Partner's iPhone (10 Milestone & 112 Checklist) */}
       <img
-        src="/images/mockups/mobile/mockup-mobile-todo.png"
+        src="/images/mockups/mobile/mockup-mobile-todo.webp"
         alt="Tampilan Mobile 10 Milestone dan 112 Checklist YukPlanning"
+        loading="lazy"
+        decoding="async"
         className="absolute z-20 left-[3.5%] sm:left-[4%] bottom-[4%] w-[24.5%] sm:w-[25%] h-auto -rotate-[4deg] drop-shadow-[0_18px_26px_rgba(42,13,20,0.28)] transition-transform duration-700 ease-out group-hover:-rotate-[2deg] group-hover:-translate-y-1.5"
       />
 
       {/* Right Foreground: Couple's iPhone (Tabungan Komitmen Bersama) */}
       <img
-        src="/images/mockups/mobile/mockup-mobile-tabungan.png"
+        src="/images/mockups/mobile/mockup-mobile-tabungan.webp"
         alt="Tampilan Mobile Tabungan Bersama YukPlanning"
+        loading="lazy"
+        decoding="async"
         className="absolute z-30 right-[3.5%] sm:right-[4%] bottom-[2.5%] w-[27%] sm:w-[27.5%] h-auto rotate-[3.5deg] drop-shadow-[0_22px_32px_rgba(42,13,20,0.32)] transition-transform duration-700 ease-out group-hover:rotate-[1.5deg] group-hover:-translate-y-2"
       />
     </div>
@@ -240,6 +246,15 @@ export const ServiceProblemStories: React.FC = () => {
     <div id="pengenalan-layanan">
       {/* Dedicated Standalone Editorial Chapter Opener with Vertical Rotating Pain Points */}
       <section className="relative overflow-hidden snap-start snap-always mobile-full-section flex items-stretch lg:items-center justify-center bg-white border-t border-[#EFE3D8]">
+        {/* Full Semantic Pain Points List for Search Crawlers & Screen Readers */}
+        <ul
+          className="sr-only"
+          aria-label="Masalah persiapan pernikahan yang diselesaikan YukPlanning"
+        >
+          {ROTATING_PAIN_POINTS.map((pain) => (
+            <li key={pain.text}>{pain.text}</li>
+          ))}
+        </ul>
         {/* Mobile-Only Luxury Bridal Arch Hairline & Whisper Diamond-Ring Brand Mark */}
         <div
           aria-hidden="true"
@@ -275,7 +290,7 @@ export const ServiceProblemStories: React.FC = () => {
               className="min-h-[126px] flex items-center justify-center overflow-hidden"
               aria-live="polite"
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.h2
                   key={activePain.text}
                   initial={{ opacity: 0, y: 24 }}
@@ -351,12 +366,16 @@ export const ServiceProblemStories: React.FC = () => {
             Pernah Merasakan Hal Ini Saat Persiapan Nikah?
           </p>
 
-          <h2 className="font-serif font-bold text-[#341118] tracking-tight">
+          <p
+            role="presentation"
+            aria-hidden="true"
+            className="font-serif font-bold text-[#341118] tracking-tight"
+          >
             <span
               className="relative flex items-center justify-center h-[58px] overflow-hidden text-[40px] leading-[1.18]"
               aria-live="polite"
             >
-              <AnimatePresence mode="wait">
+              <AnimatePresence mode="wait" initial={false}>
                 <motion.span
                   key={activePain.text}
                   initial={{ opacity: 0, y: 22 }}
@@ -373,7 +392,7 @@ export const ServiceProblemStories: React.FC = () => {
             <span className="font-editorial italic font-semibold text-[#7A2838] block mt-1.5 text-[40px] leading-[1.2]">
               Semua Terjawab dalam Satu Tempat.
             </span>
-          </h2>
+          </p>
 
           <div className="mt-7 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
             {SERVICE_STORIES.map((story, idx) => {
@@ -426,33 +445,23 @@ export const ServiceProblemStories: React.FC = () => {
                   offset={14}
                   className={`lg:col-span-6 ${story.reverse ? 'lg:order-2' : 'lg:order-1'}`}
                 >
-                  {story.isComingSoon ? (
-                    <div
-                      className={`relative rounded-[22px] lg:rounded-[24px] overflow-hidden border shadow-[0_24px_56px_-24px_rgba(24,10,14,0.28)] aspect-[16/11] sm:aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
-                    >
+                  <a
+                    href={SERVICE_ROUTES[story.slug]}
+                    onClick={(e) => handleOpenService(e, story.slug)}
+                    className={`group block relative rounded-[22px] lg:rounded-[24px] overflow-hidden border shadow-[0_24px_56px_-24px_rgba(24,10,14,0.28)] aspect-[16/11] sm:aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
+                  >
+                    {story.slug === 'wedding-planner' ? (
+                      renderWeddingPlannerStudioStage()
+                    ) : (
                       <img
                         src={story.image}
                         alt={story.imageAlt}
-                        className="w-full h-full object-cover"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
                       />
-                    </div>
-                  ) : (
-                    <a
-                      href={SERVICE_ROUTES[story.slug]}
-                      onClick={(e) => handleOpenService(e, story.slug)}
-                      className={`group block relative rounded-[22px] lg:rounded-[24px] overflow-hidden border shadow-[0_24px_56px_-24px_rgba(24,10,14,0.28)] aspect-[16/11] sm:aspect-[4/3] ${theme.frameBorderClass} ${theme.frameBgClass}`}
-                    >
-                      {story.slug === 'wedding-planner' ? (
-                        renderWeddingPlannerStudioStage()
-                      ) : (
-                        <img
-                          src={story.image}
-                          alt={story.imageAlt}
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
-                        />
-                      )}
-                    </a>
-                  )}
+                    )}
+                  </a>
                 </ParallaxFrame>
 
                 {/* Clean, Uncluttered 4-Element Editorial Copy Column with Staggered Reveal */}
@@ -501,26 +510,15 @@ export const ServiceProblemStories: React.FC = () => {
 
                   {/* 4. Distinct, Unmistakable Solid CTA Button (Full-Width Thumb-Friendly on Mobile) */}
                   <StaggerItem y={16} className="pt-1.5 lg:pt-2">
-                    {story.isComingSoon ? (
-                      <button
-                        type="button"
-                        disabled
-                        aria-disabled="true"
-                        className={`w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-bold tracking-wide select-none ${theme.buttonClass}`}
-                      >
-                        <Clock className="w-4 h-4 text-[#E5A95C]" />
-                        <span>{story.ctaLabel}</span>
-                      </button>
-                    ) : (
-                      <a
-                        href={SERVICE_ROUTES[story.slug]}
-                        onClick={(e) => handleOpenService(e, story.slug)}
-                        className={`group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-bold transition-all active:scale-98 ${theme.buttonClass}`}
-                      >
-                        <span>{story.ctaLabel}</span>
-                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </a>
-                    )}
+                    <a
+                      href={SERVICE_ROUTES[story.slug]}
+                      onClick={(e) => handleOpenService(e, story.slug)}
+                      className={`group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full text-sm font-bold transition-all active:scale-98 ${theme.buttonClass}`}
+                    >
+                      {story.isComingSoon && <Clock className="w-4 h-4 text-[#E5A95C]" />}
+                      <span>{story.ctaLabel}</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </a>
                   </StaggerItem>
                 </StaggerGroup>
               </div>

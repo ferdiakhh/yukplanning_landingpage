@@ -15,42 +15,42 @@ const MOBILE_DECK_CARDS: DeckCard[] = [
     id: 'beranda',
     number: '01',
     label: 'Beranda & Countdown Hari-H',
-    src: '/images/mockups/mobile/mockup-mobile-beranda.png',
+    src: '/images/mockups/mobile/mockup-mobile-beranda.webp',
     alt: 'Layar Mobile Beranda dan Countdown Hari-H YukPlanning',
   },
   {
     id: 'tabungan',
     number: '02',
     label: 'Tabungan Komitmen Bersama',
-    src: '/images/mockups/mobile/mockup-mobile-tabungan.png',
+    src: '/images/mockups/mobile/mockup-mobile-tabungan.webp',
     alt: 'Layar Mobile Tabungan Komitmen Bersama YukPlanning',
   },
   {
     id: 'anggaran',
     number: '03',
     label: 'Alokasi Anggaran',
-    src: '/images/mockups/mobile/mockup-mobile-anggaran.png',
+    src: '/images/mockups/mobile/mockup-mobile-anggaran.webp',
     alt: 'Layar Mobile Alokasi Anggaran YukPlanning',
   },
   {
     id: 'todo',
     number: '04',
     label: 'Todo List',
-    src: '/images/mockups/mobile/mockup-mobile-todo.png',
+    src: '/images/mockups/mobile/mockup-mobile-todo.webp',
     alt: 'Layar Mobile Todo List YukPlanning',
   },
   {
     id: 'vendor',
     number: '05',
     label: 'Direktori Vendor Hub',
-    src: '/images/mockups/mobile/mockup-mobile-vendor-hub.png',
+    src: '/images/mockups/mobile/mockup-mobile-vendor-hub.webp',
     alt: 'Layar Mobile Vendor Hub YukPlanning',
   },
   {
     id: 'tamu',
     number: '06',
     label: 'Daftar Tamu & Porsi Katering',
-    src: '/images/mockups/mobile/mockup-mobile-daftar-tamu.png',
+    src: '/images/mockups/mobile/mockup-mobile-daftar-tamu.webp',
     alt: 'Layar Mobile Daftar Tamu dan Kuota Katering YukPlanning',
   },
 ];
@@ -238,6 +238,9 @@ export const WeddingPlannerHeroMockup: React.FC = () => {
                   <img
                     src={card.src}
                     alt={card.alt}
+                    fetchPriority={idx === 0 ? 'high' : undefined}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
                     className={`w-full h-full object-contain object-top ${
                       depth === 0
                         ? 'drop-shadow-[0_24px_38px_rgba(38,11,18,0.34)]'
@@ -312,8 +315,11 @@ export const WeddingPlannerHeroMockup: React.FC = () => {
           {/* Left-Back Anchor: Steady Silver MacBook Pro (Beranda) */}
           <div className="w-[82%] sm:w-[83%] lg:w-[84%] mr-auto pt-[14%] sm:pt-[13.5%] lg:pt-[13%] pb-1">
             <img
-              src="/images/mockups/web/mockup-web-beranda.png"
+              src="/images/mockups/web/mockup-web-beranda.webp"
               alt="Tampilan Web Beranda Wedding Planner YukPlanning"
+              fetchPriority="high"
+              loading="eager"
+              decoding="sync"
               className="w-full h-auto drop-shadow-[0_22px_36px_rgba(44,14,20,0.16)]"
             />
           </div>
@@ -410,6 +416,9 @@ export const WeddingPlannerHeroMockup: React.FC = () => {
                   <img
                     src={card.src}
                     alt={card.alt}
+                    fetchPriority={idx === 0 ? 'high' : undefined}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
                     className={`w-full h-full object-contain transition-transform duration-300 ${
                       depth === 0
                         ? 'drop-shadow-[0_22px_34px_rgba(38,11,18,0.34)] group-hover:-translate-y-1'

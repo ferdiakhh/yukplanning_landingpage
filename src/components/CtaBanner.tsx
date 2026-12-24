@@ -86,8 +86,12 @@ export const CtaBanner: React.FC<CtaBannerProps> = ({
             {/* RIGHT: Warm Editorial Wedding Rings Photography Bleed */}
             <div className="lg:col-span-5 relative min-h-[220px] sm:min-h-[260px] lg:min-h-0">
               <img
-                src="/images/wedding_rings_flatlay.jpg"
+                src="/images/wedding_rings_flatlay.webp"
                 alt="Cincin pernikahan YukPlanning"
+                width={800}
+                height={533}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
               {/* Soft Velvet Gradient Seamless Edge Blend */}

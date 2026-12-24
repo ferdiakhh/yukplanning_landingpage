@@ -179,8 +179,10 @@ export const BentoFeatures: React.FC = () => {
               {/* REAL WEDDING VENUE PHOTO */}
               <div className="relative rounded-2xl overflow-hidden mb-3 h-28 border border-[#EFE0DB] group">
                 <img
-                  src="/images/wedding_reception_venue.jpg"
+                  src="/images/wedding_reception_venue.webp"
                   alt="Venue Ballroom & Resepsi Pernikahan"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
@@ -310,8 +312,10 @@ export const BentoFeatures: React.FC = () => {
               {/* REAL WEDDING RINGS & STATIONERY PHOTO */}
               <div className="relative rounded-2xl overflow-hidden mb-3 h-28 border border-[#EFE0DB] group">
                 <img
-                  src="/images/wedding_rings_flatlay.jpg"
+                  src="/images/wedding_rings_flatlay.webp"
                   alt="Detail Cincin Pernikahan & Checklist"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />

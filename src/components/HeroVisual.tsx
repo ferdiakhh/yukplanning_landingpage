@@ -38,8 +38,10 @@ export const HeroVisual: React.FC<HeroVisualProps> = ({ onOpenAppDemo }) => {
           
           {/* REAL WEDDING COUPLE PHOTOGRAPH (Full bleed arched backdrop) */}
           <img
-            src="/images/hero_wedding_couple.jpg"
+            src="/images/hero_wedding_couple.webp"
             alt="Foto Romantis Calon Pengantin Wedding Planner"
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-top filter brightness-[0.88] contrast-[1.05] group-hover:scale-104 transition-transform duration-700 pointer-events-none"
             onError={(e) => {

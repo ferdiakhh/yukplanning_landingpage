@@ -10,6 +10,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { API_BASE_URL, SUPPORT_WHATSAPP } from '../config/env';
+import { navigateTo, SERVICE_ROUTES } from '../utils/navigation';
 import { formatRupiah } from '../utils/onboardingSession';
 import { Reveal, StaggerGroup, StaggerItem } from './MotionReveal';
 
@@ -90,7 +91,7 @@ const MODULAR_BENTO_CARDS: ModularBentoCard[] = [
       titleClass: 'text-[#FAF3EB]',
       subtitleClass: 'text-[#D6C3BA]',
       actionClass:
-        'bg-[#E5A95C]/15 text-[#F2C98A] border-[#E5A95C]/40 cursor-not-allowed select-none',
+        'bg-[#E5A95C]/15 hover:bg-[#E5A95C]/25 text-[#F2C98A] border-[#E5A95C]/45',
     },
   },
 ];
@@ -283,12 +284,17 @@ export const Pricing: React.FC<PricingProps> = ({
                     </div>
 
                     {card.isComingSoon ? (
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold whitespace-nowrap shrink-0 ${theme.actionClass}`}
+                      <a
+                        href={SERVICE_ROUTES['moment-camera']}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          navigateTo(SERVICE_ROUTES['moment-camera']);
+                        }}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-[11px] font-bold whitespace-nowrap shrink-0 transition-colors ${theme.actionClass}`}
                       >
                         <Clock className="w-3 h-3" />
-                        <span>Coming Soon</span>
-                      </span>
+                        <span>Early Access · Coming Soon</span>
+                      </a>
                     ) : (
                       <a
                         href={buildWaUrl(card.waMessage || '')}

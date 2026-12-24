@@ -97,6 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [servicesOpen, setServicesOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [announcementDismissed, setAnnouncementDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
     try {
       return window.sessionStorage.getItem(ANNOUNCEMENT_DISMISSED_KEY) === '1';
     } catch {
@@ -357,10 +358,12 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Center (True Geometric Center on Desktop): Clean 1-Word Navigation */}
           <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-[#5E4248] whitespace-nowrap absolute left-1/2 -translate-x-1/2">
-            {/* Services Dropdown */}
+            {/* Services Dropdown (Always mounted in DOM for crawler discovery) */}
             <div className="relative" ref={dropdownRef}>
               <button
                 type="button"
+                aria-expanded={servicesOpen}
+                aria-haspopup="true"
                 onClick={() => setServicesOpen((prev) => !prev)}
                 className={`inline-flex items-center gap-1.5 py-1.5 px-2 rounded-lg transition-colors cursor-pointer ${
                   servicesOpen ? 'text-[#4A1721] bg-[#F5EAE5]/70' : 'hover:text-[#4A1721]'
@@ -374,96 +377,73 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </button>
 
-              {servicesOpen && (
-                <div className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[440px] bg-[#FFFFFF] rounded-2xl border border-[#E6D3C5] shadow-[0_24px_60px_-15px_rgba(59,21,28,0.28)] p-3 animate-fade-in z-[70]">
-                  <div className="px-3 pt-1.5 pb-2 flex items-center justify-between border-b border-[#F2E6DF] mb-2">
-                    <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9A6E4A]">
-                      Layanan YukPlanning
-                    </span>
-                    <a
-                      href="/#pengenalan-layanan"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        setServicesOpen(false);
-                        navigateTo('/#pengenalan-layanan');
-                      }}
-                      className="text-[11px] font-semibold text-[#6A2330] hover:underline"
-                    >
-                      Lihat Semua
-                    </a>
-                  </div>
-                  <div className="space-y-1">
-                    {SERVICE_ITEMS.map((item) => {
-                      const Icon = item.icon;
-                      if (item.isComingSoon) {
-                        return (
-                          <div
-                            key={item.id}
-                            className="flex items-start gap-3 p-2.5 rounded-xl opacity-75 cursor-default select-none"
-                          >
-                            <span
-                              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${item.iconBox}`}
-                            >
-                              <Icon className="w-4 h-4" />
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <span className="text-xs font-bold text-[#3B151C]">
-                                  {item.title}
-                                </span>
-                                <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.badgeStyle}`}
-                                >
-                                  {item.badge}
-                                </span>
-                              </div>
-                              <p className="text-[11.5px] text-[#7A5E64] leading-snug mt-0.5 whitespace-normal">
-                                {item.description}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      return (
-                        <a
-                          key={item.id}
-                          href={item.href}
-                          onClick={(e) => {
-                            e.preventDefault();
-                            setServicesOpen(false);
-                            navigateTo(item.href);
-                          }}
-                          className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FAF5F0] transition-colors group"
-                        >
-                          <span
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${item.iconBox}`}
-                          >
-                            <Icon className="w-4 h-4" />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-bold text-[#3B151C] group-hover:text-[#6A2330]">
-                                {item.title}
-                              </span>
-                              {item.badge && item.badgeStyle && (
-                                <span
-                                  className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.badgeStyle}`}
-                                >
-                                  {item.badge}
-                                </span>
-                              )}
-                            </div>
-                            <p className="text-[11.5px] text-[#7A5E64] leading-snug mt-0.5 whitespace-normal">
-                              {item.description}
-                            </p>
-                          </div>
-                        </a>
-                      );
-                    })}
-                  </div>
+              <div
+                aria-hidden={!servicesOpen}
+                className={`absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[440px] bg-[#FFFFFF] rounded-2xl border border-[#E6D3C5] shadow-[0_24px_60px_-15px_rgba(59,21,28,0.28)] p-3 z-[70] transition-all duration-200 ${
+                  servicesOpen
+                    ? 'visible opacity-100 translate-y-0 pointer-events-auto'
+                    : 'invisible opacity-0 -translate-y-1 pointer-events-none'
+                }`}
+              >
+                <div className="px-3 pt-1.5 pb-2 flex items-center justify-between border-b border-[#F2E6DF] mb-2">
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9A6E4A]">
+                    Layanan YukPlanning
+                  </span>
+                  <a
+                    href="/#pengenalan-layanan"
+                    tabIndex={servicesOpen ? 0 : -1}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setServicesOpen(false);
+                      navigateTo('/#pengenalan-layanan');
+                    }}
+                    className="text-[11px] font-semibold text-[#6A2330] hover:underline"
+                  >
+                    Lihat Semua
+                  </a>
                 </div>
-              )}
+                <div className="space-y-1">
+                  {SERVICE_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <a
+                        key={item.id}
+                        href={item.href}
+                        tabIndex={servicesOpen ? 0 : -1}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          setServicesOpen(false);
+                          navigateTo(item.href);
+                        }}
+                        className="flex items-start gap-3 p-2.5 rounded-xl hover:bg-[#FAF5F0] transition-colors group"
+                      >
+                        <span
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${item.iconBox}`}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-bold text-[#3B151C] group-hover:text-[#6A2330]">
+                              {item.title}
+                            </span>
+                            {item.badge && item.badgeStyle && (
+                              <span
+                                className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${item.badgeStyle}`}
+                              >
+                                {item.badge}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11.5px] text-[#7A5E64] leading-snug mt-0.5 whitespace-normal">
+                            {item.description}
+                          </p>
+                        </div>
+                      </a>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {NAV_LINKS.map((link) => (
@@ -646,29 +626,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="space-y-1">
                 {SERVICE_ITEMS.map((item) => {
                   const Icon = item.icon;
-                  if (item.isComingSoon) {
-                    return (
-                      <div
-                        key={item.id}
-                        className="flex items-center gap-3 p-2.5 rounded-xl opacity-70 select-none"
-                      >
-                        <span
-                          className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.iconBox}`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <div className="min-w-0 flex-1 flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs font-bold text-[#3B151C]">{item.title}</span>
-                          <span
-                            className={`text-[9.5px] font-bold px-1.5 py-0.5 rounded-full border ${item.badgeStyle}`}
-                          >
-                            {item.badge}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  }
-
                   return (
                     <a
                       key={item.id}

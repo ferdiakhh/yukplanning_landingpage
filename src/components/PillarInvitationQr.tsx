@@ -131,8 +131,10 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                   <div className="bg-[#FAF6F1] rounded-[26px] overflow-hidden">
                     <div className="relative h-56">
                       <img
-                        src="/images/hero_wedding_couple.jpg"
+                        src="/images/hero_wedding_couple.webp"
                         alt="Tampilan Undangan Digital YukPlanning"
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#341118]/90 via-[#341118]/20 to-transparent flex flex-col justify-end p-5 text-center text-white">

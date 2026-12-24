@@ -91,9 +91,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Hitung mundur live Hari · Jam · Menit · Detik menuju tanggal akad',
           'Ringkasan progres tabungan, checklist, vendor & tamu dalam satu layar',
         ],
-        webSrc: '/images/mockups/web/mockup-web-beranda.png',
+        webSrc: '/images/mockups/web/mockup-web-beranda.webp',
         webAlt: 'Tampilan Web Beranda & Countdown YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-beranda.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-beranda.webp',
         mobileAlt: 'Tampilan Mobile Beranda & Countdown YukPlanning',
       },
       {
@@ -109,9 +109,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Sakelar pengingat terpisah untuk jadwal milestone & tabungan bersama',
           'Aktivitas pasangan tercatat rapi di pusat notifikasi real-time',
         ],
-        webSrc: '/images/mockups/web/mockup-web-notifikasi.png',
+        webSrc: '/images/mockups/web/mockup-web-notifikasi.webp',
         webAlt: 'Tampilan Web Pusat Notifikasi Pengingat YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-notifikasi.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-notifikasi.webp',
         mobileAlt: 'Tampilan Mobile Pusat Notifikasi Pengingat YukPlanning',
       },
     ],
@@ -140,9 +140,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Porsi kontribusi Pria & Wanita selalu terbuka di satu layar',
           'Rekomendasi setoran bulanan menyesuaikan sisa waktu menuju hari-H',
         ],
-        webSrc: '/images/mockups/web/mockup-web-tabungan.png',
+        webSrc: '/images/mockups/web/mockup-web-tabungan.webp',
         webAlt: 'Tampilan Web Tabungan Bersama YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-tabungan.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-tabungan.webp',
         mobileAlt: 'Tampilan Mobile Tabungan Bersama YukPlanning',
       },
       {
@@ -158,9 +158,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Lacak termin DP (10%, 30%, 50%) hingga lunas per vendor',
           'Sinkron otomatis 2-arah dengan daftar Vendor Hub',
         ],
-        webSrc: '/images/mockups/web/mockup-web-anggaran.png',
+        webSrc: '/images/mockups/web/mockup-web-anggaran.webp',
         webAlt: 'Tampilan Web Alokasi Anggaran YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-anggaran.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-anggaran.webp',
         mobileAlt: 'Tampilan Mobile Alokasi Anggaran YukPlanning',
       },
     ],
@@ -189,9 +189,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Fokus Minggu Ini menyorot prioritas terdekat yang perlu dibereskan',
           'Lengkap dengan panduan praktis persiapan pernikahan Indonesia',
         ],
-        webSrc: '/images/mockups/web/mockup-web-todo.png',
+        webSrc: '/images/mockups/web/mockup-web-todo.webp',
         webAlt: 'Tampilan Web Todo List YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-todo.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-todo.webp',
         mobileAlt: 'Tampilan Mobile Todo List YukPlanning',
       },
       {
@@ -207,9 +207,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Filter kategori seserahan lengkap beserta pencarian barang cepat',
           'Tautkan pilihan produk langsung ke checklist & rencana belanja kalian',
         ],
-        webSrc: '/images/mockups/web/mockup-web-task-seserahan.png',
+        webSrc: '/images/mockups/web/mockup-web-task-seserahan.webp',
         webAlt: 'Tampilan Web Perencana & Checklist Seserahan YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-task-seserahan.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-task-seserahan.webp',
         mobileAlt: 'Tampilan Mobile Perencana & Checklist Seserahan YukPlanning',
       },
     ],
@@ -238,9 +238,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Harga kontrak vendor Deal otomatis masuk ke pos anggaran',
           'Praktis dibuka di HP saat survei lokasi, lega ditinjau di laptop',
         ],
-        webSrc: '/images/mockups/web/mockup-web-vendor-hub.png',
+        webSrc: '/images/mockups/web/mockup-web-vendor-hub.webp',
         webAlt: 'Tampilan Web Vendor Hub YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-vendor-hub.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-vendor-hub.webp',
         mobileAlt: 'Tampilan Mobile Vendor Hub YukPlanning',
       },
       {
@@ -256,9 +256,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Hak akses terpisah: panitia bisa bantu acara & scan QR tanpa melihat tabungan',
           'Pantau seluruh anggota tim dan cabut akses kapan saja dalam 1 klik',
         ],
-        webSrc: '/images/mockups/web/mockup-web-tim.png',
+        webSrc: '/images/mockups/web/mockup-web-tim.webp',
         webAlt: 'Tampilan Web Tim Pasangan & Akun Panitia YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-tim.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-tim.webp',
         mobileAlt: 'Tampilan Mobile Tim Pasangan & Akun Panitia YukPlanning',
       },
     ],
@@ -287,9 +287,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Kalkulasi porsi katering otomatis dari total tamu terkonfirmasi',
           'Satu daftar tamu siap dipakai sampai meja registrasi hari-H',
         ],
-        webSrc: '/images/mockups/web/mockup-web-daftar-tamu.png',
+        webSrc: '/images/mockups/web/mockup-web-daftar-tamu.webp',
         webAlt: 'Tampilan Web Buku Tamu & Kuota YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-daftar-tamu.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-daftar-tamu.webp',
         mobileAlt: 'Tampilan Mobile Buku Tamu & Kuota YukPlanning',
       },
       {
@@ -305,9 +305,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           '3 gaya pesan siap pakai dan bebas disesuaikan dengan gaya bahasamu',
           'Langsung kirim personal ke masing-masing tamu dari daftar tamu',
         ],
-        webSrc: '/images/mockups/web/mockup-web-template-wa.png',
+        webSrc: '/images/mockups/web/mockup-web-template-wa.webp',
         webAlt: 'Tampilan Web Template Pesan Undangan WhatsApp YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-template-wa.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-template-wa.webp',
         mobileAlt: 'Tampilan Mobile Template Pesan Undangan WhatsApp YukPlanning',
       },
     ],
@@ -336,10 +336,10 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           '6 pilihan palet warna editorial yang lembut dan mewah',
           'Mendukung mode terang & mode gelap di seluruh halaman aplikasi',
         ],
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-tema.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-tema.webp',
         mobileAlt: 'Tampilan 6 Palet Tema Warna YukPlanning',
         hasPalettePreview: true,
-        // Mockup web segera diisi: mockup-web-tema.png
+        // Mockup web segera diisi: mockup-web-tema.webp
       },
       {
         id: 'master-plan',
@@ -354,9 +354,9 @@ const EDITORIAL_CHAPTERS: EditorialChapter[] = [
           'Bebas pilih bagian mana saja yang ingin disertakan di dokumen PDF',
           'Siap cetak atau kirim lewat WhatsApp untuk koordinasi keluarga & WO',
         ],
-        webSrc: '/images/mockups/web/mockup-web-master-plan.png',
+        webSrc: '/images/mockups/web/mockup-web-master-plan.webp',
         webAlt: 'Tampilan Web Ekspor Buku Master Plan PDF YukPlanning',
-        mobileSrc: '/images/mockups/mobile/mockup-mobile-master-plan.png',
+        mobileSrc: '/images/mockups/mobile/mockup-mobile-master-plan.webp',
         mobileAlt: 'Tampilan Mobile Ekspor Buku Master Plan PDF YukPlanning',
       },
     ],
@@ -382,25 +382,25 @@ const FEATURE_OVERVIEW_LIST: FeatureIndexItem[] = [
 const ADVANTAGE_CARDS = [
   {
     number: '01',
-    image: '/images/advantages/adv-integrated.jpg',
+    image: '/images/advantages/adv-integrated.webp',
     alt: 'Integrasi Wedding Planner dengan Undangan Digital dan Buku Tamu QR',
     statement: 'Terintegrasi otomatis dengan Undangan Digital & Buku Tamu QR.',
   },
   {
     number: '02',
-    image: '/images/advantages/adv-responsive.jpg',
+    image: '/images/advantages/adv-responsive.webp',
     alt: 'Tampilan responsif di HP, tablet, dan desktop',
     statement: 'Responsif & sinkron real-time di HP, tablet, hingga desktop.',
   },
   {
     number: '03',
-    image: '/images/advantages/adv-clean-ux.jpg',
+    image: '/images/advantages/adv-clean-ux.webp',
     alt: 'Desain antarmuka bersih dan mudah dipahami',
     statement: 'Tampilan bersih, tenang, dan langsung paham tanpa rumus rumit.',
   },
   {
     number: '04',
-    image: '/images/advantages/adv-collaboration.jpg',
+    image: '/images/advantages/adv-collaboration.webp',
     alt: 'Kolaborasi pasangan dan panitia dengan akses selamanya',
     statement: 'Kolaborasi pasangan & panitia — cukup sekali bayar selamanya.',
   },
@@ -584,6 +584,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                           <img
                             src={item.mobileSrc}
                             alt={item.mobileAlt ?? item.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-auto drop-shadow-[0_26px_42px_rgba(38,11,18,0.28)]"
                           />
                         </button>
@@ -629,6 +631,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                           <img
                             src={item.webSrc}
                             alt={item.webAlt ?? item.title}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-auto drop-shadow-[0_26px_42px_rgba(38,11,18,0.24)]"
                           />
                         </button>
@@ -797,6 +801,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                             <img
                               src={item.webSrc}
                               alt={item.webAlt ?? item.title}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-auto transition-transform duration-500 ease-out group-hover:scale-[1.015]"
                             />
                           </button>
@@ -819,6 +825,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                             <img
                               src={item.mobileSrc}
                               alt={item.mobileAlt ?? item.title}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-auto drop-shadow-[0_22px_32px_rgba(38,12,18,0.25)]"
                             />
                           </button>
@@ -841,6 +849,8 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                             <img
                               src={item.mobileSrc}
                               alt={item.mobileAlt ?? item.title}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-auto drop-shadow-[0_24px_36px_rgba(38,12,18,0.26)]"
                             />
                           </button>
@@ -889,12 +899,16 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-bold text-[#341118] tracking-tight leading-[1.18]">
+              <p
+                role="presentation"
+                aria-hidden="true"
+                className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-bold text-[#341118] tracking-tight leading-[1.18]"
+              >
                 <span className="block">{chapter.headline}</span>
                 <span className="font-editorial italic font-semibold text-[#7A2838] block mt-0.5">
                   {chapter.headlineItalic}
                 </span>
-              </h2>
+              </p>
             </div>
 
             {/* Editorial Hairline Accordion (Matches Homepage FAQ Design Language) */}
@@ -1154,6 +1168,7 @@ export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () 
                       src={card.image}
                       alt={card.alt}
                       loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                     />
                     <div
@@ -1227,6 +1242,7 @@ export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () 
                   <img
                     src={lightbox.src}
                     alt={lightbox.alt}
+                    decoding="async"
                     className={
                       lightbox.device === 'mobile'
                         ? 'max-h-[82vh] w-auto object-contain drop-shadow-[0_28px_60px_rgba(0,0,0,0.55)]'

@@ -68,9 +68,16 @@ export const Footer: React.FC<FooterProps> = ({ supportWhatsapp }) => {
                 </a>
               </li>
               <li>
-                <span className="text-[#9E7C84] cursor-default select-none">
-                  YukMoment (Coming Soon)
-                </span>
+                <a
+                  href={SERVICE_ROUTES['moment-camera']}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(SERVICE_ROUTES['moment-camera']);
+                  }}
+                  className="hover:text-white transition-colors"
+                >
+                  YukMoment <span className="text-[#E7C893]/85">(Coming Soon)</span>
+                </a>
               </li>
             </ul>
           </div>

@@ -1,5 +1,11 @@
-import React, { useRef } from 'react';
+import React, { createContext, useContext, useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+
+/**
+ * Set to `true` during static SSG prerendering so Motion components render with
+ * `initial={false}` and never emit `style="opacity:0"` in static HTML.
+ */
+export const PrerenderContext = createContext<boolean>(false);
 
 /** Luxury editorial cubic-bezier easing (smooth silk deceleration, zero cartoon bounce) */
 export const EDITORIAL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -31,13 +37,14 @@ export const Reveal: React.FC<RevealProps> = ({
   scale = 1,
   immediate = false,
 }) => {
-  const initial = { opacity: 0, y, x, scale };
+  const isPrerender = useContext(PrerenderContext);
+  const initial = isPrerender || immediate ? false : { opacity: 0, y, x, scale };
   const target = { opacity: 1, y: 0, x: 0, scale: 1 };
 
   if (immediate) {
     return (
       <motion.div
-        initial={initial}
+        initial={false}
         animate={target}
         transition={{ duration, delay, ease: EDITORIAL_EASE }}
         className={className}
@@ -73,9 +80,11 @@ export const StaggerGroup: React.FC<StaggerGroupProps> = ({
   stagger = 0.09,
   delayChildren = 0.05,
 }) => {
+  const isPrerender = useContext(PrerenderContext);
+
   return (
     <motion.div
-      initial="hidden"
+      initial={isPrerender ? false : 'hidden'}
       whileInView="visible"
       viewport={VIEWPORT_ONCE}
       variants={{
@@ -105,19 +114,26 @@ export const StaggerItem: React.FC<StaggerItemProps> = ({
   className,
   y = 24,
 }) => {
+  const isPrerender = useContext(PrerenderContext);
+
   return (
     <motion.div
-      variants={{
-        hidden: { opacity: 0, y },
-        visible: {
-          opacity: 1,
-          y: 0,
-          transition: {
-            duration: 0.68,
-            ease: EDITORIAL_EASE,
-          },
-        },
-      }}
+      initial={isPrerender ? false : undefined}
+      variants={
+        isPrerender
+          ? undefined
+          : {
+              hidden: { opacity: 0, y },
+              visible: {
+                opacity: 1,
+                y: 0,
+                transition: {
+                  duration: 0.68,
+                  ease: EDITORIAL_EASE,
+                },
+              },
+            }
+      }
       className={className}
     >
       {children}
@@ -137,6 +153,7 @@ export const ParallaxFrame: React.FC<ParallaxFrameProps> = ({
   className,
   offset = 16,
 }) => {
+  const isPrerender = useContext(PrerenderContext);
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: ref,
@@ -148,13 +165,13 @@ export const ParallaxFrame: React.FC<ParallaxFrameProps> = ({
   return (
     <motion.div
       ref={ref}
-      initial={{ opacity: 0, y: 28, scale: 0.975 }}
+      initial={isPrerender ? false : { opacity: 0, y: 28, scale: 0.975 }}
       whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={VIEWPORT_ONCE}
       transition={{ duration: 0.8, ease: EDITORIAL_EASE }}
       className={className}
     >
-      <motion.div style={{ y }} className="w-full h-full">
+      <motion.div style={isPrerender ? undefined : { y }} className="w-full h-full">
         {children}
       </motion.div>
     </motion.div>

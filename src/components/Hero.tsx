@@ -16,36 +16,46 @@ interface HeroSlide {
   alt: string;
   caption: string;
   mobileFocusClass: string;
+  width: number;
+  height: number;
 }
 
 const HERO_SLIDES: HeroSlide[] = [
   {
     id: 'planner',
-    image: '/images/hero_wedding_planning.jpg',
-    alt: 'Pasangan calon pengantin merencanakan pernikahan bersama dengan YukPlanning',
+    image: '/images/hero_wedding_planning.webp',
+    alt: 'Pasangan calon pengantin merencanakan persiapan pernikahan bersama dengan Wedding Planner YukPlanning',
     caption: '01 — Rencana Pernikahan Berdua',
     mobileFocusClass: 'object-[52%_20%]',
+    width: 1200,
+    height: 896,
   },
   {
     id: 'qr-checkin',
-    image: '/images/hero_qr_checkin.jpg',
-    alt: 'Tamu undangan melakukan registrasi check-in QR Code di meja penerima tamu resepsi pernikahan',
+    image: '/images/hero_qr_checkin.webp',
+    alt: 'Tamu undangan melakukan registrasi check-in Buku Tamu QR Code di meja penerima tamu resepsi pernikahan',
     caption: '02 — Registrasi QR di Meja Tamu',
     mobileFocusClass: 'object-[48%_22%]',
+    width: 1200,
+    height: 896,
   },
   {
     id: 'moment-camera',
-    image: '/images/hero_moment_camera.jpg',
+    image: '/images/hero_moment_camera.webp',
     alt: 'Tamu resepsi memotret momen pernikahan dengan web app YukMoment',
     caption: '03 — Serunya Acara dari Mata Tamu (YukMoment)',
     mobileFocusClass: 'object-[50%_38%]',
+    width: 1200,
+    height: 896,
   },
   {
     id: 'reception',
-    image: '/images/hero_wedding_couple.jpg',
+    image: '/images/hero_wedding_couple.webp',
     alt: 'Pasangan pengantin Indonesia merayakan hari bahagia dengan tenang bersama YukPlanning',
     caption: '04 — Hari Bahagia Tanpa Drama',
     mobileFocusClass: 'object-[50%_20%]',
+    width: 1000,
+    height: 1500,
   },
 ];
 
@@ -57,6 +67,7 @@ export const Hero: React.FC<HeroProps> = ({
   onOpenDashboard,
 }) => {
   const [activeSlide, setActiveSlide] = useState(0);
+  const [mountedSlides, setMountedSlides] = useState<number[]>([0]);
   const [isPaused, setIsPaused] = useState(false);
   const touchStartX = useRef<number | null>(null);
   const mobileStageRef = useRef<HTMLDivElement>(null);
@@ -64,10 +75,20 @@ export const Hero: React.FC<HeroProps> = ({
   const mobilePhotoLayerRef = useRef<HTMLDivElement>(null);
   const mobileMastheadRef = useRef<HTMLDivElement>(null);
 
+  const selectSlide = (nextIdx: number) => {
+    const normalized = ((nextIdx % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length;
+    setMountedSlides((prev) => (prev.includes(normalized) ? prev : [...prev, normalized]));
+    setActiveSlide(normalized);
+  };
+
   useEffect(() => {
     if (isPaused) return;
     const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+      setActiveSlide((prev) => {
+        const next = (prev + 1) % HERO_SLIDES.length;
+        setMountedSlides((loaded) => (loaded.includes(next) ? loaded : [...loaded, next]));
+        return next;
+      });
     }, AUTOPLAY_INTERVAL_MS);
     return () => window.clearInterval(timer);
   }, [isPaused]);
@@ -183,9 +204,9 @@ export const Hero: React.FC<HeroProps> = ({
 
     if (Math.abs(delta) > 40) {
       if (delta < 0) {
-        setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+        selectSlide(activeSlide + 1);
       } else {
-        setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+        selectSlide(activeSlide - 1);
       }
     }
   };
@@ -246,11 +267,17 @@ export const Hero: React.FC<HeroProps> = ({
             >
               {HERO_SLIDES.map((slide, idx) => {
                 const isActive = idx === activeSlide;
+                if (idx !== 0 && !mountedSlides.includes(idx)) return null;
                 return (
                   <img
                     key={slide.id}
                     src={slide.image}
                     alt={slide.alt}
+                    width={slide.width}
+                    height={slide.height}
+                    fetchPriority={idx === 0 ? 'high' : undefined}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding={idx === 0 ? 'sync' : 'async'}
                     className={`absolute inset-0 w-full h-full object-cover ${slide.mobileFocusClass} transition-opacity duration-1000 ease-in-out ${
                       isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
                     }`}
@@ -285,7 +312,7 @@ export const Hero: React.FC<HeroProps> = ({
                       role="tab"
                       aria-selected={isActive}
                       aria-label={slide.caption}
-                      onClick={() => setActiveSlide(idx)}
+                      onClick={() => selectSlide(idx)}
                       className="h-1 rounded-full bg-white/30 overflow-hidden cursor-pointer"
                     >
                       <span
@@ -338,8 +365,8 @@ export const Hero: React.FC<HeroProps> = ({
               </h1>
 
               <p className="text-[13px] sm:text-sm text-[#F0E1E4]/92 leading-relaxed max-w-[320px] sm:max-w-md mx-auto">
-                Wedding Planner, Undangan Digital &amp; Buku Tamu QR, hingga YukMoment untuk hari
-                resepsi yang lebih tenang dan berkesan.
+                Wedding Planner, Undangan Digital &amp; Buku Tamu QR, hingga YukMoment untuk
+                persiapan pernikahan hingga hari resepsi yang lebih tenang dan berkesan.
               </p>
 
               {/* Primary CTA + Immediate Quiet Social Proof */}
@@ -359,18 +386,30 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="flex items-center justify-center gap-2">
                   <div className="flex items-center -space-x-2 shrink-0">
                     <img
-                      src="/images/hero_wedding_couple.jpg"
+                      src="/images/hero_wedding_couple.webp"
                       alt="Pasangan pengantin YukPlanning"
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
                       className="w-5 h-5 rounded-full object-cover border border-[#E7C893]/60"
                     />
                     <img
-                      src="/images/wedding_couple_sunset.jpg"
+                      src="/images/wedding_couple_sunset.webp"
                       alt="Pasangan pengantin YukPlanning"
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
                       className="w-5 h-5 rounded-full object-cover border border-[#E7C893]/60"
                     />
                     <img
-                      src="/images/wedding_rings_flatlay.jpg"
+                      src="/images/wedding_rings_flatlay.webp"
                       alt="Cincin pernikahan"
+                      width={20}
+                      height={20}
+                      loading="lazy"
+                      decoding="async"
                       className="w-5 h-5 rounded-full object-cover border border-[#E7C893]/60"
                     />
                   </div>
@@ -429,21 +468,25 @@ export const Hero: React.FC<HeroProps> = ({
             {/* LEFT: Clean, Human, To-the-Point Editorial Hero Copy */}
             <div className="col-span-6 space-y-5 text-left">
               <Reveal immediate y={20} duration={0.75} delay={0.03}>
-                <h1 className="text-[46px] xl:text-[50px] font-serif font-bold text-[#341118] tracking-tight leading-[1.13]">
+                <p
+                  role="presentation"
+                  aria-hidden="true"
+                  className="text-[46px] xl:text-[50px] font-serif font-bold text-[#341118] tracking-tight leading-[1.13]"
+                >
                   Rencanakan, Undang,
                   <br /> &amp; Abadikan{' '}
                   <span className="font-editorial italic font-semibold text-[#7A2838] whitespace-nowrap">
                     Hari Bahagiamu
                   </span>
                   <br /> dalam Satu Tempat.
-                </h1>
+                </p>
               </Reveal>
 
               <Reveal immediate y={18} duration={0.72} delay={0.12}>
                 <p className="text-base text-[#6B5057] leading-relaxed max-w-lg">
                   Mulai dari Wedding Planner, Undangan Digital &amp; Buku Tamu QR, hingga
-                  YukMoment—semua hadir agar persiapan hingga hari resepsimu lebih tenang, praktis,
-                  dan berkesan.
+                  YukMoment—semua hadir agar persiapan pernikahan hingga hari resepsimu lebih
+                  tenang, praktis, dan berkesan.
                 </p>
               </Reveal>
 
@@ -476,18 +519,30 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="pt-2 flex items-center gap-3">
                   <div className="flex items-center -space-x-2 shrink-0">
                     <img
-                      src="/images/hero_wedding_couple.jpg"
+                      src="/images/hero_wedding_couple.webp"
                       alt="Pasangan pengantin YukPlanning"
+                      width={28}
+                      height={28}
+                      loading="lazy"
+                      decoding="async"
                       className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
                     />
                     <img
-                      src="/images/wedding_couple_sunset.jpg"
+                      src="/images/wedding_couple_sunset.webp"
                       alt="Pasangan pengantin YukPlanning"
+                      width={28}
+                      height={28}
+                      loading="lazy"
+                      decoding="async"
                       className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
                     />
                     <img
-                      src="/images/wedding_rings_flatlay.jpg"
+                      src="/images/wedding_rings_flatlay.webp"
                       alt="Cincin pernikahan"
+                      width={28}
+                      height={28}
+                      loading="lazy"
+                      decoding="async"
                       className="w-7 h-7 rounded-full object-cover border-2 border-[#FAF6F1]"
                     />
                   </div>
@@ -521,13 +576,13 @@ export const Hero: React.FC<HeroProps> = ({
 
                   {/* Uncluttered Pure Photography Canvas */}
                   <div
-                    onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
+                    onClick={() => selectSlide(activeSlide + 1)}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+                        selectSlide(activeSlide + 1);
                       }
                     }}
                     aria-label="Ganti foto momen pernikahan berikutnya"
@@ -535,11 +590,17 @@ export const Hero: React.FC<HeroProps> = ({
                   >
                     {HERO_SLIDES.map((slide, idx) => {
                       const isActive = idx === activeSlide;
+                      if (idx !== 0 && !mountedSlides.includes(idx)) return null;
                       return (
                         <img
                           key={slide.id}
                           src={slide.image}
                           alt={slide.alt}
+                          width={slide.width}
+                          height={slide.height}
+                          fetchPriority={idx === 0 ? 'high' : undefined}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          decoding={idx === 0 ? 'sync' : 'async'}
                           className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ease-in-out ${
                             isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
                           }`}
@@ -569,7 +630,7 @@ export const Hero: React.FC<HeroProps> = ({
                           role="tab"
                           aria-selected={isActive}
                           aria-label={slide.caption}
-                          onClick={() => setActiveSlide(idx)}
+                          onClick={() => selectSlide(idx)}
                           className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
                             isActive
                               ? 'w-6 bg-[#5C1F2B]'

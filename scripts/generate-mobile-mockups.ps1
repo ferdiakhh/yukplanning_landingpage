@@ -1,5 +1,5 @@
 param(
-    [string]$InputDir = "public\images\screenshoot\mobile",
+    [string]$InputDir = "scripts\source-screenshots\mobile",
     [string]$OutputDir = "public\images\mockups\mobile",
     [switch]$SkipExisting
 )

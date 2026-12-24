@@ -24,7 +24,7 @@ const SERVICES: ServiceCardItem[] = [
       'Kelola tabungan berdua, anggaran vendor, 10 milestone, hingga seserahan secara kolaboratif tanpa drama spreadsheet.',
     status: 'Siap Digunakan',
     statusBadgeClass: 'bg-white/92 text-[#5C1F2B] border-[#E7CFC8]',
-    image: '/images/hero_wedding_planning.jpg',
+    image: '/images/hero_wedding_planning.webp',
     imageAlt: 'Layanan Wedding Planner YukPlanning',
   },
   {
@@ -36,7 +36,7 @@ const SERVICES: ServiceCardItem[] = [
       'Satu alur utuh dari Studio Undangan, RSVP WhatsApp ber-QR Pass, hingga scan tamu instan di meja Pager Ayu.',
     status: '1 Alur Utuh',
     statusBadgeClass: 'bg-white/92 text-[#235237] border-[#C5DEC9]',
-    image: '/images/hero_qr_checkin.jpg',
+    image: '/images/hero_qr_checkin.webp',
     imageAlt: 'Layanan Undangan Digital dan Buku Tamu QR YukPlanning',
   },
   {
@@ -48,7 +48,7 @@ const SERVICES: ServiceCardItem[] = [
       'Digital disposable camera lewat scan QR tanpa download aplikasi—lihat serunya acaramu dari mata para tamu dalam satu galeri.',
     status: 'Coming Soon',
     statusBadgeClass: 'bg-[#261812]/88 text-[#F5CB86] border-[#E5A95C]/45',
-    image: '/images/hero_moment_camera.jpg',
+    image: '/images/hero_moment_camera.webp',
     imageAlt: 'Layanan YukMoment Digital Disposable Camera YukPlanning',
   },
 ];
@@ -98,6 +98,8 @@ export const EcosystemOverview: React.FC = () => {
                 <img
                   src={service.image}
                   alt={service.imageAlt}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
                 />
                 <span

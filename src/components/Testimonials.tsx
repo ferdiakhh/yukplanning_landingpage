@@ -14,7 +14,7 @@ const COUPLE_STORIES: CoupleStory[] = [
   {
     couple: 'Rania & Dimas',
     meta: 'Jakarta · Mei 2026',
-    photo: '/images/hero_wedding_planning.jpg',
+    photo: '/images/hero_wedding_planning.webp',
     photoAlt: 'Rania dan Dimas merencanakan pernikahan bersama YukPlanning',
     quote:
       'Dulu tiap minggu selalu beda hitungan vendor di Excel. Sejak pindah ke YukPlanning, tabungan berdua dan jadwal DP langsung kelihatan rapi dari HP masing-masing.',
@@ -22,7 +22,7 @@ const COUPLE_STORIES: CoupleStory[] = [
   {
     couple: 'Nadia & Bagas',
     meta: 'Bandung · Agustus 2026',
-    photo: '/images/hero_wedding_couple.jpg',
+    photo: '/images/hero_wedding_couple.webp',
     photoAlt: 'Nadia dan Bagas di hari resepsi pernikahan',
     quote:
       'Yang paling bikin lega pas hari-H: tamu tinggal scan QR dari undangan WA, meja pager ayu bebas antre, dan pembagian souvenir langsung tercatat rapi.',
@@ -30,7 +30,7 @@ const COUPLE_STORIES: CoupleStory[] = [
   {
     couple: 'Aulia & Reza',
     meta: 'Surabaya · Oktober 2026',
-    photo: '/images/wedding_couple_sunset.jpg',
+    photo: '/images/wedding_couple_sunset.webp',
     photoAlt: 'Aulia dan Reza pasangan YukPlanning',
     quote:
       'Cuma sekali bayar tapi kepakai dari berbulan-bulan sebelum akad sampai hari resepsi. Nggak ada drama pindah-pindah aplikasi atau pusing tagihan bulanan.',
@@ -44,6 +44,8 @@ const StoryCard: React.FC<{ story: CoupleStory }> = ({ story }) => (
       <img
         src={story.photo}
         alt={story.photoAlt}
+        loading="lazy"
+        decoding="async"
         className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-700 ease-out"
       />
     </div>

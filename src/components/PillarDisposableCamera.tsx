@@ -169,8 +169,10 @@ export const PillarDisposableCamera: React.FC<PillarDisposableCameraProps> = ({
               {/* Viewfinder Frame */}
               <div className="relative rounded-2xl overflow-hidden aspect-[16/10] border border-white/15 bg-black">
                 <img
-                  src="/images/wedding_reception_venue.jpg"
+                  src="/images/wedding_reception_venue.webp"
                   alt="Simulasi Kamera Disposable Tamu"
+                  loading="lazy"
+                  decoding="async"
                   className={`w-full h-full object-cover transition-all duration-300 ${PRESETS[preset].filterClass}`}
                 />
                 {/* Shutter flash effect */}
@@ -224,19 +226,19 @@ export const PillarDisposableCamera: React.FC<PillarDisposableCameraProps> = ({
             <div className="grid grid-cols-3 gap-3">
               {[
                 {
-                  img: '/images/hero_wedding_couple.jpg',
+                  img: '/images/hero_wedding_couple.webp',
                   caption: 'Momen Akad ✨',
                   by: 'oleh Raka (Meja 4)',
                   rot: '-rotate-1',
                 },
                 {
-                  img: '/images/wedding_couple_sunset.jpg',
+                  img: '/images/wedding_couple_sunset.webp',
                   caption: 'Candid Pelaminan',
                   by: 'oleh Sinta (VIP)',
                   rot: 'rotate-1',
                 },
                 {
-                  img: '/images/wedding_rings_flatlay.jpg',
+                  img: '/images/wedding_rings_flatlay.webp',
                   caption: 'Detail Cincin',
                   by: 'oleh Dimas',
                   rot: '-rotate-1',
@@ -249,6 +251,8 @@ export const PillarDisposableCamera: React.FC<PillarDisposableCameraProps> = ({
                   <img
                     src={photo.img}
                     alt={photo.caption}
+                    loading="lazy"
+                    decoding="async"
                     className={`w-full h-20 sm:h-24 object-cover rounded-md ${PRESETS[preset].filterClass}`}
                   />
                   <div className="mt-2 text-center">

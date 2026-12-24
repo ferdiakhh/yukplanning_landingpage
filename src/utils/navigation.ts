@@ -27,7 +27,8 @@ export type AppRoute =
       preferWaiting?: boolean;
       planCode?: ServicePlanCode;
       planName?: string;
-    };
+    }
+  | { page: 'not_found' };
 
 export const NAVIGATE_EVENT = 'yp:navigate';
 
@@ -78,13 +79,18 @@ export function buildAuthRoute(
 }
 
 export function parseRoute(pathname: string, search = ''): AppRoute {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
+  const withLeadingSlash = pathname ? (pathname.startsWith('/') ? pathname : `/${pathname}`) : '/';
+  const normalized = withLeadingSlash.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(search);
 
   const email = params.get('email')?.trim() || undefined;
   const nextPath = sanitizeNextPath(params.get('next'));
   const rawPlan = params.get('plan')?.trim() || undefined;
   const planCode = rawPlan ? resolveAvailablePlanCode(rawPlan) : undefined;
+
+  if (normalized === '/') {
+    return { page: 'home' };
+  }
 
   if (normalized === '/masuk' || normalized === '/login') {
     const loggedOut = params.get('logged_out') === '1';
@@ -114,10 +120,12 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
   if (normalized === '/layanan/yukmoment' || normalized === '/layanan/moment-camera') {
     return { page: 'service', slug: 'moment-camera' };
   }
-  return { page: 'home' };
+
+  return { page: 'not_found' };
 }
 
 export function navigateTo(to: string): void {
+  if (typeof window === 'undefined') return;
   const [rawPathAndQuery, hash] = to.split('#');
   const [rawPath, rawQuery] = (rawPathAndQuery || '/').split('?');
   const targetPath = rawPath || '/';

@@ -62,9 +62,9 @@ const SERVICE_META: Record<ServiceSlug, ServiceMeta> = {
       'Tersedia di Web Dashboard & Aplikasi Android',
       'Bisa dibeli dalam paket All-in-One Lifetime atau satuan',
     ],
-    mockupImage: '/images/mockup_wedding_planner.jpg',
+    mockupImage: '/images/mockup_wedding_planner.webp',
     mockupAlt: 'Mockup Wedding Planner YukPlanning di laptop dan smartphone',
-    photoPreview: '/images/hero_wedding_planning.jpg',
+    photoPreview: '/images/hero_wedding_planning.webp',
     shortSummary: 'Tabungan komitmen berdua, anggaran & DP vendor, 10 milestone, dan seserahan.',
     waMessage:
       'Halo Tim YukPlanning! Saya ingin bertanya tentang layanan Wedding Planner (paket All-in-One atau satuan).',
@@ -85,9 +85,9 @@ const SERVICE_META: Record<ServiceSlug, ServiceMeta> = {
       'QR Guest Pass personal untuk check-in < 1 detik tanpa antre',
       'Rekap live kehadiran, tamu VIP & catatan angpao real-time',
     ],
-    mockupImage: '/images/mockup_invitation_qr.jpg',
+    mockupImage: '/images/mockup_invitation_qr.webp',
     mockupAlt: 'Mockup Undangan Digital dan Kios Buku Tamu QR YukPlanning',
-    photoPreview: '/images/hero_qr_checkin.jpg',
+    photoPreview: '/images/hero_qr_checkin.webp',
     shortSummary: 'Studio Undangan, RSVP WhatsApp ber-QR Pass, dan Kios Scan Meja Pager Ayu.',
     waMessage:
       'Halo Tim YukPlanning! Saya ingin bertanya tentang layanan Undangan Digital + Buku Tamu QR (paket All-in-One atau satuan).',
@@ -108,9 +108,9 @@ const SERVICE_META: Record<ServiceSlug, ServiceMeta> = {
       'Filter film hangat 35mm + batas jepretan estetik per tamu',
       'Opsi Delayed Reveal agar foto terbuka serentak keesokan pagi',
     ],
-    mockupImage: '/images/mockup_moment_camera.jpg',
+    mockupImage: '/images/mockup_moment_camera.webp',
     mockupAlt: 'Mockup YukMoment web app kamera disposable pernikahan YukPlanning',
-    photoPreview: '/images/hero_moment_camera.jpg',
+    photoPreview: '/images/hero_moment_camera.webp',
     shortSummary: 'Tamu scan QR meja resepsi, jepret langsung dari browser ala kamera film analog.',
     waMessage:
       'Halo Tim YukPlanning! Saya tertarik mendaftar Early Access & tanya estimasi layanan YukMoment (Digital Disposable Camera).',
@@ -400,6 +400,11 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                     <img
                       src={meta.mockupImage}
                       alt={meta.mockupAlt}
+                      width={1200}
+                      height={896}
+                      fetchPriority="high"
+                      loading="eager"
+                      decoding="sync"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -567,34 +572,6 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {otherServices.map((other) => {
               const isComingSoon = other.slug === 'moment-camera';
-              if (isComingSoon) {
-                return (
-                  <div
-                    key={other.slug}
-                    className="bg-[#FAF6F1]/55 rounded-[18px] border border-[#EDE3DA] px-5 py-4 flex items-center justify-between gap-4 opacity-80 select-none"
-                  >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <span className="font-serif italic font-bold text-xs text-[#A68060] pt-1 shrink-0">
-                        {other.number}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-[15px] font-serif font-bold text-[#341118]">
-                            {other.title}
-                          </h3>
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-[#8A6D55] border border-[#E5D7C8]">
-                            Coming Soon
-                          </span>
-                        </div>
-                        <p className="text-xs text-[#7A5E65] mt-0.5 leading-relaxed">
-                          {other.shortSummary}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              }
-
               return (
                 <a
                   key={other.slug}
@@ -610,9 +587,16 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                       {other.number}
                     </span>
                     <div className="min-w-0">
-                      <h3 className="text-[15px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
-                        {other.title} {other.titleItalic}
-                      </h3>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-[15px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
+                          {isComingSoon ? other.title : `${other.title} ${other.titleItalic}`}
+                        </h3>
+                        {isComingSoon && (
+                          <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white text-[#8A6D55] border border-[#E5D7C8]">
+                            Coming Soon
+                          </span>
+                        )}
+                      </div>
                       <p className="text-xs text-[#6B5057] mt-0.5 leading-relaxed">
                         {other.shortSummary}
                       </p>

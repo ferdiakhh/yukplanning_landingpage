@@ -19,6 +19,18 @@ export const SUPPORT_EMAIL: string =
 export const SUPPORT_WHATSAPP: string =
   import.meta.env.VITE_SUPPORT_WHATSAPP || '+62 812-9988-7766';
 
+export const SITE_URL: string = (
+  import.meta.env.VITE_SITE_URL || 'https://yukplanning.tech'
+).replace(/\/$/, '');
+
+export const GSC_VERIFICATION: string = (
+  import.meta.env.VITE_GSC_VERIFICATION || ''
+).trim();
+
+export const GA_MEASUREMENT_ID: string = (
+  import.meta.env.VITE_GA_MEASUREMENT_ID || ''
+).trim();
+
 /**
  * Hostname dashboard untuk tampilan mockup browser di showcase (misal: "app.yukplanning.tech")
  */

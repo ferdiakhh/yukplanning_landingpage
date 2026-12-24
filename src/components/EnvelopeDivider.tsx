@@ -14,9 +14,9 @@ interface EnvelopeDividerProps {
 }
 
 const WAX_SEAL_IMAGES: Record<WaxSealVariant, string> = {
-  burgundy: '/images/wax_seal_burgundy.png?v=3',
-  sage: '/images/wax_seal_sage.png?v=3',
-  gold: '/images/wax_seal_gold.png?v=3',
+  burgundy: '/images/wax_seal_burgundy.webp',
+  sage: '/images/wax_seal_sage.webp',
+  gold: '/images/wax_seal_gold.webp',
 };
 
 /**
@@ -78,6 +78,10 @@ export const EnvelopeDivider: React.FC<EnvelopeDividerProps> = ({
           <img
             src={WAX_SEAL_IMAGES[waxVariant]}
             alt=""
+            width={88}
+            height={88}
+            loading="lazy"
+            decoding="async"
             draggable={false}
             className="w-[70px] h-[70px] sm:w-[80px] sm:h-[80px] lg:w-[88px] lg:h-[88px] object-contain drop-shadow-[0_10px_16px_rgba(28,8,14,0.36)]"
           />

@@ -15,6 +15,8 @@ import { LoginPage } from './components/LoginPage';
 import { RegisterPage } from './components/RegisterPage';
 import { SelectServicePage } from './components/SelectServicePage';
 import { CheckoutPage } from './components/CheckoutPage';
+import { NotFoundPage } from './components/NotFoundPage';
+import { PrerenderContext } from './components/MotionReveal';
 import { StickyBottomCta } from './components/StickyBottomCta';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { MaintenanceExperience } from './components/MaintenanceExperience';
@@ -25,6 +27,8 @@ import {
 } from './components/SessionRecoveryExperience';
 import { API_BASE_URL, DASHBOARD_URL } from './config/env';
 import { DEFAULT_PLAN_CODE, resolveAvailablePlanCode } from './config/catalog';
+import { useDocumentSeo } from './seo/useDocumentSeo';
+import { initAnalytics, trackPageView } from './seo/analytics';
 import {
   AppRoute,
   AUTH_ROUTES,
@@ -59,9 +63,18 @@ interface PublicSystemStatus {
 const FLOATING_CARD_DISMISSED_KEY = 'yp_pending_card_dismissed_v1';
 const ACTIVE_BANNER_DISMISSED_KEY = 'yp_active_banner_dismissed_v1';
 
-export default function App() {
-  const [route, setRoute] = useState<AppRoute>(() =>
-    parseRoute(window.location.pathname, window.location.search)
+export interface AppProps {
+  initialRoute?: AppRoute;
+  isPrerender?: boolean;
+}
+
+export default function App({ initialRoute, isPrerender = false }: AppProps = {}) {
+  const [route, setRoute] = useState<AppRoute>(
+    () =>
+      initialRoute ??
+      (typeof window !== 'undefined'
+        ? parseRoute(window.location.pathname, window.location.search)
+        : { page: 'home' })
   );
 
   const [systemStatus, setSystemStatus] = useState<PublicSystemStatus>({
@@ -82,10 +95,15 @@ export default function App() {
   const [isOpeningDashboard, setIsOpeningDashboard] = useState(false);
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [loggedOutNotice, setLoggedOutNotice] = useState<boolean>(() => {
-    const initial = parseRoute(window.location.pathname, window.location.search);
+    const initial =
+      initialRoute ??
+      (typeof window !== 'undefined'
+        ? parseRoute(window.location.pathname, window.location.search)
+        : { page: 'home' });
     return initial.page === 'login' && Boolean(initial.loggedOut);
   });
   const [floatingCardDismissed, setFloatingCardDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
     try {
       return window.sessionStorage.getItem(FLOATING_CARD_DISMISSED_KEY) === '1';
     } catch {
@@ -93,6 +111,7 @@ export default function App() {
     }
   });
   const [activeBannerDismissed, setActiveBannerDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
     try {
       return window.sessionStorage.getItem(ACTIVE_BANNER_DISMISSED_KEY) === '1';
     } catch {
@@ -243,25 +262,15 @@ export default function App() {
     };
   }, []);
 
+  useDocumentSeo(route, systemStatus.lifetime_price_idr);
+
   useEffect(() => {
-    if (route.page === 'service') {
-      const titles = {
-        'wedding-planner': 'Wedding Planner — YukPlanning',
-        'undangan-digital': 'Undangan Digital & Buku Tamu QR — YukPlanning',
-        'moment-camera': 'YukMoment — YukPlanning',
-      };
-      document.title = titles[route.slug];
-    } else if (route.page === 'login') {
-      document.title = 'Masuk — YukPlanning';
-    } else if (route.page === 'register') {
-      document.title = 'Daftar Akun — YukPlanning';
-    } else if (route.page === 'select_service') {
-      document.title = 'Pilih Layanan — YukPlanning';
-    } else if (route.page === 'checkout') {
-      document.title = 'Pembayaran — YukPlanning';
-    } else {
-      document.title = 'YukPlanning — Partner Pernikahan Digital';
-    }
+    initAnalytics();
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    trackPageView(window.location.pathname, document.title);
   }, [route]);
 
   useEffect(() => {
@@ -478,8 +487,11 @@ export default function App() {
     route.page === 'select_service' ||
     route.page === 'checkout';
 
+  const isNotFoundRoute = route.page === 'not_found';
+
   const showRecoveryBanner =
     !isStandaloneAuthRoute &&
+    !isNotFoundRoute &&
     !systemStatus.maintenance_mode &&
     (sessionStatus === 'pending_payment' ||
       sessionStatus === 'unverified' ||
@@ -488,12 +500,14 @@ export default function App() {
 
   const showPendingFloatingCard =
     !isStandaloneAuthRoute &&
+    !isNotFoundRoute &&
     !systemStatus.maintenance_mode &&
     !floatingCardDismissed &&
     sessionStatus === 'pending_payment' &&
     Boolean(pendingOrder);
 
   return (
+    <PrerenderContext.Provider value={isPrerender}>
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#FAF6F1] text-[#2C1E21] flex flex-col font-sans selection:bg-[#E8C5C8] selection:text-[#4A1721]">
       {/* Mobile Top-of-Page Snap Anchor (y = 0, Idle Navbar + Framed Hero) */}
@@ -608,9 +622,11 @@ export default function App() {
             onLogout={handleRequestLogout}
           />
 
-          {/* Main Content: Streamlined Homepage OR Dedicated Service Detail Page */}
+          {/* Main Content: Streamlined Homepage, Dedicated Service Detail Page, or 404 */}
           <main className="flex-1">
-            {route.page === 'service' ? (
+            {route.page === 'not_found' ? (
+              <NotFoundPage />
+            ) : route.page === 'service' ? (
               <ServiceDetailPage
                 slug={route.slug}
                 basePrice={systemStatus.lifetime_price_idr}
@@ -663,34 +679,40 @@ export default function App() {
           {/* Editorial Footer */}
           <Footer supportWhatsapp={systemStatus.support_whatsapp} />
 
-          {/* Anti-Overlap Floating Helpers */}
-          <div
-            className={
-              route.page === 'service' && route.slug === 'wedding-planner' ? 'hidden lg:block' : ''
-            }
-          >
-            <StickyBottomCta
-              onOpenModal={handleStartOnboarding}
-              hidden={showPendingFloatingCard}
-              sessionStatus={sessionStatus}
-              basePrice={systemStatus.lifetime_price_idr}
-              onOpenDashboard={() => void handleOpenDashboard()}
-            />
-          </div>
+          {/* Anti-Overlap Floating Helpers (omitted on 404 for clean editorial focus) */}
+          {!isNotFoundRoute && (
+            <>
+              <div
+                className={
+                  route.page === 'service' && route.slug === 'wedding-planner'
+                    ? 'hidden lg:block'
+                    : ''
+                }
+              >
+                <StickyBottomCta
+                  onOpenModal={handleStartOnboarding}
+                  hidden={showPendingFloatingCard}
+                  sessionStatus={sessionStatus}
+                  basePrice={systemStatus.lifetime_price_idr}
+                  onOpenDashboard={() => void handleOpenDashboard()}
+                />
+              </div>
 
-          <FloatingWhatsAppButton
-            supportWhatsapp={systemStatus.support_whatsapp}
-            hidden={showPendingFloatingCard || systemStatus.maintenance_mode}
-          />
+              <FloatingWhatsAppButton
+                supportWhatsapp={systemStatus.support_whatsapp}
+                hidden={showPendingFloatingCard || systemStatus.maintenance_mode}
+              />
 
-          <PendingInvoiceFloatingCard
-            visible={showPendingFloatingCard}
-            user={storedSession?.user ?? null}
-            pendingOrder={pendingOrder}
-            onPayNowDirect={() => void handlePayNowDirect()}
-            onOpenDetailModal={() => handleGoToCheckout({ waiting: true })}
-            onDismiss={handleDismissFloatingCard}
-          />
+              <PendingInvoiceFloatingCard
+                visible={showPendingFloatingCard}
+                user={storedSession?.user ?? null}
+                pendingOrder={pendingOrder}
+                onPayNowDirect={() => void handlePayNowDirect()}
+                onOpenDetailModal={() => handleGoToCheckout({ waiting: true })}
+                onDismiss={handleDismissFloatingCard}
+              />
+            </>
+          )}
         </>
       )}
       {/* Global Editorial Logout Confirmation Dialog (applies to every Logout trigger) */}
@@ -703,5 +725,6 @@ export default function App() {
       />
       </div>
     </MotionConfig>
+    </PrerenderContext.Provider>
   );
 }
