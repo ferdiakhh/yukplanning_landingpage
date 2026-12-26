@@ -63,9 +63,9 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
             <QrCode className="w-3.5 h-3.5" />
             <span>Pilar 02 • Menjelang &amp; Hari-H • 1 Alur Terintegrasi</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#1E352B] tracking-tight leading-tight">
+          <h2 className="text-[26px] sm:text-[38px] font-serif font-bold text-[#1E352B] tracking-[-0.015em] leading-[1.16]">
             Undangan Digital &amp; Buku Tamu QR dalam{' '}
-            <span className="font-editorial italic font-semibold text-[#6A2330]">
+            <span className="font-editorial italic font-bold text-[#6A2330]">
               Satu Alur yang Menyatu
             </span>
           </h2>
@@ -108,7 +108,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                     Step {item.num}
                   </span>
                 </div>
-                <div className="text-sm sm:text-[15px] font-serif font-bold mb-1">{item.title}</div>
+                <div className="text-[15.5px] sm:text-[16.5px] font-serif font-bold mb-1">{item.title}</div>
                 <p
                   className={`text-xs leading-relaxed ${
                     active ? 'text-[#D2E3DA]' : 'text-[#5A7266]'
@@ -141,7 +141,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                         <span className="text-[9.5px] uppercase tracking-[0.25em] text-[#E7C893]">
                           The Wedding Of
                         </span>
-                        <div className="font-serif text-2xl font-bold mt-0.5">Andi &amp; Citra</div>
+                        <div className="font-serif text-[26px] font-bold mt-0.5">Andi &amp; Citra</div>
                         <div className="text-[11px] text-[#F2D9DC] mt-1">
                           Sabtu, 24 Oktober 2026 • Jakarta
                         </div>
@@ -149,7 +149,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                     </div>
                     <div className="p-4 text-center space-y-2.5">
                       <div className="text-[10.5px] text-[#7A5E64]">Kepada Yth. Bapak/Ibu/Saudara/i</div>
-                      <div className="text-sm font-serif font-bold text-[#341118]">
+                      <div className="text-[15px] font-serif font-bold text-[#341118]">
                         Bpk. Hendra Wijaya &amp; Partner
                       </div>
                       <div className="py-2 px-4 rounded-full bg-[#5C1F2B] text-white text-[11px] font-bold">
@@ -166,7 +166,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                   <Sparkles className="w-3.5 h-3.5 text-[#C89B54]" />
                   <span>Digital Invitation Studio</span>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E352B]">
+                <h3 className="text-[26px] sm:text-[32px] font-serif font-bold text-[#1E352B] leading-[1.18]">
                   Tampil Memukau di Setiap Layar Smartphone Tamu
                 </h3>
                 <p className="text-sm text-[#4F665B] leading-relaxed">
@@ -202,7 +202,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                   <MessageSquareHeart className="w-3.5 h-3.5 text-[#2D6A3E]" />
                   <span>Sebar WhatsApp &amp; Konfirmasi RSVP</span>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E352B]">
+                <h3 className="text-[26px] sm:text-[32px] font-serif font-bold text-[#1E352B] leading-[1.18]">
                   Kirim Undangan Rapi, Pantau Kuota Pax Katering Real-Time
                 </h3>
                 <p className="text-sm text-[#4F665B] leading-relaxed">
@@ -220,7 +220,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                       key={item.lbl}
                       className="p-3.5 rounded-2xl bg-[#F6FAF7] border border-[#DFECE4] text-center"
                     >
-                      <div className={`text-xl sm:text-2xl font-serif font-bold ${item.cls}`}>
+                      <div className={`text-[22px] sm:text-[26px] font-serif font-bold ${item.cls}`}>
                         {item.val}
                       </div>
                       <div className="text-[11px] text-[#5B7267] font-medium mt-0.5">
@@ -286,7 +286,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                       <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#E7C893]">
                         Kios Meja Registrasi • Akun Pager Ayu
                       </span>
-                      <h4 className="text-base font-serif font-bold">Check-in QR Tamu Resepsi</h4>
+                      <h4 className="text-[17.5px] font-serif font-bold">Check-in QR Tamu Resepsi</h4>
                     </div>
                     <span className="px-2.5 py-1 rounded-full bg-[#2D6A3E] text-[10.5px] font-bold">
                       ● LIVE
@@ -340,7 +340,7 @@ export const PillarInvitationQr: React.FC<PillarInvitationQrProps> = ({ onOpenMo
                   <ScanLine className="w-3.5 h-3.5" />
                   <span>Anti Antre &amp; Akurat di Hari-H</span>
                 </div>
-                <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1E352B]">
+                <h3 className="text-[26px] sm:text-[32px] font-serif font-bold text-[#1E352B] leading-[1.18]">
                   Panitia Tinggal Scan QR — Bebas Buku Tamu Kertas yang Berantakan
                 </h3>
                 <p className="text-sm text-[#4F665B] leading-relaxed">

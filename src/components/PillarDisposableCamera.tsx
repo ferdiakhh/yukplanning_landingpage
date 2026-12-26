@@ -76,9 +76,9 @@ export const PillarDisposableCamera: React.FC<PillarDisposableCameraProps> = ({
               </span>
             </div>
 
-            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-serif font-bold text-white tracking-tight leading-[1.15]">
+            <h2 className="text-[32px] sm:text-[38px] lg:text-[46px] font-serif font-bold text-white tracking-[-0.015em] leading-[1.14]">
               Lihat Hari Bahagiamu dari{' '}
-              <span className="font-editorial italic font-semibold text-[#E5A95C]">
+              <span className="font-editorial italic font-bold text-[#E5A95C]">
                 Sudut Pandang Para Tamu
               </span>
             </h2>

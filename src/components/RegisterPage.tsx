@@ -413,7 +413,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       return (
         <div className="space-y-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#341118] tracking-tight">
+            <h2 className="text-[22px] sm:text-[26px] font-serif font-bold text-[#341118] tracking-[-0.015em]">
               Verifikasi Emailmu
             </h2>
             <p className="text-xs sm:text-[13px] text-[#6B5057] mt-1 leading-relaxed">
@@ -785,7 +785,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                   <span className="w-20 h-px bg-gradient-to-r from-[#C89B54]/75 to-transparent" />
                 </div>
 
-                <h1 className="text-[19px] font-serif font-bold text-white leading-[1.35] tracking-tight">
+                <h1 className="text-[20.5px] font-serif font-bold text-white leading-[1.3]">
                   Mulai Ruang Persiapan Pernikahanmu dalam 1 Menit
                 </h1>
 
@@ -823,7 +823,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
             <div className="col-span-7 px-9 py-8 flex flex-col justify-center">
               {step === 'form' && sessionStatus !== 'active' && (
                 <div className="mb-5">
-                  <h2 className="text-2xl font-serif font-bold text-[#341118] tracking-tight">
+                  <h2 className="text-[26px] font-serif font-bold text-[#341118] tracking-[-0.015em]">
                     Daftar Akun YukPlanning
                   </h2>
                   <p className="text-[13px] text-[#6B5057] mt-1 leading-relaxed">
@@ -852,7 +852,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
 
             {step === 'form' && sessionStatus !== 'active' && (
               <>
-                <h1 className="text-[22px] font-serif font-bold text-[#341118] tracking-tight">
+                <h1 className="text-[24px] font-serif font-bold text-[#341118] tracking-[-0.015em]">
                   Daftar Akun YukPlanning
                 </h1>
                 <p className="text-xs text-[#6B5057] mt-1 leading-relaxed">
@@ -905,7 +905,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
 
                   <h2
                     id="account-created-title"
-                    className="text-2xl font-serif font-bold text-white tracking-tight"
+                    className="text-[26px] font-serif font-bold text-white tracking-[-0.015em]"
                   >
                     Akunmu Berhasil Dibuat!
                   </h2>

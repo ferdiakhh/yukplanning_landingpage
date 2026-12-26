@@ -297,7 +297,7 @@ export const ServiceProblemStories: React.FC = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -24 }}
                   transition={{ duration: 0.34, ease: EDITORIAL_EASE }}
-                  className="font-serif font-bold text-[30px] sm:text-[36px] text-[#341118] tracking-tight leading-[1.18] text-balance"
+                  className="font-serif font-bold text-[31px] sm:text-[38px] text-[#341118] tracking-[-0.015em] leading-[1.16] text-balance"
                 >
                   {activePain.text}
                 </motion.h2>
@@ -310,7 +310,7 @@ export const ServiceProblemStories: React.FC = () => {
               className="w-12 h-[1.5px] bg-gradient-to-r from-transparent via-[#C89B54] to-transparent mx-auto my-5"
             />
 
-            <p className="font-editorial italic font-semibold text-[27px] sm:text-[32px] text-[#7A2838] leading-[1.18]">
+            <p className="font-editorial italic font-bold text-[28px] sm:text-[34px] text-[#7A2838] leading-[1.16]">
               Semua Terjawab dalam Satu Tempat.
             </p>
           </div>
@@ -369,10 +369,10 @@ export const ServiceProblemStories: React.FC = () => {
           <p
             role="presentation"
             aria-hidden="true"
-            className="font-serif font-bold text-[#341118] tracking-tight"
+            className="font-serif font-bold text-[#341118] tracking-[-0.02em]"
           >
             <span
-              className="relative flex items-center justify-center h-[58px] overflow-hidden text-[40px] leading-[1.18]"
+              className="relative flex items-center justify-center h-[60px] overflow-hidden text-[41px] leading-[1.16]"
               aria-live="polite"
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -389,7 +389,7 @@ export const ServiceProblemStories: React.FC = () => {
               </AnimatePresence>
             </span>
 
-            <span className="font-editorial italic font-semibold text-[#7A2838] block mt-1.5 text-[40px] leading-[1.2]">
+            <span className="font-editorial italic font-bold text-[#7A2838] block mt-1.5 text-[41px] leading-[1.18]">
               Semua Terjawab dalam Satu Tempat.
             </span>
           </p>
@@ -408,7 +408,7 @@ export const ServiceProblemStories: React.FC = () => {
                     }`}
                   >
                     <span
-                      className={`font-serif italic font-bold transition-colors ${
+                      className={`font-serif italic font-bold text-[13px] transition-colors ${
                         isHighlighted ? 'text-[#7A2838]' : 'text-[#B59475]'
                       }`}
                     >
@@ -474,7 +474,7 @@ export const ServiceProblemStories: React.FC = () => {
                 >
                   {/* 1. Quiet Chapter Eyebrow */}
                   <StaggerItem y={16} className="flex items-center gap-2.5">
-                    <span className={`text-xs font-serif italic font-bold ${theme.numberClass}`}>
+                    <span className={`text-[13px] font-serif italic font-bold ${theme.numberClass}`}>
                       {story.number}
                     </span>
                     <span className={`w-6 h-px ${theme.ruleClass}`} />
@@ -488,11 +488,11 @@ export const ServiceProblemStories: React.FC = () => {
                   {/* 2. Unified Problem → Solution Headline */}
                   <StaggerItem y={20}>
                     <h3
-                      className={`text-[24px] sm:text-3xl lg:text-4xl font-serif font-bold tracking-tight leading-[1.18] ${theme.headlineClass}`}
+                      className={`text-[26px] sm:text-[32px] lg:text-[36px] xl:text-[38px] font-serif font-bold tracking-[-0.015em] leading-[1.16] text-balance ${theme.headlineClass}`}
                     >
                       <span className="block">{story.headlineProblem}</span>
                       <span
-                        className={`font-editorial italic font-semibold block mt-0.5 ${theme.italicClass}`}
+                        className={`font-editorial italic font-bold block mt-0.5 ${theme.italicClass}`}
                       >
                         {story.headlineSolution}
                       </span>

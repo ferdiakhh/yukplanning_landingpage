@@ -313,7 +313,7 @@ export const PendingInvoiceFloatingCard: React.FC<PendingInvoiceFloatingCardProp
             </div>
             <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-dashed border-[#E5D1CC]">
               <span className="font-semibold text-[#5C222D]">Total Tagihan</span>
-              <strong className="text-sm font-serif font-bold text-[#6A2330]">
+              <strong className="text-[15.5px] font-serif font-bold text-[#6A2330]">
                 {formatRupiah(pendingOrder.amount)}
               </strong>
             </div>

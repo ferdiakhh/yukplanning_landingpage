@@ -270,9 +270,9 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
 
         {/* Editorial Page Title */}
         <div className="max-w-2xl mb-7 sm:mb-8">
-          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#341118] tracking-tight leading-snug">
+          <h1 className="text-[26px] sm:text-[32px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-snug">
             Pilih Layanan{' '}
-            <span className="font-editorial italic font-semibold text-[#7A2838]">YukPlanning</span>
+            <span className="font-editorial italic font-bold text-[#7A2838]">YukPlanning</span>
           </h1>
           <p className="text-xs sm:text-sm text-[#6B5057] mt-1.5 leading-relaxed">
             Saat ini paket <strong>All-in-One Lifetime</strong> sudah langsung tersedia untuk
@@ -312,7 +312,7 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
                       {allInOne.badge}
                     </span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-serif font-bold text-white leading-tight">
+                  <h2 className="text-[22px] sm:text-[26px] font-serif font-bold text-white leading-tight">
                     {allInOne.name}
                   </h2>
                   <p className="text-xs sm:text-[13px] text-[#EAD6DA]/90 leading-relaxed max-w-lg">
@@ -326,7 +326,7 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
                       {formatRupiah(originalPrice)}
                     </p>
                   )}
-                  <p className="text-2xl sm:text-3xl font-serif font-bold text-[#F5DEAF] tracking-tight">
+                  <p className="text-[26px] sm:text-[32px] font-serif font-bold text-[#F5DEAF] tracking-[-0.015em]">
                     {formatRupiah(basePrice)}
                   </p>
                   <p className="text-[11px] text-[#EAD6DA]/80 mt-0.5">Sekali bayar selamanya</p>
@@ -346,7 +346,7 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
             {/* Modular Standalone Catalog Preview (Coming Soon / Segera Hadir) */}
             <div>
               <div className="flex items-center justify-between mb-3.5">
-                <h2 className="text-sm font-serif font-bold text-[#341118]">
+                <h2 className="text-[16px] font-serif font-bold text-[#341118]">
                   Layanan Satuan
                 </h2>
                 <span className="text-[11px] font-medium text-[#8A6D74]">
@@ -391,7 +391,7 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
                         </div>
 
                         <h3
-                          className={`text-sm font-serif font-bold leading-snug ${
+                          className={`text-[15.5px] font-serif font-bold leading-snug ${
                             isDarkMoment ? 'text-[#FAF3EB]' : 'text-[#341118]'
                           }`}
                         >
@@ -436,7 +436,7 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
               <div className="flex items-center justify-between pb-3.5 border-b border-[#F1E6DD]">
                 <div className="flex items-center gap-2">
                   <ShoppingBag className="w-4 h-4 text-[#6A2330]" />
-                  <h2 className="text-sm font-serif font-bold text-[#341118]">
+                  <h2 className="text-[16px] font-serif font-bold text-[#341118]">
                     Keranjang Layanan
                   </h2>
                 </div>
@@ -477,7 +477,7 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
                 )}
                 <div className="pt-2.5 border-t border-[#F1E6DD] flex items-center justify-between">
                   <span className="text-xs font-bold text-[#341118]">Estimasi Total</span>
-                  <span className="text-lg font-serif font-bold text-[#4A1721]">
+                  <span className="text-[19.5px] font-serif font-bold text-[#4A1721]">
                     {formatRupiah(basePrice)}
                   </span>
                 </div>
@@ -521,7 +521,7 @@ export const SelectServicePage: React.FC<SelectServicePageProps> = ({
             <p className="text-[10.5px] font-semibold text-[#7A5E64] truncate">
               {activeItem.shortName}
             </p>
-            <p className="text-base font-serif font-bold text-[#341118] leading-tight">
+            <p className="text-[17.5px] font-serif font-bold text-[#341118] leading-tight">
               {formatRupiah(basePrice)}
             </p>
           </div>

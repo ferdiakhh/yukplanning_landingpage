@@ -75,9 +75,9 @@ export const PillarWeddingPlanner: React.FC<PillarWeddingPlannerProps> = ({ onOp
               <Sparkles className="w-3.5 h-3.5" />
               <span>Pilar 01 • Pra-Nikah (H-12 s/d H-1)</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-tight">
+            <h2 className="text-[26px] sm:text-[38px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.16]">
               Wedding Planner Kolaboratif yang{' '}
-              <span className="font-editorial italic font-semibold text-[#7A2838]">
+              <span className="font-editorial italic font-bold text-[#7A2838]">
                 Menenangkan Hati &amp; Dompet
               </span>
             </h2>
@@ -126,7 +126,7 @@ export const PillarWeddingPlanner: React.FC<PillarWeddingPlannerProps> = ({ onOp
                   </span>
                   <div className="min-w-0">
                     <div
-                      className={`text-sm sm:text-[15px] font-serif font-bold ${
+                      className={`text-[15.5px] sm:text-[16.5px] font-serif font-bold ${
                         isActive ? 'text-[#341118]' : 'text-[#5A3F45]'
                       }`}
                     >
@@ -149,7 +149,7 @@ export const PillarWeddingPlanner: React.FC<PillarWeddingPlannerProps> = ({ onOp
                       <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9A6E4A]">
                         Tabungan Bersama Berdua
                       </span>
-                      <h3 className="text-xl font-serif font-bold text-[#341118]">
+                      <h3 className="text-[22px] font-serif font-bold text-[#341118]">
                         Target Dana Nikah: Rp 120.000.000
                       </h3>
                     </div>
@@ -201,7 +201,7 @@ export const PillarWeddingPlanner: React.FC<PillarWeddingPlannerProps> = ({ onOp
                       <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9A6E4A]">
                         Real-Time Budget &amp; DP Tracking
                       </span>
-                      <h3 className="text-xl font-serif font-bold text-[#341118]">
+                      <h3 className="text-[22px] font-serif font-bold text-[#341118]">
                         Kendali Setiap Rupiah Tanpa Over-Budget
                       </h3>
                     </div>
@@ -267,7 +267,7 @@ export const PillarWeddingPlanner: React.FC<PillarWeddingPlannerProps> = ({ onOp
                       <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9A6E4A]">
                         Interaktif • Coba Centang Daftar Seserahan
                       </span>
-                      <h3 className="text-xl font-serif font-bold text-[#341118]">
+                      <h3 className="text-[22px] font-serif font-bold text-[#341118]">
                         10 Milestone &amp; Perencana Seserahan
                       </h3>
                     </div>
@@ -324,7 +324,7 @@ export const PillarWeddingPlanner: React.FC<PillarWeddingPlannerProps> = ({ onOp
                       <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#9A6E4A]">
                         Vendor Hub &amp; Akses Kolaborasi
                       </span>
-                      <h3 className="text-xl font-serif font-bold text-[#341118]">
+                      <h3 className="text-[22px] font-serif font-bold text-[#341118]">
                         Terhubung Langsung ke Anggaran &amp; Tim
                       </h3>
                     </div>

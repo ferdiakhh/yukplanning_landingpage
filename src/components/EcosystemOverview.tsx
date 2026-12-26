@@ -71,9 +71,9 @@ export const EcosystemOverview: React.FC = () => {
             <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#9A6E4A] mb-2">
               Katalog Layanan YukPlanning
             </p>
-            <h2 className="text-2xl sm:text-[34px] font-serif font-bold text-[#341118] tracking-tight leading-tight">
+            <h2 className="text-[26px] sm:text-[36px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.16]">
               Pilih{' '}
-              <span className="font-editorial italic font-semibold text-[#7A2838]">
+              <span className="font-editorial italic font-bold text-[#7A2838]">
                 Layanan yang Kamu Butuhkan
               </span>
             </h2>
@@ -112,12 +112,12 @@ export const EcosystemOverview: React.FC = () => {
               {/* Clean Minimal Content Body (Zero Chip Clutter) */}
               <div className="p-5 flex-1 flex flex-col">
                 <div className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#9A6E4A] mb-1.5">
-                  <span className="font-serif italic text-xs text-[#7A2838]">{service.number}</span>
+                  <span className="font-serif italic font-bold text-[13px] text-[#7A2838]">{service.number}</span>
                   <span>·</span>
                   <span>{service.phase}</span>
                 </div>
 
-                <h3 className="text-lg font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors mb-2 leading-snug">
+                <h3 className="text-[19px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors mb-2 leading-snug">
                   {service.title}
                 </h3>
 

@@ -439,7 +439,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
         <div className="text-center shrink-0">
           {/* Quiet Chapter Index */}
           <div className="flex items-center justify-center gap-2.5 mb-2.5">
-            <span className="font-serif italic font-bold text-xs text-[#8C3442]">
+            <span className="font-serif italic font-bold text-[13px] text-[#8C3442]">
               {chapter.number}
             </span>
             <span className="w-5 h-px bg-[#D6B6A8]" />
@@ -449,9 +449,9 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
           </div>
 
           {/* 2-Line Chapter Headline */}
-          <h2 className="text-[25px] min-[390px]:text-[27px] font-serif font-bold text-[#341118] tracking-tight leading-[1.14]">
+          <h2 className="text-[26px] min-[390px]:text-[29px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.14]">
             <span className="block">{chapter.headline}</span>
-            <span className="font-editorial italic font-semibold text-[#7A2838] block mt-0.5">
+            <span className="font-editorial italic font-bold text-[#7A2838] block mt-0.5">
               {chapter.headlineItalic}
             </span>
           </h2>
@@ -479,7 +479,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                   }`}
                 >
                   <span
-                    className={`font-serif italic text-[11px] ${
+                    className={`font-serif italic font-bold text-[12px] ${
                       isSelected ? 'text-[#8C3442]' : 'text-[#C2A894]'
                     }`}
                   >
@@ -649,7 +649,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                       <div className="w-11 h-11 rounded-2xl bg-[#FAF0EC] border border-[#EBD5CC] text-[#8C3442] flex items-center justify-center mb-3">
                         <Smartphone className="w-5 h-5" />
                       </div>
-                      <p className="text-sm font-serif font-bold text-[#341118]">{item.title}</p>
+                      <p className="text-[15.5px] font-serif font-bold text-[#341118]">{item.title}</p>
                       <p className="mt-1 text-[11.5px] text-[#8B6F76]">
                         Pratinjau visual segera ditambahkan
                       </p>
@@ -866,7 +866,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                               <Smartphone className="w-5 h-5" />
                             </span>
                           </div>
-                          <p className="text-lg font-serif font-bold text-[#341118]">
+                          <p className="text-[19px] font-serif font-bold text-[#341118]">
                             {item.title}
                           </p>
                           <p className="mt-1.5 text-xs text-[#8B6F76] max-w-xs">
@@ -890,7 +890,7 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
             {/* Static Chapter Header (Always steady, never flickers) */}
             <div className="mb-7">
               <div className="flex items-center gap-2.5 mb-3.5">
-                <span className="font-serif italic font-bold text-xs text-[#8C3442]">
+                <span className="font-serif italic font-bold text-[13px] text-[#8C3442]">
                   {chapter.number}
                 </span>
                 <span className="w-6 h-px bg-[#D6B6A8]" />
@@ -902,10 +902,10 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
               <p
                 role="presentation"
                 aria-hidden="true"
-                className="text-2xl sm:text-3xl lg:text-[34px] font-serif font-bold text-[#341118] tracking-tight leading-[1.18]"
+                className="text-[26px] sm:text-[32px] lg:text-[36px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.16]"
               >
                 <span className="block">{chapter.headline}</span>
-                <span className="font-editorial italic font-semibold text-[#7A2838] block mt-0.5">
+                <span className="font-editorial italic font-bold text-[#7A2838] block mt-0.5">
                   {chapter.headlineItalic}
                 </span>
               </p>
@@ -940,14 +940,14 @@ const EditorialChapterSection: React.FC<ChapterSectionProps> = ({
                     >
                       <div className="flex items-baseline gap-3 min-w-0">
                         <span
-                          className={`font-serif italic font-bold text-xs shrink-0 transition-colors ${
+                          className={`font-serif italic font-bold text-[13px] shrink-0 transition-colors ${
                             isOpen ? 'text-[#8C3442]' : 'text-[#BCA08A]'
                           }`}
                         >
                           {item.indexLabel}
                         </span>
                         <span
-                          className={`font-serif font-bold text-base sm:text-[17px] leading-snug transition-colors ${
+                          className={`font-serif font-bold text-[16.5px] sm:text-[18px] leading-snug transition-colors ${
                             isOpen
                               ? 'text-[#341118]'
                               : 'text-[#7C6067] hover:text-[#341118]'
@@ -1104,9 +1104,9 @@ export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () 
         <div className="w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           {/* Editorial Header */}
           <Reveal y={18} className="text-center max-w-2xl mx-auto mb-7 sm:mb-9">
-            <h2 className="text-[26px] min-[390px]:text-[29px] sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-[1.15]">
+            <h2 className="text-[27px] min-[390px]:text-[30px] sm:text-[38px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.14]">
               Semua Fitur Persiapan,{' '}
-              <span className="font-editorial italic font-semibold text-[#7A2838] block sm:inline">
+              <span className="font-editorial italic font-bold text-[#7A2838] block sm:inline">
                 dalam Satu Ruang
               </span>
             </h2>
@@ -1128,10 +1128,10 @@ export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () 
                     }`}
                   >
                     <span className="flex items-baseline gap-3.5 min-w-0">
-                      <span className="font-serif italic font-bold text-xs text-[#8C3442] shrink-0 w-5">
+                      <span className="font-serif italic font-bold text-[13px] text-[#8C3442] shrink-0 w-5">
                         {feat.number}
                       </span>
-                      <span className="text-[14px] sm:text-[15.5px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors leading-snug">
+                      <span className="text-[15px] sm:text-[16.5px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors leading-snug">
                         {feat.title}
                       </span>
                     </span>
@@ -1145,9 +1145,9 @@ export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () 
           {/* Part B: Unified 4 Luxury Visual Advantage Cards (1 Crisp Sentence Each, Zero Sub-Description) */}
           <div className="mt-12 sm:mt-14 lg:mt-16">
             <Reveal y={14} className="text-center mb-6 sm:mb-8">
-              <h3 className="text-[22px] sm:text-2xl lg:text-[28px] font-serif font-bold text-[#341118] tracking-tight leading-[1.2]">
+              <h3 className="text-[23px] sm:text-[26px] lg:text-[30px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.18]">
                 Lebih dari Sekadar Planner,{' '}
-                <span className="font-editorial italic font-semibold text-[#7A2838] block sm:inline">
+                <span className="font-editorial italic font-bold text-[#7A2838] block sm:inline">
                   Dirancang untuk Ketenanganmu
                 </span>
               </h3>
@@ -1177,7 +1177,7 @@ export const WeddingPlannerShowcase: React.FC<WeddingPlannerShowcaseProps> = () 
                     />
                   </div>
                   <div className="px-3.5 sm:px-5 pt-1 pb-4 sm:pb-6 flex-1 flex items-center justify-center text-center">
-                    <p className="text-[12px] sm:text-[14px] lg:text-[15px] font-serif font-semibold text-[#FAF3EB] leading-snug">
+                    <p className="text-[13px] sm:text-[15px] lg:text-[16px] font-serif font-bold text-[#FAF3EB] leading-snug">
                       {card.statement}
                     </p>
                   </div>

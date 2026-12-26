@@ -960,7 +960,7 @@ export function MaintenanceExperience({
             </span>
           </div>
 
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+          <h1 className="font-serif text-[26px] sm:text-[32px] font-bold tracking-[-0.015em] text-white leading-tight">
             Sebentar Ya, Sedang Bersolek
           </h1>
 
@@ -1114,7 +1114,7 @@ export function MaintenanceExperience({
                     REKOR BARU ✨
                   </span>
                 )}
-                <p className="font-serif text-5xl font-bold text-white leading-none tabular-nums">
+                <p className="font-serif text-[52px] font-bold text-white leading-none tabular-nums">
                   {formatThousands(score)}
                 </p>
                 <p className="mt-2 text-xs sm:text-sm text-[#F3D0D8] max-w-xs">

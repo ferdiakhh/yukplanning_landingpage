@@ -59,9 +59,9 @@ export const ComparisonTable: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Centered Editorial Question */}
         <Reveal y={20} className="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-snug">
+          <h2 className="text-[26px] sm:text-[38px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.18]">
             Kenapa Memilih{' '}
-            <span className="font-editorial italic font-semibold text-[#7A2838]">
+            <span className="font-editorial italic font-bold text-[#7A2838]">
               YukPlanning?
             </span>
           </h2>
@@ -92,7 +92,7 @@ export const ComparisonTable: React.FC = () => {
                     </span>
                   </div>
 
-                  <h3 className="text-lg font-serif font-bold text-[#341118] leading-snug mb-2.5">
+                  <h3 className="text-[19px] font-serif font-bold text-[#341118] leading-snug mb-2.5">
                     {card.title}
                   </h3>
 

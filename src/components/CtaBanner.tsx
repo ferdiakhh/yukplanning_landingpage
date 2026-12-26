@@ -40,9 +40,9 @@ export const CtaBanner: React.FC<CtaBannerProps> = ({
                 Mulai Perjalanan Pernikahanmu
               </p>
 
-              <h2 className="text-2xl sm:text-4xl lg:text-[42px] font-serif font-bold tracking-tight leading-[1.15]">
+              <h2 className="text-[26px] sm:text-[38px] lg:text-[44px] font-serif font-bold tracking-[-0.015em] leading-[1.14]">
                 Wujudkan Hari Bahagia yang Lebih{' '}
-                <span className="font-editorial italic font-semibold text-[#E7C893] block sm:inline">
+                <span className="font-editorial italic font-bold text-[#E7C893] block sm:inline">
                   Tenang &amp; Berkesan.
                 </span>
               </h2>

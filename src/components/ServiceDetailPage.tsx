@@ -211,7 +211,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 </a>
                 <span className={meta.isDarkTheme ? 'text-[#7C6369]' : 'text-[#D8C3B5]'}>/</span>
                 <span
-                  className={`font-serif italic font-bold ${
+                  className={`font-serif italic font-bold text-[13px] ${
                     meta.isDarkTheme ? 'text-[#E5A95C]' : 'text-[#8C3442]'
                   }`}
                 >
@@ -229,15 +229,15 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
               <h1
                 className={`${
                   slug === 'wedding-planner'
-                    ? 'text-[34px] min-[390px]:text-[37px] sm:text-[44px] lg:text-[46px] xl:text-[52px] leading-[1.08] lg:leading-[1.12]'
-                    : 'text-3xl sm:text-[44px] lg:text-[48px] leading-[1.12]'
-                } font-serif font-bold tracking-tight ${
+                    ? 'text-[34px] min-[390px]:text-[38px] sm:text-[45px] lg:text-[46px] xl:text-[52px] leading-[1.09] lg:leading-[1.12]'
+                    : 'text-[32px] sm:text-[45px] lg:text-[49px] leading-[1.12]'
+                } font-serif font-bold tracking-[-0.015em] ${
                   meta.isDarkTheme ? 'text-white' : 'text-[#341118]'
                 }`}
               >
                 {meta.title}{' '}
                 <span
-                  className={`font-editorial italic font-semibold block ${
+                  className={`font-editorial italic font-bold block ${
                     meta.isDarkTheme ? 'text-[#F2C379]' : 'text-[#7A2838]'
                   }`}
                 >
@@ -453,9 +453,9 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center p-7 sm:p-10 lg:p-14">
                 {/* Left: Editorial Closing Pitch */}
                 <div className="lg:col-span-7 space-y-5">
-                  <h2 className="text-[26px] sm:text-4xl lg:text-[42px] font-serif font-bold tracking-tight leading-[1.14]">
+                  <h2 className="text-[28px] sm:text-[38px] lg:text-[44px] font-serif font-bold tracking-[-0.015em] leading-[1.14]">
                     Mulai Rencanakan Hari Bahagiamu,{' '}
-                    <span className="font-editorial italic font-semibold text-[#F4D399] block">
+                    <span className="font-editorial italic font-bold text-[#F4D399] block">
                       Lebih Tenang dari Sekarang.
                     </span>
                   </h2>
@@ -481,7 +481,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                   </p>
 
                   <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-3xl sm:text-4xl font-serif font-bold text-[#F9E3B8]">
+                    <span className="text-[32px] sm:text-[40px] font-serif font-bold text-[#F9E3B8]">
                       {formattedPrice}
                     </span>
                     {originalPrice > basePrice && (
@@ -553,7 +553,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
       <section className="py-12 sm:py-14 bg-white border-t border-[#EFE3D8]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="flex items-baseline justify-between gap-4 mb-5">
-            <h2 className="text-lg sm:text-xl font-serif font-bold text-[#341118]">
+            <h2 className="text-[19px] sm:text-[22px] font-serif font-bold text-[#341118]">
               Layanan YukPlanning Lainnya
             </h2>
             <a
@@ -583,12 +583,12 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                   className="group bg-[#FAF6F1]/85 hover:bg-[#FAF6F1] rounded-[18px] border border-[#EAE0D5] hover:border-[#C89B54] px-5 py-4 flex items-center justify-between gap-4 transition-all"
                 >
                   <div className="flex items-start gap-3.5 min-w-0">
-                    <span className="font-serif italic font-bold text-xs text-[#8C3442] pt-1 shrink-0">
+                    <span className="font-serif italic font-bold text-[13px] text-[#8C3442] pt-0.5 shrink-0">
                       {other.number}
                     </span>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-[15px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
+                        <h3 className="text-[16px] font-serif font-bold text-[#341118] group-hover:text-[#7A2838] transition-colors">
                           {isComingSoon ? other.title : `${other.title} ${other.titleItalic}`}
                         </h3>
                         {isComingSoon && (

@@ -29,9 +29,9 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ supportWhatsapp }) => {
           {/* LEFT COLUMN (4 cols): Clean Editorial Heading + Quiet WhatsApp Helper */}
           <Reveal y={22} className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
             <div>
-              <h2 className="text-2xl sm:text-[36px] font-serif font-bold text-[#341118] tracking-tight leading-[1.16]">
+              <h2 className="text-[26px] sm:text-[38px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.15]">
                 Pertanyaan yang{' '}
-                <span className="font-editorial italic font-semibold text-[#7A2838] block sm:inline lg:block">
+                <span className="font-editorial italic font-bold text-[#7A2838] block sm:inline lg:block">
                   Sering Ditanyakan
                 </span>
               </h2>
@@ -80,7 +80,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({ supportWhatsapp }) => {
                   >
                     <div className="flex items-baseline gap-3.5 sm:gap-5 min-w-0">
                       <span
-                        className={`font-serif italic text-xs sm:text-sm font-bold shrink-0 transition-colors ${
+                        className={`font-serif italic text-[13px] sm:text-sm font-bold shrink-0 transition-colors ${
                           isOpen ? 'text-[#7A2838]' : 'text-[#B28E70]'
                         }`}
                       >

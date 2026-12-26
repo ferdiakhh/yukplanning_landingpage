@@ -56,13 +56,13 @@ export const HeroVisual: React.FC<HeroVisualProps> = ({ onOpenAppDemo }) => {
           <div className="relative text-center z-10 drop-shadow-md">
             {/* Wax seal monogram badge */}
             <div className="inline-flex items-center justify-center w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-gradient-to-br from-[#DCA365] to-[#A86E35] text-[#2E0F16] shadow-lg border-2 border-[#F7E1C8] mb-2 sm:mb-2.5">
-              <span className="font-serif font-bold text-sm sm:text-base tracking-tighter italic">A • C</span>
+              <span className="font-serif font-bold text-[15px] sm:text-[17px] tracking-tight italic">A • C</span>
             </div>
             
             <div className="text-[10px] sm:text-[11px] uppercase tracking-widest text-[#F9D6DC] font-semibold mb-0.5">
               THE WEDDING JOURNEY
             </div>
-            <h3 className="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight drop-shadow-sm">
+            <h3 className="text-[26px] sm:text-[32px] font-serif font-bold text-white tracking-[-0.015em] drop-shadow-sm">
               Andi & Citra
             </h3>
             <p className="text-[11px] sm:text-xs text-[#F2CAD2] mt-0.5 font-editorial italic">
@@ -83,12 +83,12 @@ export const HeroVisual: React.FC<HeroVisualProps> = ({ onOpenAppDemo }) => {
           <div className="relative z-10 pt-3 sm:pt-4 border-t border-white/20 grid grid-cols-2 gap-2 text-center text-xs backdrop-blur-xs">
             <div className="bg-black/40 backdrop-blur-md p-2.5 rounded-xl border border-white/15">
               <div className="text-[9px] sm:text-[10px] text-[#E8B1BC] uppercase font-semibold">Terkumpul</div>
-              <div className="text-xs sm:text-sm font-bold font-serif text-white mt-0.5">Rp 78,5 Jt</div>
+              <div className="text-[13px] sm:text-[15px] font-bold font-serif text-white mt-0.5">Rp 78,5 Jt</div>
               <div className="text-[9px] sm:text-[10px] text-[#A3E099] font-medium">65% Target</div>
             </div>
             <div className="bg-black/40 backdrop-blur-md p-2.5 rounded-xl border border-white/15">
               <div className="text-[9px] sm:text-[10px] text-[#E8B1BC] uppercase font-semibold">Tamu Undangan</div>
-              <div className="text-xs sm:text-sm font-bold font-serif text-white mt-0.5">400 Pax</div>
+              <div className="text-[13px] sm:text-[15px] font-bold font-serif text-white mt-0.5">400 Pax</div>
               <div className="text-[9px] sm:text-[10px] text-[#F5CCD3] font-medium">92% RSVP Siap</div>
             </div>
           </div>
@@ -113,7 +113,7 @@ export const HeroVisual: React.FC<HeroVisualProps> = ({ onOpenAppDemo }) => {
               3 Bln 🔥
             </span>
           </div>
-          <div className="text-xs sm:text-base font-serif font-bold text-[#3B151C]">
+          <div className="text-[13px] sm:text-[17px] font-serif font-bold text-[#3B151C]">
             Rp 78.500.000
           </div>
           <div className="w-full h-1 sm:h-1.5 bg-[#F0E4E1] rounded-full overflow-hidden my-1 flex">

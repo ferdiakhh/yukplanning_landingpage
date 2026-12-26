@@ -54,9 +54,9 @@ export const NotFoundPage: React.FC = () => {
           404
         </p>
 
-        <h1 className="-mt-6 sm:-mt-8 text-3xl sm:text-5xl font-serif font-bold text-[#341118] tracking-tight leading-[1.15]">
+        <h1 className="-mt-6 sm:-mt-8 text-[32px] sm:text-[50px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.14]">
           Halaman Tidak{' '}
-          <span className="font-editorial italic font-semibold text-[#5C1F2B]">Ditemukan</span>
+          <span className="font-editorial italic font-bold text-[#5C1F2B]">Ditemukan</span>
         </h1>
 
         <p className="mt-4 max-w-xl mx-auto text-sm sm:text-base text-[#6B5057] leading-relaxed">
@@ -96,7 +96,7 @@ export const NotFoundPage: React.FC = () => {
                       <Icon className="w-5 h-5" />
                     </span>
                     <div>
-                      <h2 className="text-base font-serif font-bold text-[#341118] group-hover:text-[#5C1F2B] transition-colors">
+                      <h2 className="text-[17.5px] font-serif font-bold text-[#341118] group-hover:text-[#5C1F2B] transition-colors">
                         {item.title}
                       </h2>
                       <p className="mt-1 text-xs text-[#6B5057] leading-relaxed">

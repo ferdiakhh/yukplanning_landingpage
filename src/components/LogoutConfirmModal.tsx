@@ -86,7 +86,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({
           <div className="space-y-1.5">
             <h2
               id="logout-modal-title"
-              className="text-xl font-serif font-bold text-[#341118] tracking-tight"
+              className="text-[22px] font-serif font-bold text-[#341118] tracking-[-0.015em]"
             >
               Keluar dari Akun?
             </h2>

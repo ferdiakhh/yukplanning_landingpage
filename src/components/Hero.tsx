@@ -353,11 +353,11 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* BOTTOM OF POSTER: Symmetrical Magazine Typography + Thumb-Zone Action + Editorial Scroll Cue */}
             <div className="relative z-10 px-5 sm:px-8 pb-[calc(1.15rem+env(safe-area-inset-bottom,0px))] sm:pb-7 pt-5 text-center space-y-3">
-              <h1 className="text-[28px] sm:text-[36px] font-serif font-bold text-white tracking-tight leading-[1.15] drop-shadow-xs">
+              <h1 className="text-[29px] sm:text-[38px] font-serif font-bold text-white tracking-[-0.015em] leading-[1.14] drop-shadow-xs">
                 Rencanakan, Undang,
                 <br />
                 &amp; Abadikan{' '}
-                <span className="font-editorial italic font-semibold text-[#E7C893] whitespace-nowrap">
+                <span className="font-editorial italic font-bold text-[#E7C893] whitespace-nowrap">
                   Hari Bahagiamu
                 </span>
                 <br />
@@ -471,11 +471,11 @@ export const Hero: React.FC<HeroProps> = ({
                 <p
                   role="presentation"
                   aria-hidden="true"
-                  className="text-[46px] xl:text-[50px] font-serif font-bold text-[#341118] tracking-tight leading-[1.13]"
+                  className="text-[44px] xl:text-[48px] font-serif font-bold text-[#341118] tracking-[-0.02em] leading-[1.13]"
                 >
                   Rencanakan, Undang,
                   <br /> &amp; Abadikan{' '}
-                  <span className="font-editorial italic font-semibold text-[#7A2838] whitespace-nowrap">
+                  <span className="font-editorial italic font-bold text-[#7A2838] whitespace-nowrap">
                     Hari Bahagiamu
                   </span>
                   <br /> dalam Satu Tempat.

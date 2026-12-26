@@ -65,7 +65,7 @@ const StoryCard: React.FC<{ story: CoupleStory }> = ({ story }) => (
       </div>
 
       <div className="mt-6 pt-4 border-t border-[#F3EAE2] flex items-baseline justify-between gap-3">
-        <h3 className="text-base font-serif font-bold text-[#341118]">{story.couple}</h3>
+        <h3 className="text-[17.5px] font-serif font-bold text-[#341118]">{story.couple}</h3>
         <span className="text-[11.5px] font-editorial italic font-semibold text-[#8A6B72] shrink-0">
           {story.meta}
         </span>
@@ -123,9 +123,9 @@ export const Testimonials: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Clean Minimal Editorial Header */}
         <Reveal y={20} className="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-snug">
+          <h2 className="text-[26px] sm:text-[38px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.18]">
             Cerita dari{' '}
-            <span className="font-editorial italic font-semibold text-[#7A2838]">
+            <span className="font-editorial italic font-bold text-[#7A2838]">
               Pasangan YukPlanning
             </span>
           </h2>

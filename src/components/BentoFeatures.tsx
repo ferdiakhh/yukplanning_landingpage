@@ -49,7 +49,7 @@ export const BentoFeatures: React.FC = () => {
             <Sparkles className="w-3.5 h-3.5" />
             <span>01. Solusi Menyeluruh untuk Hari Bahagia</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#3B151C] tracking-tight">
+          <h2 className="text-[26px] sm:text-[38px] font-serif font-bold text-[#3B151C] tracking-[-0.015em]">
             Semua Kebutuhan Perencanaan Pernikahan dalam Satu Alur yang Harmonis
           </h2>
           <p className="mt-2.5 sm:mt-3 text-sm sm:text-base text-[#6E5057] leading-relaxed">
@@ -71,7 +71,7 @@ export const BentoFeatures: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#3A141A] mb-2">
+              <h3 className="text-[22px] sm:text-[26px] font-serif font-bold text-[#3A141A] mb-2">
                 Pencatatan Tabungan Komitmen Berdua yang Transparan & Adil
               </h3>
               <p className="text-sm text-[#6E5057] leading-relaxed mb-6">
@@ -121,7 +121,7 @@ export const BentoFeatures: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-xl sm:text-2xl font-serif font-bold text-[#3A141A] mb-2">
+              <h3 className="text-[22px] sm:text-[26px] font-serif font-bold text-[#3A141A] mb-2">
                 Alokasi Anggaran & Kontrol Pagu Bujet Real-Time
               </h3>
               <p className="text-sm text-[#6E5057] leading-relaxed mb-6">
@@ -169,7 +169,7 @@ export const BentoFeatures: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-xl font-serif font-bold text-[#3A141A] mb-2">
+              <h3 className="text-[22px] font-serif font-bold text-[#3A141A] mb-2">
                 Manajemen Vendor & Jadwal Pelunasan Termin
               </h3>
               <p className="text-sm text-[#6E5057] leading-relaxed mb-3">
@@ -259,7 +259,7 @@ export const BentoFeatures: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-xl font-serif font-bold text-[#3A141A] mb-2">
+              <h3 className="text-[22px] font-serif font-bold text-[#3A141A] mb-2">
                 Daftar Tamu & Kontrol Kuota Katering (Anti-Mubazir)
               </h3>
               <p className="text-sm text-[#6E5057] leading-relaxed mb-4">
@@ -302,7 +302,7 @@ export const BentoFeatures: React.FC = () => {
                 </span>
               </div>
 
-              <h3 className="text-xl font-serif font-bold text-[#3A141A] mb-2">
+              <h3 className="text-[22px] font-serif font-bold text-[#3A141A] mb-2">
                 34+ Checklist Terstruktur Khusus Pernikahan Indonesia
               </h3>
               <p className="text-sm text-[#6E5057] leading-relaxed mb-3">

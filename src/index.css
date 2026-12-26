@@ -55,11 +55,12 @@
 }
 
 .font-serif {
-  font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Sorts Mill Goudy', 'Cormorant Garamond', Georgia, serif;
+  font-synthesis: weight style;
 }
 
 .font-editorial {
-  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', 'Sorts Mill Goudy', Georgia, serif;
 }
 
 .font-sans {

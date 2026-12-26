@@ -147,9 +147,9 @@ export const Pricing: React.FC<PricingProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact Editorial Header */}
         <Reveal y={20} className="text-center max-w-2xl mx-auto mb-9 sm:mb-12">
-          <h2 className="text-2xl sm:text-4xl font-serif font-bold text-[#341118] tracking-tight leading-snug">
+          <h2 className="text-[26px] sm:text-[38px] font-serif font-bold text-[#341118] tracking-[-0.015em] leading-[1.18]">
             Pilihan Paket{' '}
-            <span className="font-editorial italic font-semibold text-[#7A2838]">
+            <span className="font-editorial italic font-bold text-[#7A2838]">
               YukPlanning
             </span>
           </h2>
@@ -181,7 +181,7 @@ export const Pricing: React.FC<PricingProps> = ({
                   <span className="inline-block text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#E7C893] mb-2">
                     Paling Hemat · Lifetime Access
                   </span>
-                  <h3 className="text-2xl sm:text-[30px] font-serif font-bold text-white leading-tight">
+                  <h3 className="text-[26px] sm:text-[32px] font-serif font-bold text-white leading-tight">
                     Paket All-in-One
                   </h3>
                   <p className="text-xs sm:text-[13.5px] text-[#E6CDD2] mt-1.5 max-w-sm leading-relaxed">
@@ -196,7 +196,7 @@ export const Pricing: React.FC<PricingProps> = ({
                       {formatRupiah(originalPrice)}
                     </div>
                   )}
-                  <div className="text-3xl sm:text-[38px] font-serif font-bold text-[#F9E3B8] tracking-tight leading-none mt-1">
+                  <div className="text-[32px] sm:text-[40px] font-serif font-bold text-[#F9E3B8] tracking-[-0.015em] leading-none mt-1">
                     {formattedPrice}
                   </div>
                   <div className="text-[11px] text-[#E5C8CE] mt-1.5">
@@ -311,7 +311,7 @@ export const Pricing: React.FC<PricingProps> = ({
                   {/* Card Title & Concise 1-2 Line Description */}
                   <div>
                     <h3
-                      className={`text-base sm:text-lg font-serif font-bold leading-snug ${theme.titleClass}`}
+                      className={`text-[17.5px] sm:text-[19.5px] font-serif font-bold leading-snug ${theme.titleClass}`}
                     >
                       {card.title}
                     </h3>

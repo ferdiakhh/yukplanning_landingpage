@@ -226,7 +226,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                 <span aria-hidden="true">·</span>
                 <span className="text-[#874A55] font-medium">#AndiCitraMenikah</span>
               </div>
-              <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#3B151C] tracking-tight">
+              <h2 className="text-[26px] sm:text-[32px] font-serif font-bold text-[#3B151C] tracking-[-0.015em]">
                 Andi & Citra
               </h2>
             </div>
@@ -270,7 +270,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                     <ArrowRight className="w-3.5 h-3.5 text-[#B89CA1] group-hover:text-[#5C222D] group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <div className="text-xs text-[#7D5A61] font-medium">Kesiapan Acara</div>
-                  <div className="text-lg font-bold text-[#3A141A] font-serif mt-0.5">
+                  <div className="text-[19px] font-bold text-[#3A141A] font-serif mt-0.5">
                     {completionPercentage}% Selesai
                   </div>
                   <div className="text-[11px] text-[#9A7A81] mt-0.5">
@@ -289,7 +289,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                     <ArrowRight className="w-3.5 h-3.5 text-[#B89CA1] group-hover:text-[#5C222D] group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <div className="text-xs text-[#7D5A61] font-medium">Tabungan Komitmen</div>
-                  <div className="text-lg font-bold text-[#3A141A] font-serif mt-0.5">
+                  <div className="text-[19px] font-bold text-[#3A141A] font-serif mt-0.5">
                     {savingsPercentage}% Target
                   </div>
                   <div className="text-[11px] text-[#A63A4B] font-medium flex items-center gap-1 mt-0.5">
@@ -309,7 +309,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                     <ArrowRight className="w-3.5 h-3.5 text-[#B89CA1] group-hover:text-[#5C222D] group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <div className="text-xs text-[#7D5A61] font-medium">Konfirmasi Tamu</div>
-                  <div className="text-lg font-bold text-[#3A141A] font-serif mt-0.5">
+                  <div className="text-[19px] font-bold text-[#3A141A] font-serif mt-0.5">
                     280 Pax Hadir
                   </div>
                   <div className="text-[11px] text-[#3D7D54] font-medium mt-0.5">
@@ -328,7 +328,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                     <ArrowRight className="w-3.5 h-3.5 text-[#B89CA1] group-hover:text-[#5C222D] group-hover:translate-x-0.5 transition-all" />
                   </div>
                   <div className="text-xs text-[#7D5A61] font-medium">Vendor Utama</div>
-                  <div className="text-lg font-bold text-[#3A141A] font-serif mt-0.5">
+                  <div className="text-[19px] font-bold text-[#3A141A] font-serif mt-0.5">
                     4 Vendor Deal
                   </div>
                   <div className="text-[11px] text-[#A67C2E] font-medium mt-0.5">
@@ -347,7 +347,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                         <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
                       </span>
                       <div>
-                        <h4 className="font-serif font-bold text-base sm:text-lg text-white">Menuju Hari Bahagia</h4>
+                        <h4 className="font-serif font-bold text-[17.5px] sm:text-[19.5px] text-white">Menuju Hari Bahagia</h4>
                         <p className="text-[11px] sm:text-xs text-[#F2CAD2]">Hitungan sakral akad & resepsi</p>
                       </div>
                     </div>
@@ -418,7 +418,7 @@ export const InteractiveAppShowcase: React.FC = () => {
 
                     {/* Progress Headline */}
                     <div className="flex flex-wrap items-baseline gap-2 mb-2">
-                      <span className="text-2xl sm:text-3xl font-serif font-bold text-[#3A141A]">
+                      <span className="text-[26px] sm:text-[32px] font-serif font-bold text-[#3A141A]">
                         {formatRupiah(totalSavings)}
                       </span>
                       <span className="text-xs text-[#7A5A62]">
@@ -578,7 +578,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="text-3xl sm:text-4xl font-serif font-bold text-white mb-4">
+                    <div className="text-[32px] sm:text-[40px] font-serif font-bold text-white mb-4">
                       {formatRupiah(totalSavings)}
                     </div>
 
@@ -612,7 +612,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                         <span>Streak Nabung</span>
                         <Flame className="w-3.5 h-3.5 text-[#C75D6E]" />
                       </div>
-                      <div className="text-xl font-bold font-serif text-[#3A141A] mt-1">
+                      <div className="text-[22px] font-bold font-serif text-[#3A141A] mt-1">
                         3 Bulan
                       </div>
                       <div className="text-[11px] text-[#A63A4B] font-semibold mt-0.5 flex items-center gap-1">
@@ -626,7 +626,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                         <span>Saran per Bulan</span>
                         <Sparkles className="w-3.5 h-3.5 text-[#A06443]" />
                       </div>
-                      <div className="text-xl font-bold font-serif text-[#3A141A] mt-1">
+                      <div className="text-[22px] font-bold font-serif text-[#3A141A] mt-1">
                         {formatRupiah(Math.round(remainingBudget / 6))}
                       </div>
                       <div className="text-[11px] text-[#7A5A62] mt-0.5">
@@ -796,7 +796,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                 <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
                   <div className="bg-white rounded-3xl p-6 max-w-md w-full border border-[#EEDBD7] shadow-2xl">
                     <div className="flex items-center justify-between mb-4">
-                      <h4 className="font-serif font-bold text-lg text-[#3B151C]">
+                      <h4 className="font-serif font-bold text-[19px] text-[#3B151C]">
                         Catat Setoran Baru
                       </h4>
                       <button
@@ -887,7 +887,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="text-2xl sm:text-3xl font-serif font-bold text-white mb-3">
+                <div className="text-[26px] sm:text-[32px] font-serif font-bold text-white mb-3">
                   {completedCount} dari {tasks.length} Tugas Selesai
                 </div>
 
@@ -1162,7 +1162,7 @@ export const InteractiveAppShowcase: React.FC = () => {
                     <div className="p-4 bg-[#FAF5F2] rounded-2xl border border-[#EFE0DB] mb-4 space-y-3">
                       <div className="flex justify-between items-center text-xs">
                         <span className="font-semibold text-[#3B151C]">Target Kuota Katering</span>
-                        <span className="font-bold font-serif text-[#5C222D] text-base">400 Pax</span>
+                        <span className="font-bold font-serif text-[#5C222D] text-[17.5px]">400 Pax</span>
                       </div>
 
                       <div className="w-full h-3 bg-[#E6D4D1] rounded-full overflow-hidden flex">

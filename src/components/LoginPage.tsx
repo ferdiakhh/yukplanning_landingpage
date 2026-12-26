@@ -425,7 +425,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </button>
 
           <div>
-            <h2 className="text-xl sm:text-[22px] font-serif font-bold text-[#341118]">
+            <h2 className="text-[22px] sm:text-[24px] font-serif font-bold text-[#341118]">
               Atur Ulang Password
             </h2>
             <p className="text-xs sm:text-[13px] text-[#6B5057] mt-1 leading-relaxed">
@@ -799,7 +799,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <span className="w-20 h-px bg-gradient-to-r from-[#C89B54]/75 to-transparent" />
                 </div>
 
-                <h1 className="text-[19px] font-serif font-bold text-white leading-[1.35] tracking-tight">
+                <h1 className="text-[20.5px] font-serif font-bold text-white leading-[1.3]">
                   Rencanakan Hari Bahagia dengan Tenang &amp; Teratur
                 </h1>
 
@@ -837,7 +837,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <div className="col-span-7 px-9 py-8 flex flex-col justify-center">
               {view === 'login' && sessionStatus !== 'active' && (
                 <div className="mb-6">
-                  <h2 className="text-2xl font-serif font-bold text-[#341118] tracking-tight">
+                  <h2 className="text-[26px] font-serif font-bold text-[#341118] tracking-[-0.015em]">
                     Selamat Datang Kembali
                   </h2>
                   <p className="text-[13px] text-[#6B5057] mt-1 leading-relaxed">
@@ -866,7 +866,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             {view === 'login' && sessionStatus !== 'active' && (
               <>
-                <h1 className="text-[22px] font-serif font-bold text-[#341118] tracking-tight">
+                <h1 className="text-[24px] font-serif font-bold text-[#341118] tracking-[-0.015em]">
                   Selamat Datang Kembali
                 </h1>
                 <p className="text-xs text-[#6B5057] mt-1 leading-relaxed">

@@ -558,7 +558,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   }`}
                 />
               </div>
-              <span className="text-sm font-serif font-bold text-[#4A1721] shrink-0">
+              <span className="text-[15.5px] font-serif font-bold text-[#4A1721] shrink-0">
                 {formatRupiah(displayAmount)}
               </span>
             </button>
@@ -605,7 +605,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
               {step === 'review_pay' && session && (
                 <div className="space-y-5">
                   <div>
-                    <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#341118] tracking-tight">
+                    <h1 className="text-[22px] sm:text-[26px] font-serif font-bold text-[#341118] tracking-[-0.015em]">
                       Konfirmasi &amp; Pembayaran
                     </h1>
                     <p className="text-xs sm:text-[13px] text-[#6B5057] mt-1 leading-relaxed">
@@ -651,7 +651,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </div>
                     <div className="flex items-start justify-between gap-3 pt-2 border-t border-[#F4EAE2]">
                       <div className="min-w-0">
-                        <p className="text-sm font-serif font-bold text-[#341118]">
+                        <p className="text-[15.5px] font-serif font-bold text-[#341118]">
                           {effectivePlanName}
                         </p>
                         <p className="text-xs text-[#6B5057] mt-0.5">{catalogPlan.tagline}</p>
@@ -662,7 +662,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                             {formatRupiah(originalPrice)}
                           </p>
                         )}
-                        <p className="text-base font-serif font-bold text-[#4A1721]">
+                        <p className="text-[17.5px] font-serif font-bold text-[#4A1721]">
                           {formatRupiah(basePrice)}
                         </p>
                       </div>
@@ -801,7 +801,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                           Menunggu Pembayaran{countdownLabel ? ` · ${countdownLabel}` : ''}
                         </span>
                       </span>
-                      <h1 className="text-xl sm:text-2xl font-serif font-bold text-[#341118]">
+                      <h1 className="text-[22px] sm:text-[26px] font-serif font-bold text-[#341118]">
                         Selesaikan Pembayaranmu
                       </h1>
                     </div>
@@ -824,7 +824,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                     </div>
                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[#E2D0C4]">
                       <span className="font-bold text-[#341118]">Total Tagihan</span>
-                      <span className="text-base font-serif font-bold text-[#4A1721]">
+                      <span className="text-[17.5px] font-serif font-bold text-[#4A1721]">
                         {formatRupiah(displayAmount)}
                       </span>
                     </div>
@@ -879,7 +879,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   </div>
 
                   <div>
-                    <h1 className="text-2xl font-serif font-bold text-[#341118]">
+                    <h1 className="text-[26px] font-serif font-bold text-[#341118]">
                       Selamat! Akunmu Sudah Aktif
                     </h1>
                     <p className="text-xs sm:text-sm text-[#6B5057] mt-1.5 max-w-md mx-auto leading-relaxed">
@@ -923,7 +923,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   <p className="text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#E7C893]">
                     Ringkasan Pesanan
                   </p>
-                  <h2 className="text-lg font-serif font-bold text-white mt-1">
+                  <h2 className="text-[19.5px] font-serif font-bold text-white mt-1">
                     {effectivePlanName}
                   </h2>
                   <p className="text-xs text-[#EAD6DA]/85 mt-0.5">{catalogPlan.tagline}</p>
@@ -953,7 +953,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
                   )}
                   <div className="pt-2 border-t border-white/12 flex items-center justify-between">
                     <span className="font-bold text-white">Total Bayar</span>
-                    <span className="text-2xl font-serif font-bold text-[#F5DEAF]">
+                    <span className="text-[26px] font-serif font-bold text-[#F5DEAF]">
                       {formatRupiah(displayAmount)}
                     </span>
                   </div>
