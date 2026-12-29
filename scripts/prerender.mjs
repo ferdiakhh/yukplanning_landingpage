@@ -49,9 +49,26 @@ async function runPrerender() {
 
   const ssrEntryPath = resolveSsrEntryPath();
   const ssrModule = await import(pathToFileURL(ssrEntryPath).href);
-  const { renderRoute, PRERENDER_ROUTES, renderSeoHeadTags, SITE_URL, GSC_VERIFICATION } = ssrModule;
+  const {
+    renderRoute,
+    PRERENDER_ROUTES,
+    renderSeoHeadTags,
+    SITE_URL,
+    GSC_VERIFICATION,
+    GA_MEASUREMENT_ID,
+  } = ssrModule;
 
   const baseUrl = String(SITE_URL || 'https://yukplanning.tech').replace(/\/+$/, '');
+  const gaId = String(GA_MEASUREMENT_ID || '').trim();
+  const gaHeadTags =
+    gaId && /^G-[A-Z0-9]+$/i.test(gaId)
+      ? [
+          '',
+          `    <!-- Google tag (gtag.js) -->`,
+          `    <script id="yp-ga4-script" async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script>`,
+          `    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}window.gtag=gtag;if(!['localhost','127.0.0.1','0.0.0.0','::1'].includes(location.hostname)){window.__ypGaConfigured=true;gtag('js',new Date());gtag('config','${gaId}',{send_page_view:false});}</script>`,
+        ].join('\n')
+      : '';
   const lastmod = new Date().toISOString().slice(0, 10);
   const sitemapEntries = [];
 
@@ -68,7 +85,7 @@ async function runPrerender() {
         ? '\n    <link rel="preload" as="image" href="/images/hero_wedding_planning.webp" type="image/webp" fetchpriority="high" />'
         : '';
 
-    const headBlock = `<!-- SEO_HEAD_START -->\n    ${seoHeadTags}${heroPreloadTag}\n    <!-- SEO_HEAD_END -->`;
+    const headBlock = `<!-- SEO_HEAD_START -->\n    ${seoHeadTags}${heroPreloadTag}${gaHeadTags}\n    <!-- SEO_HEAD_END -->`;
 
     let html = templateHtml.replace(SEO_HEAD_PATTERN, () => headBlock);
     html = html.replace(ROOT_DIV_PATTERN, () => `<div id="root">${appHtml}</div>`);

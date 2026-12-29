@@ -28,7 +28,7 @@ export const GSC_VERIFICATION: string = (
 ).trim();
 
 export const GA_MEASUREMENT_ID: string = (
-  import.meta.env.VITE_GA_MEASUREMENT_ID || ''
+  import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-Y92K33MJ55'
 ).trim();
 
 /**

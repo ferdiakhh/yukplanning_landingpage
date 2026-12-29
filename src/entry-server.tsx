@@ -7,7 +7,7 @@ import {
   renderSeoHeadTags,
   type SeoPayload,
 } from './seo/seoConfig';
-import { SITE_URL, GSC_VERIFICATION } from './config/env';
+import { SITE_URL, GSC_VERIFICATION, GA_MEASUREMENT_ID } from './config/env';
 
 export interface RenderedRouteResult {
   appHtml: string;
@@ -22,4 +22,4 @@ export function renderRoute(pathname: string): RenderedRouteResult {
   return { appHtml, seoPayload, route };
 }
 
-export { PRERENDER_ROUTES, renderSeoHeadTags, SITE_URL, GSC_VERIFICATION };
+export { PRERENDER_ROUTES, renderSeoHeadTags, SITE_URL, GSC_VERIFICATION, GA_MEASUREMENT_ID };
