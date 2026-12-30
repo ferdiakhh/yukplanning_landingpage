@@ -3,7 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  MessageCircle,
+  QrCode,
   Sparkles,
 } from 'lucide-react';
 import { WeddingPlannerShowcase } from './WeddingPlannerShowcase';
@@ -13,16 +13,30 @@ import { PillarDisposableCamera } from './PillarDisposableCamera';
 import { CtaBanner } from './CtaBanner';
 import { Reveal } from './MotionReveal';
 import { SUPPORT_WHATSAPP } from '../config/env';
+import {
+  DEFAULT_PUBLIC_PLANS,
+  getPublicPlan,
+  PublicServicePlan,
+  ServicePlanCode,
+} from '../config/catalog';
 import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
-import { navigateTo, SERVICE_ROUTES, ServiceSlug } from '../utils/navigation';
+import {
+  AUTH_ROUTES,
+  buildAuthRoute,
+  navigateTo,
+  SERVICE_ROUTES,
+  ServiceSlug,
+} from '../utils/navigation';
 
 interface ServiceDetailPageProps {
   slug: ServiceSlug;
   basePrice: number;
   originalPrice?: number;
+  catalogPlans?: PublicServicePlan[];
   sessionStatus: LandingSessionStatus;
   supportWhatsapp?: string;
   onOpenModal: () => void;
+  onSelectPlanCode?: (planCode: ServicePlanCode) => void;
   onOpenDashboard: () => void;
 }
 
@@ -56,48 +70,48 @@ const SERVICE_META: Record<ServiceSlug, ServiceMeta> = {
     title: 'Wedding Planner',
     titleItalic: 'Kolaboratif Berdua',
     description:
-      'Semua rencana finansial dan persiapan pernikahan dalam satu ruang elegan: tabungan komitmen berdua, pagu anggaran & jadwal DP vendor, 10 fase milestone, hingga daftar seserahan.',
+      'Semua rencana finansial dan persiapan pernikahan dalam satu ruang elegan: tabungan komitmen berdua, pagu anggaran & jadwal DP vendor, 112 checklist persiapan, hingga daftar seserahan.',
     highlights: [
       'Sinkron real-time di akun calon pengantin pria & wanita',
       'Tersedia di Web Dashboard & Aplikasi Android',
-      'Bisa dibeli dalam paket All-in-One Lifetime atau satuan',
+      'Bisa dibeli satuan atau bundel All-in-One, upgrade kapan saja bayar selisih',
     ],
     mockupImage: '/images/mockup_wedding_planner.webp',
     mockupAlt: 'Mockup Wedding Planner YukPlanning di laptop dan smartphone',
     photoPreview: '/images/hero_wedding_planning.webp',
-    shortSummary: 'Tabungan komitmen berdua, anggaran & DP vendor, 10 milestone, dan seserahan.',
+    shortSummary: 'Tabungan komitmen berdua, anggaran & DP vendor, 112 checklist, dan seserahan.',
     waMessage:
-      'Halo Tim YukPlanning! Saya ingin bertanya tentang layanan Wedding Planner (paket All-in-One atau satuan).',
+      'Halo Tim YukPlanning! Saya ingin bertanya tentang layanan Wedding Planner.',
   },
   'undangan-digital': {
     slug: 'undangan-digital',
     number: '02',
     shortName: 'Undangan Digital & Buku Tamu QR',
     eyebrow: 'Layanan 02 · Menjelang & Hari-H',
-    status: '1 Alur Utuh',
+    status: 'Basic & Pro Tersedia',
     statusClass: 'bg-[#E9F3EC] text-[#235237] border-[#C1DFCA]',
     title: 'Undangan Digital &',
     titleItalic: 'Buku Tamu QR',
     description:
-      'Tidak perlu beli undangan di satu tempat dan buku tamu QR di tempat lain. Dari Studio Undangan, sebar WA personal, RSVP + QR Pass otomatis, hingga Kios Scan Pager Ayu hari-H—semuanya mengalir dalam 1 sistem.',
+      'Pilih Undangan Digital Basic untuk publikasi undangan web & RSVP, atau Undangan Digital Pro yang terhubung langsung ke E-Ticket QR & Kios Scan Pager Ayu di meja registrasi hari-H.',
     highlights: [
-      'Data daftar tamu otomatis terhubung dari undangan ke meja registrasi',
-      'QR Guest Pass personal untuk check-in < 1 detik tanpa antre',
-      'Rekap live kehadiran, tamu VIP & catatan angpao real-time',
+      'Canvas Studio dengan 40 kuota media pribadi & aktif hingga H+6 bulan pasca-acara',
+      'Auto-link kirim WhatsApp personal, RSVP online & Kotak Doa Restu',
+      'Paket Pro: E-Ticket QR personal, Akun Pager Ayu, deteksi VIP & kontrol suvenir anti-dobel',
     ],
     mockupImage: '/images/mockup_invitation_qr.webp',
     mockupAlt: 'Mockup Undangan Digital dan Kios Buku Tamu QR YukPlanning',
     photoPreview: '/images/hero_qr_checkin.webp',
-    shortSummary: 'Studio Undangan, RSVP WhatsApp ber-QR Pass, dan Kios Scan Meja Pager Ayu.',
+    shortSummary: 'Studio Undangan, RSVP WhatsApp, hingga E-Ticket QR & Kios Scan Meja Pager Ayu.',
     waMessage:
-      'Halo Tim YukPlanning! Saya ingin bertanya tentang layanan Undangan Digital + Buku Tamu QR (paket All-in-One atau satuan).',
+      'Halo Tim YukPlanning! Saya ingin bertanya tentang layanan Undangan Digital & Undangan Digital Pro.',
   },
   'moment-camera': {
     slug: 'moment-camera',
     number: '03',
     shortName: 'YukMoment',
     eyebrow: 'Layanan 03 · Saat & Pasca Resepsi',
-    status: 'Segera Hadir · Early Access',
+    status: 'Coming Soon · Early Access',
     statusClass: 'bg-[#E5A95C]/20 text-[#F5CB86] border-[#E5A95C]/45',
     title: 'YukMoment',
     titleItalic: 'Digital Disposable Camera',
@@ -113,7 +127,7 @@ const SERVICE_META: Record<ServiceSlug, ServiceMeta> = {
     photoPreview: '/images/hero_moment_camera.webp',
     shortSummary: 'Tamu scan QR meja resepsi, jepret langsung dari browser ala kamera film analog.',
     waMessage:
-      'Halo Tim YukPlanning! Saya tertarik mendaftar Early Access & tanya estimasi layanan YukMoment (Digital Disposable Camera).',
+      'Halo Tim YukPlanning! Saya tertarik mendaftar Early Access layanan YukMoment (Digital Disposable Camera).',
     isDarkTheme: true,
   },
 };
@@ -121,22 +135,39 @@ const SERVICE_META: Record<ServiceSlug, ServiceMeta> = {
 export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   slug,
   basePrice,
-  originalPrice = 149000,
+  originalPrice,
+  catalogPlans,
   sessionStatus,
   supportWhatsapp,
   onOpenModal,
+  onSelectPlanCode,
   onOpenDashboard,
 }) => {
   const meta = SERVICE_META[slug];
+  const activePlans =
+    catalogPlans && catalogPlans.length > 0 ? catalogPlans : DEFAULT_PUBLIC_PLANS;
+
+  const plannerPlan = getPublicPlan('wedding_planner', activePlans);
+  const invitationBasicPlan = getPublicPlan('undangan_digital', activePlans);
+  const invitationProPlan = getPublicPlan('undangan_digital_pro', activePlans);
+  const allInOnePlan = getPublicPlan('all_in_one', activePlans);
+
   const otherServices = (Object.keys(SERVICE_META) as ServiceSlug[])
     .filter((k) => k !== slug)
     .map((k) => SERVICE_META[k]);
 
-  const formattedPrice = formatRupiah(basePrice);
   const cleanPhone = (supportWhatsapp || SUPPORT_WHATSAPP || '').replace(/[^0-9]/g, '');
   const waHref = cleanPhone
     ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(meta.waMessage)}`
     : '/#harga';
+
+  const triggerPlanSelection = (planCode: ServicePlanCode) => {
+    if (onSelectPlanCode) {
+      onSelectPlanCode(planCode);
+      return;
+    }
+    navigateTo(buildAuthRoute(AUTH_ROUTES.selectService, { planCode }));
+  };
 
   const handlePrimaryCta = () => {
     if (slug === 'moment-camera') {
@@ -151,8 +182,20 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
       onOpenDashboard();
       return;
     }
+    if (slug === 'wedding-planner') {
+      triggerPlanSelection('wedding_planner');
+      return;
+    }
+    if (slug === 'undangan-digital') {
+      navigateTo(buildAuthRoute(AUTH_ROUTES.selectService, { planCode: 'undangan_digital' }));
+      return;
+    }
     onOpenModal();
   };
+
+  const resolvedAllInOnePrice = allInOnePlan.price_idr || basePrice;
+  const resolvedAllInOneOriginal =
+    allInOnePlan.original_price_idr || originalPrice || 919999;
 
   return (
     <div className="animate-fade-in">
@@ -188,7 +231,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                   : 'lg:col-span-6 space-y-5'
               }`}
             >
-              {/* Single Quiet Unified Breadcrumb + Service Index (Desktop only on Wedding Planner to keep Mobile ultra-clean) */}
+              {/* Single Quiet Unified Breadcrumb + Service Index */}
               <div
                 className={`items-center gap-2.5 text-xs ${
                   slug === 'wedding-planner' ? 'hidden lg:flex' : 'flex'
@@ -265,7 +308,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 </p>
               )}
 
-              {/* Show highlights only on non-wedding-planner services until they get their own clean redesign */}
+              {/* Highlights on non-wedding-planner services */}
               {slug !== 'wedding-planner' && (
                 <ul className="space-y-2 pt-1">
                   {meta.highlights.map((item) => (
@@ -286,9 +329,79 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 </ul>
               )}
 
-              {/* Service Hero CTAs — Matching Homepage Pill + Underlined Text Link */}
+              {/* Tier Comparison Pills for /layanan/undangan-digital */}
+              {slug === 'undangan-digital' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigateTo(
+                        buildAuthRoute(AUTH_ROUTES.selectService, {
+                          planCode: 'undangan_digital',
+                        })
+                      )
+                    }
+                    className="text-left rounded-2xl bg-white hover:bg-[#FCF8F3] border border-[#E5D4C2] hover:border-[#C89B54] p-4 transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A6136]">
+                        Undangan Digital
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#B7947A] group-hover:text-[#4F1824] group-hover:translate-x-0.5 transition-all" />
+                    </div>
+                    <div className="mt-1.5 flex items-baseline gap-2">
+                      <span className="text-xl font-serif font-bold text-[#341118]">
+                        {formatRupiah(invitationBasicPlan.price_idr)}
+                      </span>
+                      {invitationBasicPlan.original_price_idr > invitationBasicPlan.price_idr && (
+                        <span className="text-[11px] text-[#9C7D84] line-through">
+                          {formatRupiah(invitationBasicPlan.original_price_idr)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11.5px] text-[#6B5057] mt-1">
+                      Studio Undangan, URL Web, WA Auto-Link &amp; RSVP
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigateTo(
+                        buildAuthRoute(AUTH_ROUTES.selectService, {
+                          planCode: 'undangan_digital_pro',
+                        })
+                      )
+                    }
+                    className="text-left rounded-2xl bg-[#EEF5F0] hover:bg-[#E5F0E8] border border-[#BBD6C4] hover:border-[#3D7554] p-4 transition-all cursor-pointer group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#1F4C34]">
+                        <QrCode className="w-3 h-3" />
+                        <span>Undangan Digital Pro</span>
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#4E7E63] group-hover:text-[#1F4C34] group-hover:translate-x-0.5 transition-all" />
+                    </div>
+                    <div className="mt-1.5 flex items-baseline gap-2">
+                      <span className="text-xl font-serif font-bold text-[#182E23]">
+                        {formatRupiah(invitationProPlan.price_idr)}
+                      </span>
+                      {invitationProPlan.original_price_idr > invitationProPlan.price_idr && (
+                        <span className="text-[11px] text-[#6B8576] line-through">
+                          {formatRupiah(invitationProPlan.original_price_idr)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-[11.5px] text-[#355343] mt-1">
+                      + E-Ticket QR, Akun Pager Ayu &amp; Kios Scan Hari-H
+                    </p>
+                  </button>
+                </div>
+              )}
+
+              {/* Service Hero CTAs */}
               <div
-                className={`flex flex-wrap items-center gap-x-7 gap-y-3 pt-1.5 ${
+                className={`flex flex-wrap items-center gap-x-6 gap-y-3 pt-1.5 ${
                   slug === 'wedding-planner' ? 'w-full justify-center lg:justify-start' : ''
                 }`}
               >
@@ -310,42 +423,44 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                       <Sparkles className="w-4 h-4" />
                       <span>Daftar Early Access via WhatsApp</span>
                     </>
+                  ) : sessionStatus === 'active' ? (
+                    <span>Masuk ke Dashboard</span>
+                  ) : slug === 'wedding-planner' ? (
+                    <span>Pilih Wedding Planner — {formatRupiah(plannerPlan.price_idr)}</span>
                   ) : (
                     <span>
-                      {sessionStatus === 'active'
-                        ? 'Masuk ke Dashboard'
-                        : `Mulai Sekarang — ${formattedPrice}`}
+                      Pilih Paket Undangan — Mulai {formatRupiah(invitationBasicPlan.price_idr)}
                     </span>
                   )}
                 </button>
 
                 {slug === 'wedding-planner' ? (
-                  <a
-                    href="#pilar-planner"
-                    className="hidden lg:inline-flex items-center text-sm font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors py-2"
+                  <button
+                    type="button"
+                    onClick={() => triggerPlanSelection('all_in_one')}
+                    className="hidden lg:inline-flex items-center text-sm font-semibold text-[#5C1F2B] hover:text-[#341118] transition-colors py-2 cursor-pointer"
                   >
                     <span className="border-b border-[#C89B54]/70 hover:border-[#5C1F2B] pb-0.5 transition-colors">
-                      Lihat Fitur Lengkap
+                      Atau Bundel All-in-One ({formatRupiah(resolvedAllInOnePrice)})
                     </span>
-                  </a>
-                ) : slug !== 'moment-camera' ? (
-                  <a
-                    href={waHref}
-                    target={cleanPhone ? '_blank' : undefined}
-                    rel={cleanPhone ? 'noopener noreferrer' : undefined}
-                    onClick={
-                      !cleanPhone
-                        ? (e) => {
-                            e.preventDefault();
-                            navigateTo('/#harga');
-                          }
-                        : undefined
+                  </button>
+                ) : slug === 'undangan-digital' ? (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigateTo(
+                        buildAuthRoute(AUTH_ROUTES.selectService, {
+                          planCode: 'undangan_digital_pro',
+                        })
+                      )
                     }
-                    className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full text-sm font-semibold text-[#4A1721] bg-white hover:bg-[#F6EBE4] border border-[#DFC4A6] transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#245038] hover:text-[#182E23] transition-colors py-2 cursor-pointer"
                   >
-                    <MessageCircle className="w-4 h-4 text-[#208A47]" />
-                    <span>Tanya Harga Satuan</span>
-                  </a>
+                    <span className="border-b border-[#6EA082] pb-0.5">
+                      Langsung Pilih Undangan Pro ({formatRupiah(invitationProPlan.price_idr)})
+                    </span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
                 ) : (
                   <a
                     href="/#harga"
@@ -362,16 +477,16 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                 )}
               </div>
 
-              {/* Quiet Single-Line Micro-Assurance (Desktop only — Mobile stays ultra-clean 3-element stack) */}
+              {/* Quiet Single-Line Micro-Assurance */}
               {slug === 'wedding-planner' && (
                 <p className="hidden lg:block text-xs text-[#7B5F66] pt-1">
                   Tersedia di <strong className="text-[#341118]">Web &amp; Android</strong> · Sekali
-                  bayar selamanya, tanpa biaya bulanan
+                  bayar untuk 1 acara, bisa upgrade ke All-in-One cukup bayar selisih
                 </p>
               )}
             </div>
 
-            {/* Right Visual: Mobile Half-Peek Zoomed 3D iPhone Deck / Desktop MacBook + 3D Deck */}
+            {/* Right Visual */}
             <div
               className={
                 slug === 'wedding-planner'
@@ -418,21 +533,27 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
       {/* Interactive Deep-Dive Showcase per Service */}
       {slug === 'wedding-planner' && (
         <WeddingPlannerShowcase
-          basePrice={basePrice}
-          originalPrice={originalPrice}
+          basePrice={plannerPlan.price_idr}
+          originalPrice={plannerPlan.original_price_idr}
           sessionStatus={sessionStatus}
           waHref={waHref}
           cleanPhone={cleanPhone}
-          onOpenModal={onOpenModal}
+          onOpenModal={() => triggerPlanSelection('wedding_planner')}
           onOpenDashboard={onOpenDashboard}
         />
       )}
 
-      {slug === 'undangan-digital' && <PillarInvitationQr onOpenModal={onOpenModal} />}
+      {slug === 'undangan-digital' && (
+        <PillarInvitationQr
+          onOpenModal={() =>
+            navigateTo(buildAuthRoute(AUTH_ROUTES.selectService, { planCode: 'undangan_digital' }))
+          }
+        />
+      )}
 
       {slug === 'moment-camera' && <PillarDisposableCamera supportWhatsapp={supportWhatsapp} />}
 
-      {/* 1. PEAK-INTENT CLOSING PRICING & CTA (Right after final feature chapter) */}
+      {/* 1. PEAK-INTENT CLOSING PRICING & CTA */}
       {slug === 'wedding-planner' ? (
         <section className="py-16 sm:py-20 lg:py-24 bg-[#FAF6F1] border-t border-[#EFE3D8] snap-start">
           <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
@@ -462,9 +583,9 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
 
                   <ul className="space-y-2.5 text-[13.5px] sm:text-[15px] text-[#EAD3D8]">
                     {[
-                      'Akses seluruh 12 fitur Wedding Planner kolaboratif (Web & Android)',
-                      'Sudah termasuk Undangan Digital & Buku Tamu QR tanpa biaya tambahan',
-                      'Sekali bayar selamanya — bebas biaya langganan bulanan',
+                      'Akses seluruh fitur Wedding Planner kolaboratif berdua (Web & Android)',
+                      'Sekali bayar untuk 1 acara pernikahan — bebas biaya langganan bulanan',
+                      'Butuh Undangan Digital & QR Guestbook nanti? Tinggal upgrade bayar selisih',
                     ].map((point) => (
                       <li key={point} className="flex items-start gap-2.5">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#E5C185] shrink-0 mt-2" />
@@ -474,39 +595,72 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                   </ul>
                 </div>
 
-                {/* Right: Clean Transparent Lifetime Pricing Panel */}
-                <div className="lg:col-span-5 bg-white/[0.06] backdrop-blur-xs rounded-[22px] border border-[#E5C185]/25 p-6 sm:p-7">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E7C893]">
-                    Paket All-in-One Lifetime
-                  </p>
+                {/* Right: Standalone Wedding Planner + All-in-One Bundle Option */}
+                <div className="lg:col-span-5 bg-white/[0.06] backdrop-blur-xs rounded-[22px] border border-[#E5C185]/25 p-6 sm:p-7 space-y-5">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#E7C893]">
+                      Satuan · {plannerPlan.name}
+                    </p>
 
-                  <div className="mt-2.5 flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-[32px] sm:text-[40px] font-serif font-bold text-[#F9E3B8]">
-                      {formattedPrice}
-                    </span>
-                    {originalPrice > basePrice && (
-                      <span className="text-sm text-[#CFAEB6] line-through">
-                        {formatRupiah(originalPrice)}
+                    <div className="mt-2 flex items-baseline gap-2.5 flex-wrap">
+                      <span className="text-[32px] sm:text-[38px] font-serif font-bold text-[#F9E3B8]">
+                        {formatRupiah(plannerPlan.price_idr)}
                       </span>
-                    )}
-                    <span className="text-xs text-[#DFC5CB]">/ sekali bayar</span>
+                      {plannerPlan.original_price_idr > plannerPlan.price_idr && (
+                        <span className="text-sm text-[#CFAEB6] line-through">
+                          {formatRupiah(plannerPlan.original_price_idr)}
+                        </span>
+                      )}
+                      <span className="text-xs text-[#DFC5CB]">/ sekali bayar</span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        sessionStatus === 'active'
+                          ? onOpenDashboard()
+                          : triggerPlanSelection('wedding_planner')
+                      }
+                      className="mt-4 w-full animate-shimmer px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E7C893] via-[#F4DDB0] to-[#DFB97A] hover:brightness-105 text-[#341118] text-sm font-extrabold shadow-xl transition-all inline-flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+                    >
+                      <span>
+                        {sessionStatus === 'active'
+                          ? 'Masuk ke Dashboard'
+                          : `Pilih Wedding Planner — ${formatRupiah(plannerPlan.price_idr)}`}
+                      </span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handlePrimaryCta}
-                    className="mt-5 w-full animate-shimmer px-7 py-3.5 rounded-full bg-gradient-to-r from-[#E7C893] via-[#F4DDB0] to-[#DFB97A] hover:brightness-105 text-[#341118] text-sm font-extrabold shadow-xl transition-all inline-flex items-center justify-center cursor-pointer active:scale-98"
-                  >
-                    <span>
-                      {sessionStatus === 'active'
-                        ? 'Masuk ke Dashboard'
-                        : sessionStatus === 'pending_payment'
-                          ? 'Lanjutkan Pembayaran'
-                          : `Mulai Sekarang — ${formattedPrice}`}
-                    </span>
-                  </button>
+                  {/* All-in-One Bundle Option */}
+                  <div className="pt-4 border-t border-white/15">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="font-semibold text-[#F4D399]">
+                        Atau Bundel Paket All-in-One
+                      </span>
+                      <span className="font-serif font-bold text-white">
+                        {formatRupiah(resolvedAllInOnePrice)}
+                        {resolvedAllInOneOriginal > resolvedAllInOnePrice && (
+                          <span className="ml-1.5 text-[11px] font-sans font-normal text-[#CFAEB6] line-through">
+                            {formatRupiah(resolvedAllInOneOriginal)}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <p className="text-[11.5px] text-[#DFC5CB] mt-1">
+                      Sudah termasuk Wedding Planner + Undangan Digital Pro &amp; Buku Tamu QR.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => triggerPlanSelection('all_in_one')}
+                      className="mt-3 w-full px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/18 border border-[#E5C185]/35 text-[#FAF3EB] text-xs font-bold transition-colors inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <span>Aktifkan All-in-One</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
 
-                  <div className="mt-4 flex items-center justify-center gap-3 sm:gap-4 text-[11.5px] sm:text-xs text-[#E4C7CD] whitespace-nowrap">
+                  <div className="flex items-center justify-center gap-3 sm:gap-4 text-[11.5px] sm:text-xs text-[#E4C7CD] whitespace-nowrap">
                     <a
                       href="/#harga"
                       onClick={(e) => {
@@ -519,20 +673,14 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
                     </a>
                     <span className="text-[#9E7881]">·</span>
                     <a
-                      href={waHref}
-                      target={cleanPhone ? '_blank' : undefined}
-                      rel={cleanPhone ? 'noopener noreferrer' : undefined}
-                      onClick={
-                        !cleanPhone
-                          ? (e) => {
-                              e.preventDefault();
-                              navigateTo('/#harga');
-                            }
-                          : undefined
-                      }
+                      href={AUTH_ROUTES.selectService}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        navigateTo(AUTH_ROUTES.selectService);
+                      }}
                       className="border-b border-[#E5C185]/50 hover:border-white hover:text-white pb-0.5 transition-colors"
                     >
-                      Tanya Layanan Satuan
+                      Buka Keranjang Pintar
                     </a>
                   </div>
                 </div>
@@ -542,14 +690,21 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
         </section>
       ) : (
         <CtaBanner
-          onOpenModal={onOpenModal}
-          basePrice={basePrice}
+          onOpenModal={
+            slug === 'undangan-digital'
+              ? () =>
+                  navigateTo(
+                    buildAuthRoute(AUTH_ROUTES.selectService, { planCode: 'undangan_digital' })
+                  )
+              : onOpenModal
+          }
+          basePrice={resolvedAllInOnePrice}
           sessionStatus={sessionStatus}
           onOpenDashboard={onOpenDashboard}
         />
       )}
 
-      {/* 2. ULTRA-MINIMAL EDITORIAL CROSS-LINK STRIP (Calm Exit Ramp Before Footer) */}
+      {/* 2. ULTRA-MINIMAL EDITORIAL CROSS-LINK STRIP */}
       <section className="py-12 sm:py-14 bg-white border-t border-[#EFE3D8]">
         <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8">
           <div className="flex items-baseline justify-between gap-4 mb-5">

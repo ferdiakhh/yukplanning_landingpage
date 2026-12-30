@@ -1,4 +1,8 @@
-import { ServicePlanCode, resolveAvailablePlanCode } from '../config/catalog';
+import {
+  ServicePlanCode,
+  resolveAvailablePlanCode,
+  resolveAvailablePlanCodes,
+} from '../config/catalog';
 
 export type ServiceSlug = 'wedding-planner' | 'undangan-digital' | 'moment-camera';
 
@@ -11,21 +15,25 @@ export type AppRoute =
       loggedOut?: boolean;
       nextPath?: string;
       planCode?: ServicePlanCode;
+      planCodes?: ServicePlanCode[];
     }
   | {
       page: 'register';
       initialEmail?: string;
       nextPath?: string;
       planCode?: ServicePlanCode;
+      planCodes?: ServicePlanCode[];
     }
   | {
       page: 'select_service';
       planCode?: ServicePlanCode;
+      planCodes?: ServicePlanCode[];
     }
   | {
       page: 'checkout';
       preferWaiting?: boolean;
       planCode?: ServicePlanCode;
+      planCodes?: ServicePlanCode[];
       planName?: string;
     }
   | { page: 'not_found' };
@@ -59,12 +67,31 @@ export function sanitizeNextPath(raw?: string | null): string | undefined {
   return matches ? trimmed : undefined;
 }
 
+/**
+ * Parses `plans` (`?plans=wedding_planner,undangan_digital`) or single `plan`
+ * from a URL query string into deduplicated, available `ServicePlanCode[]`.
+ */
+export function parsePlanCodesFromSearch(search: string): ServicePlanCode[] {
+  const params = new URLSearchParams(search);
+  const rawPlans = params.get('plans')?.trim();
+  if (rawPlans) {
+    const parsed = resolveAvailablePlanCodes(rawPlans);
+    if (parsed.length > 0) return parsed;
+  }
+  const rawPlan = params.get('plan')?.trim();
+  if (rawPlan) {
+    return [resolveAvailablePlanCode(rawPlan)];
+  }
+  return [];
+}
+
 export function buildAuthRoute(
   base: (typeof AUTH_ROUTES)[keyof typeof AUTH_ROUTES],
   options?: {
     email?: string;
     nextPath?: string;
     planCode?: ServicePlanCode;
+    planCodes?: ServicePlanCode[];
     waiting?: boolean;
   }
 ): string {
@@ -72,7 +99,19 @@ export function buildAuthRoute(
   if (options?.email) params.set('email', options.email);
   const safeNext = sanitizeNextPath(options?.nextPath);
   if (safeNext) params.set('next', safeNext);
-  if (options?.planCode) params.set('plan', options.planCode);
+
+  const normalizedList = options?.planCodes
+    ? resolveAvailablePlanCodes(options.planCodes)
+    : [];
+
+  if (normalizedList.length > 1) {
+    params.set('plans', normalizedList.join(','));
+  } else if (normalizedList.length === 1) {
+    params.set('plan', normalizedList[0]);
+  } else if (options?.planCode) {
+    params.set('plan', options.planCode);
+  }
+
   if (options?.waiting) params.set('waiting', '1');
   const query = params.toString();
   return query ? `${base}?${query}` : base;
@@ -85,8 +124,9 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
 
   const email = params.get('email')?.trim() || undefined;
   const nextPath = sanitizeNextPath(params.get('next'));
-  const rawPlan = params.get('plan')?.trim() || undefined;
-  const planCode = rawPlan ? resolveAvailablePlanCode(rawPlan) : undefined;
+  const parsedPlanCodes = parsePlanCodesFromSearch(search);
+  const planCodes = parsedPlanCodes.length > 0 ? parsedPlanCodes : undefined;
+  const planCode = planCodes ? planCodes[0] : undefined;
 
   if (normalized === '/') {
     return { page: 'home' };
@@ -94,21 +134,21 @@ export function parseRoute(pathname: string, search = ''): AppRoute {
 
   if (normalized === '/masuk' || normalized === '/login') {
     const loggedOut = params.get('logged_out') === '1';
-    return { page: 'login', initialEmail: email, loggedOut, nextPath, planCode };
+    return { page: 'login', initialEmail: email, loggedOut, nextPath, planCode, planCodes };
   }
 
   if (normalized === '/daftar' || normalized === '/register') {
-    return { page: 'register', initialEmail: email, nextPath, planCode };
+    return { page: 'register', initialEmail: email, nextPath, planCode, planCodes };
   }
 
   if (normalized === '/pilih-layanan' || normalized === '/paket') {
-    return { page: 'select_service', planCode };
+    return { page: 'select_service', planCode, planCodes };
   }
 
   if (normalized === '/checkout') {
     const preferWaiting = params.get('waiting') === '1';
     const planName = params.get('paket')?.trim() || undefined;
-    return { page: 'checkout', preferWaiting, planCode, planName };
+    return { page: 'checkout', preferWaiting, planCode, planCodes, planName };
   }
 
   if (normalized === '/layanan/wedding-planner') {

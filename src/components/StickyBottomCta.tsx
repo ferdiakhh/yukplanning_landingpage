@@ -1,5 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowRight, X } from 'lucide-react';
+import {
+  DEFAULT_PUBLIC_PLANS,
+  getPublicPlan,
+  PublicServicePlan,
+} from '../config/catalog';
 import { formatRupiah, LandingSessionStatus } from '../utils/onboardingSession';
 import { YukPlanningMark } from './YukPlanningLogo';
 
@@ -8,6 +13,7 @@ interface StickyBottomCtaProps {
   hidden?: boolean;
   sessionStatus?: LandingSessionStatus;
   basePrice?: number;
+  catalogPlans?: PublicServicePlan[];
   onOpenDashboard?: () => void;
 }
 
@@ -15,7 +21,8 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
   onOpenModal,
   hidden = false,
   sessionStatus = 'guest',
-  basePrice = 40000,
+  basePrice,
+  catalogPlans,
   onOpenDashboard,
 }) => {
   const [isVisible, setIsVisible] = useState(false);
@@ -34,9 +41,26 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const { startingPrice, allInOnePrice } = useMemo(() => {
+    const plans =
+      catalogPlans && catalogPlans.length > 0 ? catalogPlans : DEFAULT_PUBLIC_PLANS;
+    const availablePrices = plans
+      .filter((p) => p.is_available && !p.is_coming_soon && p.price_idr > 0)
+      .map((p) => p.price_idr);
+    const minPrice = availablePrices.length > 0 ? Math.min(...availablePrices) : 79999;
+    const aioPlan = getPublicPlan('all_in_one', plans);
+    const resolvedAio =
+      aioPlan.price_idr > 0 ? aioPlan.price_idr : basePrice && basePrice > 0 ? basePrice : 549999;
+    return {
+      startingPrice: minPrice,
+      allInOnePrice: resolvedAio,
+    };
+  }, [catalogPlans, basePrice]);
+
   if (hidden || !isVisible || isDismissed) return null;
 
-  const formattedPrice = formatRupiah(basePrice);
+  const formattedStart = formatRupiah(startingPrice);
+  const formattedAllInOne = formatRupiah(allInOnePrice);
 
   const ctaLabel = (() => {
     switch (sessionStatus) {
@@ -45,11 +69,11 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
       case 'pending_payment':
         return 'Lanjut Bayar';
       case 'unpaid':
-        return 'Aktifkan Akun';
+        return 'Pilih Layanan';
       case 'active':
         return 'Masuk Dashboard';
       default:
-        return 'Dapatkan Akun';
+        return 'Pilih Layanan';
     }
   })();
 
@@ -71,22 +95,25 @@ export const StickyBottomCta: React.FC<StickyBottomCtaProps> = ({
           </span>
           <div className="min-w-0">
             <div className="text-xs sm:text-sm font-bold truncate flex items-center gap-1.5">
-              <span className="sm:hidden">Paket All-in-One</span>
-              <span className="hidden sm:inline">YukPlanning All-in-One Lifetime</span>
+              <span className="sm:hidden">Layanan YukPlanning</span>
+              <span className="hidden sm:inline">Paket Modular YukPlanning</span>
               {sessionStatus === 'guest' && (
                 <span className="text-[10px] bg-[#C89B54] text-[#2B0E14] px-2 py-0.5 rounded-full font-extrabold hidden sm:inline">
-                  Hemat 73%
+                  Sekali Bayar
                 </span>
               )}
             </div>
             <div className="text-[11px] text-[#E9D7D2] truncate">
               {sessionStatus === 'active' ? (
-                <>Akun Lifetime aktif</>
+                <>Akun YukPlanning aktif</>
               ) : (
                 <>
-                  <span className="hidden sm:inline">Planner + Undangan QR • Sekali bayar </span>
-                  <strong>{formattedPrice}</strong>
-                  <span className="sm:hidden"> • Lifetime</span>
+                  <span>Mulai </span>
+                  <strong>{formattedStart}</strong>
+                  <span className="hidden sm:inline">
+                    {' '}
+                    · All-in-One <strong>{formattedAllInOne}</strong>
+                  </span>
                 </>
               )}
             </div>

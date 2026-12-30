@@ -80,7 +80,7 @@ export const PRERENDER_ROUTES: PrerenderRouteEntry[] = [
   },
 ];
 
-const DEFAULT_PRICE_IDR = 40000;
+const DEFAULT_PRICE_IDR = 549999;
 
 function normalizeBaseUrl(raw?: string): string {
   return (raw || SITE_URL || 'https://yukplanning.tech').replace(/\/+$/, '');

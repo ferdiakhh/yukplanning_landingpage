@@ -201,7 +201,7 @@ export const FAQS = [
   {
     category: 'Biaya & Akses',
     question: 'Apakah ada biaya langganan bulanan atau biaya tambahan tersembunyi?',
-    answer: 'Sama sekali tidak ada biaya langganan bulanan. YukPlanning menggunakan skema Sekali Bayar untuk Selamanya (One-Time Payment) sebesar Rp 40.000 melalui Midtrans Snap (QRIS, Virtual Account, E-Wallet). Setelah pembayaran lunas, akun Anda langsung aktif dan dikirim otomatis ke email Anda.',
+    answer: 'Sama sekali tidak ada biaya langganan bulanan. YukPlanning menggunakan skema Sekali Bayar untuk 1 acara pernikahan (One-Time Payment) mulai dari Rp 79.999 untuk Wedding Planner satuan hingga Rp 549.999 untuk Paket All-in-One melalui Midtrans Snap (QRIS, Virtual Account, E-Wallet). Anda juga bisa upgrade paket kapan saja cukup bayar selisih harganya.',
   },
   {
     category: 'Fleksibilitas',

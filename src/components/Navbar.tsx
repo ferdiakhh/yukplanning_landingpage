@@ -86,7 +86,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenModal,
   sessionStatus = 'guest',
   user = null,
-  basePrice = 40000,
+  basePrice = 549999,
   hideAnnouncementRibbon = false,
   topSlot,
   isOpeningDashboard = false,

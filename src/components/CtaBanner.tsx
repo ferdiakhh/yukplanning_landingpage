@@ -12,7 +12,7 @@ interface CtaBannerProps {
 
 export const CtaBanner: React.FC<CtaBannerProps> = ({
   onOpenModal,
-  basePrice = 40000,
+  basePrice = 549999,
   sessionStatus = 'guest',
   onOpenDashboard,
 }) => {

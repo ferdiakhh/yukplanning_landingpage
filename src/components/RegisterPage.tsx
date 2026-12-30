@@ -22,13 +22,14 @@ import {
   User,
 } from 'lucide-react';
 import { API_BASE_URL } from '../config/env';
-import { DEFAULT_PLAN_CODE, ServicePlanCode } from '../config/catalog';
+import { DEFAULT_PLAN_CODE, PublicServicePlan, ServicePlanCode } from '../config/catalog';
 import {
   AuthUser,
   LandingSessionStatus,
   StoredSession,
   authFetchWithRefresh,
   extractApiError,
+  hasFullAllInOne,
   loadStoredSession,
   openDashboardWithHandoff,
   saveStoredSession,
@@ -37,9 +38,11 @@ import { AUTH_ROUTES, buildAuthRoute, navigateTo } from '../utils/navigation';
 import { YukPlanningLogo } from './YukPlanningLogo';
 
 interface RegisterPageProps {
+  catalogPlans?: PublicServicePlan[];
   initialEmail?: string;
   nextPath?: string;
   planCode?: ServicePlanCode;
+  planCodes?: ServicePlanCode[];
   sessionStatus: LandingSessionStatus;
   storedSession: StoredSession | null;
   paidDashboardUrl?: string;
@@ -71,12 +74,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   initialEmail = '',
   nextPath,
   planCode,
+  planCodes,
   sessionStatus,
   storedSession,
   paidDashboardUrl,
   onLogout,
   onSessionExpired,
 }) => {
+  const effectivePlanCodes: ServicePlanCode[] | undefined =
+    planCodes && planCodes.length > 0 ? planCodes : planCode ? [planCode] : undefined;
   const [step, setStep] = useState<RegisterStep>(() =>
     storedSession && !storedSession.user.is_email_verified ? 'verify_otp' : 'form'
   );
@@ -105,11 +111,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
   const resolvePostVerifyTarget = useCallback(() => {
     if (nextPath && nextPath.startsWith(AUTH_ROUTES.checkout)) {
       return buildAuthRoute(AUTH_ROUTES.checkout, {
-        planCode: planCode || DEFAULT_PLAN_CODE,
+        planCodes: effectivePlanCodes,
+        planCode: effectivePlanCodes?.[0] || DEFAULT_PLAN_CODE,
       });
     }
-    return buildAuthRoute(AUTH_ROUTES.selectService, { planCode });
-  }, [nextPath, planCode]);
+    return buildAuthRoute(AUTH_ROUTES.selectService, {
+      planCodes: effectivePlanCodes,
+      planCode,
+    });
+  }, [nextPath, planCode, effectivePlanCodes]);
 
   // Keep local session synced with parent storedSession & guard already-verified users
   useEffect(() => {
@@ -136,9 +146,27 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       return;
     }
     if (sessionStatus === 'pending_payment') {
-      navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true, planCode }));
+      navigateTo(
+        buildAuthRoute(AUTH_ROUTES.checkout, {
+          waiting: true,
+          planCode,
+          planCodes: effectivePlanCodes,
+        })
+      );
+      return;
     }
-  }, [step, sessionStatus, storedSession, resolvePostVerifyTarget, planCode]);
+    // Partial-entitlement user arriving with purchase/upgrade intent -> continue smoothly
+    if (
+      sessionStatus === 'active' &&
+      storedSession &&
+      !hasFullAllInOne(storedSession.user) &&
+      (nextPath?.startsWith(AUTH_ROUTES.checkout) ||
+        nextPath?.startsWith(AUTH_ROUTES.selectService) ||
+        (effectivePlanCodes && effectivePlanCodes.length > 0))
+    ) {
+      navigateTo(resolvePostVerifyTarget());
+    }
+  }, [step, sessionStatus, storedSession, resolvePostVerifyTarget, planCode, effectivePlanCodes, nextPath]);
 
   // Lock body scroll while OTP success celebration dialog is open
   useEffect(() => {
@@ -352,6 +380,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
     email: email.trim() || undefined,
     nextPath,
     planCode,
+    planCodes: effectivePlanCodes,
   });
 
   const renderFormContent = () => {
@@ -942,7 +971,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                     type="button"
                     disabled={isOpeningDashboard}
                     onClick={async () => {
-                      if (session.user.has_active_access || session.user.is_lifetime_active) {
+                      if (hasFullAllInOne(session.user)) {
                         setIsOpeningDashboard(true);
                         try {
                           await openDashboardWithHandoff(session, paidDashboardUrl);
@@ -963,7 +992,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                     ) : (
                       <>
                         <span>
-                          {session.user.has_active_access || session.user.is_lifetime_active
+                          {hasFullAllInOne(session.user)
                             ? 'Masuk ke Dashboard'
                             : nextPath && nextPath.startsWith(AUTH_ROUTES.checkout)
                               ? 'Lanjut ke Pembayaran'

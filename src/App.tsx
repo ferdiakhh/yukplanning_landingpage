@@ -26,7 +26,16 @@ import {
   SessionRecoveryBanner,
 } from './components/SessionRecoveryExperience';
 import { API_BASE_URL, DASHBOARD_URL } from './config/env';
-import { DEFAULT_PLAN_CODE, resolveAvailablePlanCode } from './config/catalog';
+import {
+  DEFAULT_PLAN_CODE,
+  DEFAULT_PUBLIC_PLANS,
+  getPublicPlan,
+  normalizePlanCode,
+  PublicServicePlan,
+  resolveAvailablePlanCode,
+  resolveAvailablePlanCodes,
+  ServicePlanCode,
+} from './config/catalog';
 import { useDocumentSeo } from './seo/useDocumentSeo';
 import { initAnalytics, trackPageView } from './seo/analytics';
 import {
@@ -40,7 +49,9 @@ import {
 import {
   AuthUser,
   authFetchWithRefresh,
+  fetchPublicCatalog,
   getRemainingCountdown,
+  hasFullAllInOne,
   LandingSessionStatus,
   launchMidtransPaymentUrl,
   loadStoredSession,
@@ -81,9 +92,10 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
     maintenance_mode: false,
     maintenance_message: '',
     support_whatsapp: '',
-    lifetime_price_idr: 40000,
-    original_price_idr: 149000,
+    lifetime_price_idr: 549999,
+    original_price_idr: 919999,
   });
+  const [catalogPlans, setCatalogPlans] = useState<PublicServicePlan[]>(DEFAULT_PUBLIC_PLANS);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
   const [maintenanceMinimized, setMaintenanceMinimized] = useState(false);
 
@@ -122,29 +134,51 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
   const checkSystemStatus = useCallback(async () => {
     setIsCheckingStatus(true);
     try {
-      const res = await fetch(`${API_BASE_URL}/public/app-config`);
-      if (!res.ok) return;
-      const json = await res.json();
-      if (json?.data) {
-        const isMaint = Boolean(json.data.maintenance_mode);
-        const price =
-          typeof json.data.lifetime_price_idr === 'number' && json.data.lifetime_price_idr > 0
-            ? json.data.lifetime_price_idr
-            : 40000;
-        const origPrice =
-          typeof json.data.original_price_idr === 'number' && json.data.original_price_idr > 0
-            ? json.data.original_price_idr
-            : 149000;
-        setSystemStatus({
-          maintenance_mode: isMaint,
-          maintenance_message: String(json.data.maintenance_message || ''),
-          support_whatsapp: String(json.data.support_whatsapp || ''),
-          lifetime_price_idr: price,
-          original_price_idr: origPrice,
-        });
-        if (!isMaint) {
-          setMaintenanceMinimized(false);
+      const [configRes, plans] = await Promise.all([
+        fetch(`${API_BASE_URL}/public/app-config`).catch(() => null),
+        fetchPublicCatalog(),
+      ]);
+
+      setCatalogPlans(plans);
+      const aioPlan = getPublicPlan('all_in_one', plans);
+
+      if (configRes && configRes.ok) {
+        const json = await configRes.json();
+        if (json?.data) {
+          const isMaint = Boolean(json.data.maintenance_mode);
+          const price =
+            aioPlan.price_idr > 0
+              ? aioPlan.price_idr
+              : typeof json.data.lifetime_price_idr === 'number' && json.data.lifetime_price_idr > 0
+                ? json.data.lifetime_price_idr
+                : 549999;
+          const origPrice =
+            aioPlan.original_price_idr > 0
+              ? aioPlan.original_price_idr
+              : typeof json.data.original_price_idr === 'number' && json.data.original_price_idr > 0
+                ? json.data.original_price_idr
+                : 919999;
+          setSystemStatus({
+            maintenance_mode: isMaint,
+            maintenance_message: String(json.data.maintenance_message || ''),
+            support_whatsapp: String(json.data.support_whatsapp || ''),
+            lifetime_price_idr: price,
+            original_price_idr: origPrice,
+          });
+          if (!isMaint) {
+            setMaintenanceMinimized(false);
+          }
+          return;
         }
+      }
+
+      if (aioPlan.price_idr > 0) {
+        setSystemStatus((prev) => ({
+          ...prev,
+          lifetime_price_idr: aioPlan.price_idr,
+          original_price_idr:
+            aioPlan.original_price_idr > 0 ? aioPlan.original_price_idr : prev.original_price_idr,
+        }));
       }
     } catch {
       // Abaikan gangguan jaringan sementara agar landing page tetap tampil
@@ -322,6 +356,7 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
    * - Guest -> /daftar (Account + OTP first -> /pilih-layanan -> /checkout)
    * - Unverified -> /daftar (Step 2 OTP)
    * - Unpaid -> /pilih-layanan
+   * - Active without full All-in-One -> /pilih-layanan (Upgrade / Tambah Layanan)
    * - Pending payment -> /checkout?waiting=1
    */
   const handleStartOnboarding = useCallback(() => {
@@ -333,29 +368,52 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
       navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true }));
       return;
     }
-    if (sessionStatus === 'unpaid') {
+    if (
+      sessionStatus === 'unpaid' ||
+      (sessionStatus === 'active' && !hasFullAllInOne(storedSession?.user))
+    ) {
       navigateTo(AUTH_ROUTES.selectService);
       return;
     }
     navigateTo(AUTH_ROUTES.register);
-  }, [systemStatus.maintenance_mode, sessionStatus]);
+  }, [systemStatus.maintenance_mode, sessionStatus, storedSession]);
 
   /**
-   * Direct plan-intent CTA (e.g., Pricing "Aktifkan All-in-One" / Service closing CTA):
-   * - Guest / Unverified -> /daftar?next=/checkout&plan=all_in_one
-   * - Unpaid -> /checkout?plan=all_in_one
+   * Direct plan-intent CTA (e.g., Pricing / Service Detail / Smart Cart):
+   * - Guest / Unverified -> /daftar?next=/checkout&plan=... (or &plans=...)
+   * - Unpaid or Active without full All-in-One -> /checkout?plan=... (or ?plans=...)
    * - Pending -> /checkout?waiting=1
    */
   const handleGoToCheckout = useCallback(
-    (options?: { waiting?: boolean; planName?: string; planCode?: string }) => {
+    (options?: {
+      waiting?: boolean;
+      planName?: string;
+      planCode?: string;
+      planCodes?: ServicePlanCode[];
+    }) => {
       if (systemStatus.maintenance_mode) {
         setMaintenanceMinimized(false);
         return;
       }
-      const planCode = resolveAvailablePlanCode(options?.planCode || DEFAULT_PLAN_CODE);
+
+      const resolvedCodes =
+        options?.planCodes && options.planCodes.length > 0
+          ? resolveAvailablePlanCodes(options.planCodes, catalogPlans)
+          : [];
+      const planCode =
+        resolvedCodes.length > 0
+          ? resolvedCodes[0]
+          : resolveAvailablePlanCode(options?.planCode || DEFAULT_PLAN_CODE, catalogPlans);
+      const effectivePlanCodes = resolvedCodes.length > 0 ? resolvedCodes : [planCode];
 
       if (options?.waiting || sessionStatus === 'pending_payment') {
-        navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true, planCode }));
+        navigateTo(
+          buildAuthRoute(AUTH_ROUTES.checkout, {
+            waiting: true,
+            planCode,
+            planCodes: effectivePlanCodes,
+          })
+        );
         return;
       }
 
@@ -364,22 +422,44 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
           buildAuthRoute(AUTH_ROUTES.register, {
             nextPath: AUTH_ROUTES.checkout,
             planCode,
+            planCodes: effectivePlanCodes,
           })
         );
         return;
       }
 
-      const params = new URLSearchParams();
-      params.set('plan', planCode);
-      if (options?.planName) params.set('paket', options.planName);
-      navigateTo(`${AUTH_ROUTES.checkout}?${params.toString()}`);
+      if (sessionStatus === 'active' && hasFullAllInOne(storedSession?.user)) {
+        void openDashboardWithHandoff(storedSession, paidDashboardUrl);
+        return;
+      }
+
+      const baseTarget = buildAuthRoute(AUTH_ROUTES.checkout, {
+        planCode,
+        planCodes: effectivePlanCodes,
+      });
+      if (options?.planName) {
+        const sep = baseTarget.includes('?') ? '&' : '?';
+        navigateTo(`${baseTarget}${sep}paket=${encodeURIComponent(options.planName)}`);
+      } else {
+        navigateTo(baseTarget);
+      }
     },
-    [systemStatus.maintenance_mode, sessionStatus]
+    [systemStatus.maintenance_mode, sessionStatus, catalogPlans, storedSession, paidDashboardUrl]
   );
 
   const handleSelectPlan = useCallback(
-    (planName: string) => {
-      handleGoToCheckout({ planName, planCode: DEFAULT_PLAN_CODE });
+    (planCodeOrName: ServicePlanCode | string, explicitPlanCode?: ServicePlanCode) => {
+      const normalizedFromFirst = normalizePlanCode(planCodeOrName);
+      const planCode = explicitPlanCode ?? normalizedFromFirst ?? DEFAULT_PLAN_CODE;
+      const planName = normalizedFromFirst ? undefined : planCodeOrName;
+      handleGoToCheckout({ planName, planCode });
+    },
+    [handleGoToCheckout]
+  );
+
+  const handleSelectPlanCodes = useCallback(
+    (planCodes: ServicePlanCode[]) => {
+      handleGoToCheckout({ planCodes });
     },
     [handleGoToCheckout]
   );
@@ -552,6 +632,8 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
           loggedOutNotice={loggedOutNotice}
           nextPath={route.nextPath}
           planCode={route.planCode}
+          planCodes={route.planCodes}
+          catalogPlans={catalogPlans}
           sessionStatus={sessionStatus}
           storedSession={storedSession}
           paidDashboardUrl={paidDashboardUrl}
@@ -562,6 +644,8 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
           initialEmail={route.initialEmail}
           nextPath={route.nextPath}
           planCode={route.planCode}
+          planCodes={route.planCodes}
+          catalogPlans={catalogPlans}
           sessionStatus={sessionStatus}
           storedSession={storedSession}
           paidDashboardUrl={paidDashboardUrl}
@@ -571,6 +655,8 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
       ) : route.page === 'select_service' ? (
         <SelectServicePage
           initialPlanCode={route.planCode}
+          initialPlanCodes={route.planCodes}
+          catalogPlans={catalogPlans}
           basePrice={systemStatus.lifetime_price_idr}
           originalPrice={systemStatus.original_price_idr}
           sessionStatus={sessionStatus}
@@ -582,9 +668,11 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
         />
       ) : route.page === 'checkout' ? (
         <CheckoutPage
+          catalogPlans={catalogPlans}
           basePrice={systemStatus.lifetime_price_idr}
           originalPrice={systemStatus.original_price_idr}
           planCode={route.planCode}
+          planCodes={route.planCodes}
           planName={route.planName}
           preferWaitingView={route.preferWaiting}
           maintenanceMode={systemStatus.maintenance_mode}
@@ -629,11 +717,13 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
             ) : route.page === 'service' ? (
               <ServiceDetailPage
                 slug={route.slug}
+                catalogPlans={catalogPlans}
                 basePrice={systemStatus.lifetime_price_idr}
                 originalPrice={systemStatus.original_price_idr}
                 sessionStatus={sessionStatus}
                 supportWhatsapp={systemStatus.support_whatsapp}
                 onOpenModal={() => handleGoToCheckout({ planCode: DEFAULT_PLAN_CODE })}
+                onSelectPlanCode={(code: ServicePlanCode) => handleGoToCheckout({ planCode: code })}
                 onOpenDashboard={() => void handleOpenDashboard()}
               />
             ) : (
@@ -654,7 +744,9 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
 
                 {/* 4. Flexible Pricing: All-in-One vs Layanan Satuan */}
                 <Pricing
+                  catalogPlans={catalogPlans}
                   onSelectPlan={handleSelectPlan}
+                  onSelectPlanCodes={handleSelectPlanCodes}
                   maintenanceMode={systemStatus.maintenance_mode}
                   supportWhatsapp={systemStatus.support_whatsapp}
                 />
@@ -690,6 +782,7 @@ export default function App({ initialRoute, isPrerender = false }: AppProps = {}
                 }
               >
                 <StickyBottomCta
+                  catalogPlans={catalogPlans}
                   onOpenModal={handleStartOnboarding}
                   hidden={showPendingFloatingCard}
                   sessionStatus={sessionStatus}

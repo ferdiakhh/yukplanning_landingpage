@@ -1,4 +1,11 @@
 import { API_BASE_URL, DASHBOARD_URL as DEFAULT_DASHBOARD_URL } from '../config/env';
+import {
+  CORE_ENTITLEMENTS,
+  DEFAULT_PUBLIC_PLANS,
+  normalizePlanCode,
+  PublicServicePlan,
+  ServicePlanCode,
+} from '../config/catalog';
 
 declare global {
   interface Window {
@@ -24,6 +31,8 @@ export interface AuthUser {
   is_email_verified: boolean;
   is_lifetime_active: boolean;
   has_active_access: boolean;
+  entitlements?: string[];
+  active_plan_code?: string | null;
 }
 
 export interface StoredSession {
@@ -39,6 +48,10 @@ export interface CheckoutData {
   customer_email: string;
   customer_phone: string;
   plan_code?: string;
+  plan_codes?: string[];
+  order_kind?: string;
+  credit_applied_idr?: number;
+  granted_entitlements?: string[];
   amount: number;
   original_amount?: number;
   discount_amount?: number;
@@ -59,6 +72,10 @@ export interface OrderStatusData {
   customer_email: string;
   customer_phone: string;
   plan_code?: string;
+  plan_codes?: string[];
+  order_kind?: string;
+  credit_applied_idr?: number;
+  granted_entitlements?: string[];
   amount: number;
   original_amount?: number;
   discount_amount?: number;
@@ -77,6 +94,67 @@ export interface MyOrderResponse {
   is_lifetime_active: boolean;
   has_active_access: boolean;
   active_order?: OrderStatusData | null;
+}
+
+export interface QuoteLineItem {
+  code: string;
+  name: string;
+  short_name: string;
+  pillar: string;
+  price_idr: number;
+  original_price_idr: number;
+  entitlements: string[];
+}
+
+export interface PaymentQuoteData {
+  requested_plan_codes: string[];
+  resolved_plan_codes: string[];
+  primary_plan_code: string;
+  /** `"initial"`, `"addon"`, or `"upgrade"` */
+  order_kind: 'initial' | 'addon' | 'upgrade' | string;
+  target_owner_user_id: string;
+  is_partner_upgrade: boolean;
+  auto_bundled: boolean;
+  auto_bundle_savings_idr: number;
+  auto_bundle_note?: string | null;
+  mutual_exclusion_note?: string | null;
+  items: QuoteLineItem[];
+  original_amount: number;
+  credit_applied_idr: number;
+  subtotal_after_credit: number;
+  promo_code?: string | null;
+  discount_amount: number;
+  final_amount: number;
+  granted_entitlements: string[];
+  new_entitlements: string[];
+}
+
+export interface UpgradeOptionItem {
+  plan_code: string;
+  name: string;
+  short_name: string;
+  pillar: string;
+  badge: string;
+  tagline: string;
+  catalog_price_idr: number;
+  original_price_idr: number;
+  entitlements: string[];
+  new_entitlements: string[];
+  already_owned: boolean;
+  /** `"initial"`, `"addon"`, `"upgrade"`, or `"owned"` */
+  order_kind: 'initial' | 'addon' | 'upgrade' | 'owned' | string;
+  credit_applied_idr: number;
+  payable_amount_idr: number;
+  is_recommended: boolean;
+}
+
+export interface UpgradeOptionsData {
+  owner_user_id: string;
+  is_inherited: boolean;
+  active_plan_code?: string | null;
+  current_entitlements: string[];
+  catalog_credit_idr: number;
+  options: UpgradeOptionItem[];
 }
 
 export type LandingSessionStatus =
@@ -106,6 +184,121 @@ export function extractApiError(json: Record<string, unknown> | null, fallback: 
     return json.message;
   }
   return fallback;
+}
+
+/**
+ * Returns the user's normalized entitlement list.
+ */
+export function getUserEntitlements(user?: AuthUser | null): string[] {
+  if (!user) return [];
+  if (Array.isArray(user.entitlements)) {
+    return user.entitlements;
+  }
+  return [];
+}
+
+/**
+ * Returns `true` when the user already owns all 3 core All-in-One entitlements
+ * (`planner`, `invitation`, `guestbook_qr`).
+ */
+export function hasFullAllInOne(user?: AuthUser | null): boolean {
+  if (!user) return false;
+  const entitlements = getUserEntitlements(user);
+  if (entitlements.length === 0) {
+    // Fallback for legacy/unhydrated user payloads where active_plan_code is all_in_one
+    return user.active_plan_code === 'all_in_one';
+  }
+  return CORE_ENTITLEMENTS.every((req) => entitlements.includes(req));
+}
+
+/**
+ * Fetches live public catalog from `GET /api/v1/public/catalog`,
+ * falling back cleanly to `DEFAULT_PUBLIC_PLANS` on error or empty response.
+ */
+export async function fetchPublicCatalog(): Promise<PublicServicePlan[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/public/catalog`);
+    if (!res.ok) return DEFAULT_PUBLIC_PLANS;
+    const json = await res.json();
+    const rawList = Array.isArray(json?.data) ? json.data : null;
+    if (!rawList || rawList.length === 0) return DEFAULT_PUBLIC_PLANS;
+
+    const parsed: PublicServicePlan[] = [];
+    for (const item of rawList) {
+      const code = normalizePlanCode(item?.code);
+      if (!code) continue;
+      parsed.push({
+        code,
+        name: String(item.name ?? ''),
+        short_name: String(item.short_name ?? item.name ?? ''),
+        pillar: String(item.pillar ?? ''),
+        badge: String(item.badge ?? ''),
+        tagline: String(item.tagline ?? ''),
+        description: String(item.description ?? ''),
+        price_idr: typeof item.price_idr === 'number' ? item.price_idr : 0,
+        original_price_idr:
+          typeof item.original_price_idr === 'number' ? item.original_price_idr : 0,
+        entitlements: Array.isArray(item.entitlements) ? item.entitlements.map(String) : [],
+        benefits: Array.isArray(item.benefits) ? item.benefits.map(String) : [],
+        is_available: Boolean(item.is_available),
+        is_coming_soon: Boolean(item.is_coming_soon),
+        is_recommended: Boolean(item.is_recommended),
+        sort_order: typeof item.sort_order === 'number' ? item.sort_order : 99,
+      });
+    }
+
+    return parsed.length > 0
+      ? parsed.sort((a, b) => a.sort_order - b.sort_order)
+      : DEFAULT_PUBLIC_PLANS;
+  } catch {
+    return DEFAULT_PUBLIC_PLANS;
+  }
+}
+
+/**
+ * Calls `POST /api/v1/payments/quote` to compute Smart Cart resolution,
+ * auto-bundle savings, upgrade credit, and optional promo discount on the server.
+ */
+export async function fetchPaymentQuote(
+  accessToken: string,
+  planCodes: ServicePlanCode[],
+  promoCode?: string
+): Promise<PaymentQuoteData> {
+  const res = await fetch(`${API_BASE_URL}/payments/quote`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+    body: JSON.stringify({
+      plan_codes: planCodes,
+      ...(promoCode?.trim() ? { promo_code: promoCode.trim() } : {}),
+    }),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.data) {
+    throw new Error(extractApiError(json, 'Gagal menghitung simulasi tagihan layanan.'));
+  }
+  return json.data as PaymentQuoteData;
+}
+
+/**
+ * Calls `GET /api/v1/payments/upgrade-options` to retrieve owned entitlements,
+ * catalog credit, and upgrade/add-on pricing options for the signed-in user or partner.
+ */
+export async function fetchUpgradeOptions(accessToken: string): Promise<UpgradeOptionsData> {
+  const res = await fetch(`${API_BASE_URL}/payments/upgrade-options`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${accessToken}`,
+    },
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.data) {
+    throw new Error(extractApiError(json, 'Gagal memuat opsi upgrade & tambah layanan.'));
+  }
+  return json.data as UpgradeOptionsData;
 }
 
 export function loadStoredSession(): StoredSession | null {

@@ -27,18 +27,21 @@ import {
   authFetchWithRefresh,
   extractApiError,
   getRemainingCountdown,
+  hasFullAllInOne,
   openDashboardWithHandoff,
   saveStoredSession,
 } from '../utils/onboardingSession';
-import { ServicePlanCode } from '../config/catalog';
+import { PublicServicePlan, ServicePlanCode } from '../config/catalog';
 import { AUTH_ROUTES, buildAuthRoute, navigateTo } from '../utils/navigation';
 import { YukPlanningLogo } from './YukPlanningLogo';
 
 interface LoginPageProps {
+  catalogPlans?: PublicServicePlan[];
   initialEmail?: string;
   loggedOutNotice?: boolean;
   nextPath?: string;
   planCode?: ServicePlanCode;
+  planCodes?: ServicePlanCode[];
   sessionStatus: LandingSessionStatus;
   storedSession: StoredSession | null;
   paidDashboardUrl?: string;
@@ -70,11 +73,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   loggedOutNotice = false,
   nextPath,
   planCode,
+  planCodes,
   sessionStatus,
   storedSession,
   paidDashboardUrl,
   onLogout,
 }) => {
+  const effectivePlanCodes: ServicePlanCode[] | undefined =
+    planCodes && planCodes.length > 0 ? planCodes : planCode ? [planCode] : undefined;
+  const wantsPurchaseFlow = Boolean(
+    nextPath?.startsWith(AUTH_ROUTES.checkout) ||
+      nextPath?.startsWith(AUTH_ROUTES.selectService) ||
+      (effectivePlanCodes && effectivePlanCodes.length > 0)
+  );
   const [view, setView] = useState<LoginView>('login');
 
   // Login fields
@@ -108,20 +119,44 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const resolvePostLoginUnpaidTarget = () => {
     if (nextPath && nextPath.startsWith(AUTH_ROUTES.checkout)) {
-      return buildAuthRoute(AUTH_ROUTES.checkout, { planCode });
+      return buildAuthRoute(AUTH_ROUTES.checkout, {
+        planCode,
+        planCodes: effectivePlanCodes,
+      });
     }
-    return buildAuthRoute(AUTH_ROUTES.selectService, { planCode });
+    return buildAuthRoute(AUTH_ROUTES.selectService, {
+      planCode,
+      planCodes: effectivePlanCodes,
+    });
   };
 
-  // If user is already logged in with incomplete onboarding/payment, route smoothly
+  // If user is already logged in with incomplete onboarding/payment or partial upgrade intent, route smoothly
   useEffect(() => {
     if (!storedSession) return;
     if (sessionStatus === 'unverified') {
-      navigateTo(buildAuthRoute(AUTH_ROUTES.register, { nextPath, planCode }));
+      navigateTo(
+        buildAuthRoute(AUTH_ROUTES.register, {
+          nextPath,
+          planCode,
+          planCodes: effectivePlanCodes,
+        })
+      );
     } else if (sessionStatus === 'unpaid') {
       navigateTo(resolvePostLoginUnpaidTarget());
     } else if (sessionStatus === 'pending_payment') {
-      navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true, planCode }));
+      navigateTo(
+        buildAuthRoute(AUTH_ROUTES.checkout, {
+          waiting: true,
+          planCode,
+          planCodes: effectivePlanCodes,
+        })
+      );
+    } else if (
+      sessionStatus === 'active' &&
+      wantsPurchaseFlow &&
+      !hasFullAllInOne(storedSession.user)
+    ) {
+      navigateTo(resolvePostLoginUnpaidTarget());
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionStatus, storedSession]);
@@ -216,12 +251,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
       // 1. Belum verifikasi OTP email -> langsung ke Step 2 di /daftar
       if (!loggedSession.user.is_email_verified) {
-        navigateTo(buildAuthRoute(AUTH_ROUTES.register, { nextPath, planCode }));
+        navigateTo(
+          buildAuthRoute(AUTH_ROUTES.register, {
+            nextPath,
+            planCode,
+            planCodes: effectivePlanCodes,
+          })
+        );
         return;
       }
 
-      // 2. Sudah aktif / lunas -> langsung handoff ke app.yukplanning.tech
+      // 2. Sudah aktif / lunas: jika punya partial entitlements & datang untuk upgrade/checkout, arahkan ke sana
       if (loggedSession.user.has_active_access || loggedSession.user.is_lifetime_active) {
+        if (!hasFullAllInOne(loggedSession.user) && wantsPurchaseFlow) {
+          navigateTo(resolvePostLoginUnpaidTarget());
+          return;
+        }
         setInfoMessage('Login berhasil! Mengarahkan Anda ke Dashboard YukPlanning...');
         await handleOpenActiveDashboard(loggedSession);
         return;
@@ -247,13 +292,23 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               },
             };
             saveStoredSession(activated, true);
+            if (!hasFullAllInOne(activated.user) && wantsPurchaseFlow) {
+              navigateTo(resolvePostLoginUnpaidTarget());
+              return;
+            }
             setInfoMessage('Login berhasil! Mengarahkan Anda ke Dashboard YukPlanning...');
             await handleOpenActiveDashboard(activated, orderData.active_order?.dashboard_url);
             return;
           }
           const latest = orderData?.active_order;
           if (latest && latest.status === 'PENDING' && getRemainingCountdown(latest.expires_at)) {
-            navigateTo(buildAuthRoute(AUTH_ROUTES.checkout, { waiting: true, planCode }));
+            navigateTo(
+              buildAuthRoute(AUTH_ROUTES.checkout, {
+                waiting: true,
+                planCode,
+                planCodes: effectivePlanCodes,
+              })
+            );
             return;
           }
         }
@@ -391,6 +446,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </>
             )}
           </button>
+
+          {!hasFullAllInOne(storedSession.user) && (
+            <button
+              type="button"
+              onClick={() => navigateTo(resolvePostLoginUnpaidTarget())}
+              className="w-full py-3 px-4 rounded-xl bg-[#FAF1ED] hover:bg-[#F3E2DA] border border-[#E2C9BF] text-xs font-bold text-[#6A2330] transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>Upgrade / Tambah Layanan</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
 
           <button
             type="button"
@@ -732,6 +798,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               email: email.trim() || undefined,
               nextPath,
               planCode,
+              planCodes: effectivePlanCodes,
             })}
             onClick={(e) => {
               e.preventDefault();
@@ -740,6 +807,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   email: email.trim() || undefined,
                   nextPath,
                   planCode,
+                  planCodes: effectivePlanCodes,
                 })
               );
             }}
@@ -828,7 +896,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div className="mt-7 pt-4">
                 <div className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white/8 border border-[#C89B54]/28 text-[11px] font-semibold text-[#F5E4D6]">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#F4DDB0] shrink-0" />
-                  <span>Sekali bayar selamanya · Tanpa biaya bulanan</span>
+                  <span>Sekali bayar untuk 1 acara · Tanpa langganan bulanan</span>
                 </div>
               </div>
             </div>
